@@ -1,88 +1,79 @@
 # JavaScript Revision Handbook
 
-A simple brush-up sheet based on concepts covered so far. Important interview terminology is highlighted in **bold**.
+A quick brush-up of the concepts covered so far. Use the short sections to refresh the key ideas, then practise explaining the bold technical terms in your own words.
 
-## Table of Contents
+## Contents
 
-- [Quick revision](#quick-revision)
-- [Simple mind map](#simple-mind-map)
-- [Flashcards](#flashcards)
-- [Interview questions](#interview-questions)
-  - [Beginner](#beginner)
-  - [Intermediate](#intermediate)
-  - [Advanced](#advanced)
-  - [Architectural](#architectural)
-  - [Performance-related](#performance-related)
-- [Coding interview question](#coding-interview-question)
-- [Topics to revisit](#topics-to-revisit)
+- [Core](#core) — engines, parsing, AST, JIT, hot code and optimization.
+- [Types](#types) — variables, declarations, primitive types, arrays and objects.
+- [Execution](#execution) — stack, heap, execution contexts, hoisting and TDZ.
+- [Functions](#functions) — returns, callbacks, higher-order functions and `this`.
+- [Mind Map](#mind-map) — one-screen overview of the topics.
+- [Flashcards](#flashcards) — quick question-and-answer recall.
+- [Interview](#interview) — questions from beginner to performance level.
+- [Coding](#coding) — nested-array flattening problem.
+- [Next](#next) — topics introduced but not yet completed.
 
 ---
 
-## Quick revision
+## Quick Revision
+
+### Core
 
 | Concept | Remember |
 |---|---|
 | **JavaScript engine** | Processes and executes JavaScript. V8 is used by Chrome and Node.js. |
 | **AST** | Tree representation of parsed program structure. |
-| **JIT compilation** | Engines combine interpretation and runtime compilation/optimization. |
+| **JIT compilation** | Modern engines combine interpretation and runtime compilation/optimization. |
 | **Hot code** | Frequently executed code that may be optimized. |
 | **Deoptimization** | Leaves an optimized path when its assumptions fail. |
+
+### Types
+
+| Concept | Remember |
+|---|---|
 | **Declaration** | Introduces a name. |
 | **Assignment** | Gives a value to a name. |
+| `var` | Function-scoped (or top-level script global-scoped). |
 | `let` | Block-scoped; can be reassigned. |
 | `const` | Block-scoped; binding cannot be reassigned. |
 | **Dynamic typing** | A variable can hold values of different types. |
-| `typeof null` | Returns `"object"`, a historical quirk. |
-| **Array check** | Use `Array.isArray(value)`. |
+| **Primitive types** | `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`. |
+| **Array check** | Use `Array.isArray(value)`; `typeof []` returns `"object"`. |
+| **Null quirk** | `typeof null` returns `"object"`. |
+
+### Execution
+
+| Concept | Remember |
+|---|---|
 | **Call stack** | Tracks active function calls / execution contexts. |
 | **Heap** | Conceptual memory area commonly used for dynamic objects. |
+| **Execution context** | Environment in which JavaScript code is evaluated. |
 | **Hoisting** | Declaration setup, not literal source-code movement. |
 | **TDZ** | Period before a `let` / `const` binding is initialized. |
-| **Implicit this** | Receiver immediately before the dot at the call site. |
+
+### Functions
+
+| Concept | Remember |
+|---|---|
+| **Function reference** | `foo` refers to the function. |
+| **Function invocation** | `foo()` calls the function. |
 | **Return value** | A function without explicit `return` returns `undefined`. |
+| **Side effect** | `console.log()` produces output; it is not the function's return value. |
+| **First-class functions** | Can be assigned, passed and returned. |
+| **Higher-order functions** | Accept or return functions. |
+| **Callback** | A function passed to another function to be invoked by it. |
+| **Call site** | The location where a function is invoked. |
+| **Implicit `this`** | The receiver immediately before the dot supplies `this`. |
 
-### JavaScript types
-
-**Primitive types:** `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`.
-
-**Non-primitive:** objects, arrays and functions.
-
-### Function reminders
-
-- `foo` = **function reference**.
-- `foo()` = **function invocation**.
-- `return` sends a value back and ends the function.
-- `console.log()` is a **side effect**, not a return value.
-- **First-class functions** can be assigned, passed and returned.
-- **Higher-order functions** accept or return functions.
-- A **callback** is passed to another function to be invoked by it.
-
-## Simple mind map
-
-A quick text-only map; no diagrams.
+## Mind Map
 
 ```text
 JavaScript
-├── Engine and execution
-│   ├── Parsing → AST
-│   ├── Interpreter and JIT
-│   └── Hot code → Optimization → Deoptimization
-├── Variables and types
-│   ├── var / let / const
-│   ├── Declaration vs assignment
-│   └── Primitive vs object types
-├── Memory and execution
-│   ├── Call stack
-│   ├── Heap
-│   └── Execution contexts
-├── Scope setup
-│   ├── Hoisting
-│   └── TDZ
-└── Functions
-    ├── Return values
-    ├── First-class / higher-order functions
-    ├── Callbacks
-    └── this binding
+├── Core: Engine → Parsing / AST → JIT → Optimization
+├── Types: var / let / const → Primitives → Arrays / Objects
+├── Execution: Stack / Heap → Contexts → Hoisting / TDZ
+└── Functions: Return → Callbacks → Higher-order → this
 ```
 
 ## Flashcards
@@ -105,7 +96,7 @@ JavaScript
 | What is a call site? | The location where a function is invoked. |
 | What determines `this` for a regular function? | How the function is called. |
 
-## Interview questions
+## Interview
 
 ### Beginner
 
@@ -149,7 +140,7 @@ No architecture-specific JavaScript design topics have been covered in the recor
 3. What can trigger **deoptimization** in the `add(a, b)` example?
 4. What is the difference between a **stack overflow** caused by recursion and a long-running loop?
 
-## Coding interview question
+## Coding
 
 **Question:** Flatten a nested array without using built-in functions.
 
@@ -169,8 +160,8 @@ const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
 
 See the complete code in [Programs.md — Flatten a nested array](Programs.md#flatten-a-nested-array).
 
-## Topics to revisit
+## Next
 
-- **Explicit this binding** (`call`, `apply`, `bind`) — introduced; details incomplete.
+- **Explicit `this` binding** (`call`, `apply`, `bind`) — introduced; details incomplete.
 - **new binding** — introduced; details incomplete.
-- **Arrow-function lexical this** — not part of the completed Day 2 record.
+- **Arrow-function lexical `this`** — not part of the completed Day 2 record.
