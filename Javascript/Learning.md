@@ -4,14 +4,14 @@ Day-wise notes for JavaScript interview preparation. Concepts, examples and diag
 
 ## Table of Contents
 
-| Session | Topics covered |
+| Topic | Topics covered |
 |---|---|
-| [Day 1 — JavaScript Foundations](#day-1-javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Day 2 — Execution and Functions](#day-2-execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, return values, callbacks and `this` binding. |
+| [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
+| [Execution and Functions](#execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, return values, callbacks and `this` binding. |
 
 ---
 
-## Day 1: JavaScript Foundations
+## JavaScript Foundations
 
 ### Runtime
 
@@ -167,7 +167,7 @@ flowchart LR
 
 A stack overflow is commonly associated with excessive or unbounded function recursion. A normal `while` loop by itself does not necessarily cause a stack overflow. The memory heap is also different from a heap data structure.
 
-## Day 2: Execution and Functions
+## Execution and Functions
 
 ### Type checks
 
