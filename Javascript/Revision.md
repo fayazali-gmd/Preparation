@@ -1,18 +1,19 @@
 # JavaScript Revision Handbook
 
-A quick brush-up of the concepts covered so far. Use the short sections to refresh the key ideas, then practise explaining the bold technical terms in your own words.
+A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
+
+**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, hoisting and TDZ, functions, callbacks and `this` binding.
 
 ## Contents
 
-- [Core](#core) — engines, parsing, AST, JIT, hot code and optimization.
-- [Types](#types) — variables, declarations, primitive types, arrays and objects.
-- [Execution](#execution) — stack, heap, execution contexts, hoisting and TDZ.
+- [Core](#core) — engines, parsing, AST, JIT and optimization.
+- [Types](#types) — declarations, variables, primitives, arrays and objects.
+- [Execution](#execution) — stack, heap, contexts, hoisting and TDZ.
 - [Functions](#functions) — returns, callbacks, higher-order functions and `this`.
-- [Mind Map](#mind-map) — one-screen overview of the topics.
+- [Mind Map](#mind-map) — one-screen topic overview.
 - [Flashcards](#flashcards) — quick question-and-answer recall.
-- [Interview](#interview) — questions from beginner to performance level.
-- [Coding](#coding) — nested-array flattening problem.
-- [Next](#next) — topics introduced but not yet completed.
+- [Interview](#interview) — answered questions from beginner to performance level.
+- [Next](#next) — introduced topics that are not completed yet.
 
 ---
 
@@ -100,65 +101,129 @@ JavaScript
 
 ### Beginner
 
-1. What is a **JavaScript engine**?
-2. What is the difference between **V8** and a browser?
-3. What is an **AST**?
-4. What is the difference between **undefined** and **null**?
-5. What is the difference between **var**, **let** and **const**?
-6. Why does `typeof null` return `"object"`?
-7. How do you check whether a value is an array?
-8. What happens when a function has no explicit return?
+1. **What is a JavaScript engine?**
+
+   A **JavaScript engine** is a runtime component that parses, compiles or interprets, and executes JavaScript code. Examples include **V8** (Chrome and Node.js) and **SpiderMonkey** (Firefox).
+
+2. **What is the difference between V8 and a browser?**
+
+   **V8 is an engine**, not a complete browser. A browser also provides the **DOM**, **Web APIs**, rendering, networking and other capabilities. Node.js uses V8 together with its own runtime APIs.
+
+3. **What is an AST?**
+
+   An **Abstract Syntax Tree (AST)** is a tree-shaped representation of a program's syntax produced during **parsing**. The engine can use this structured representation in later compilation and execution stages.
+
+4. **What is the difference between undefined and null?**
+
+   **undefined** commonly means a value has not been assigned or supplied. **null** is an intentional assignment representing the absence of a value.
+
+5. **What is the difference between var, let and const?**
+
+   **var** is function-scoped and is initialized to `undefined` during its declaration setup. **let** and **const** are **block-scoped** and remain in the **TDZ** until initialized. A `let` binding can be reassigned; a `const` binding cannot.
+
+6. **Why does typeof null return "object"?**
+
+   It is a historical JavaScript behaviour retained for **backward compatibility**. It does not mean that `null` is an ordinary object; `null` is a primitive value.
+
+7. **How do you check whether a value is an array?**
+
+   Use **`Array.isArray(value)`**. The `typeof` operator is insufficient because `typeof []` returns `"object"`.
+
+   ```js
+   Array.isArray([]); // true
+   Array.isArray({}); // false
+   ```
+
+8. **What happens when a function has no explicit return?**
+
+   JavaScript implicitly returns **`undefined`** when the function completes without executing a `return` statement.
 
 ### Intermediate
 
-1. Explain **parsing**, **AST generation** and execution at a high level.
-2. Is JavaScript interpreted or compiled?
-3. Explain **hot code** and **JIT optimization**.
-4. What is **deoptimization**? Give an example involving the `+` operator.
-5. Explain **declaration versus assignment**.
-6. Explain **hoisting** without saying code is literally moved.
-7. What is the **temporal dead zone (TDZ)**?
-8. Explain **first-class functions**, **higher-order functions** and **callbacks**.
-9. What is the difference between `foo` and `foo()`?
-10. Explain **default** and **implicit this binding**.
+1. **Explain parsing, AST generation and execution at a high level.**
+
+   The engine first performs **parsing** to understand the source and build an **AST**. The engine then transforms the program into an executable internal representation, such as bytecode, and executes it. Runtime profiling may lead to **JIT optimization** of frequently executed code.
+
+2. **Is JavaScript interpreted or compiled?**
+
+   Modern JavaScript engines use a **combination of interpretation and compilation**. For example, V8 uses **Ignition** to interpret bytecode and **TurboFan** to optimize hot code. Therefore, calling JavaScript purely interpreted or purely compiled is an oversimplification.
+
+3. **Explain hot code and JIT optimization.**
+
+   **Hot code** is code that executes frequently. A **Just-In-Time (JIT) compiler** can optimize such code using runtime observations, such as the types of values passed to a function, to produce a faster specialized execution path.
+
+4. **What is deoptimization? Give an example involving the + operator.**
+
+   **Deoptimization** occurs when an optimized execution path can no longer rely on an assumption it made. For example, if `add(a, b)` is repeatedly called with numbers, the engine may optimize for numeric addition. Passing strings later can invalidate that assumption because `+` also supports **string concatenation**, so the engine may fall back to a more general path.
+
+5. **Explain declaration versus assignment.**
+
+   A **declaration** introduces a variable name into its scope. An **assignment** stores or changes the value associated with that variable.
+
+   ```js
+   let score;       // declaration
+   score = 100;     // assignment
+   ```
+
+6. **Explain hoisting without saying code is literally moved.**
+
+   **Hoisting** describes how declarations are processed during the creation/setup of an execution environment. A `var` binding is initialized to `undefined`, and function declarations are available during setup. The source code is not physically moved.
+
+7. **What is the temporal dead zone (TDZ)?**
+
+   The **TDZ** is the period from entering a scope until a `let` or `const` declaration is evaluated and initialized. Accessing the binding during this period throws a **ReferenceError**.
+
+8. **Explain first-class functions, higher-order functions and callbacks.**
+
+   **First-class functions** means functions can be assigned to variables, passed as arguments and returned from other functions. A **higher-order function** accepts a function or returns one. A **callback** is the function passed to another function for it to invoke.
+
+9. **What is the difference between foo and foo()?**
+
+   **`foo`** is a reference to the function itself. **`foo()`** invokes the function and evaluates to its return value.
+
+10. **Explain default and implicit this binding.**
+
+    **Default binding** applies when a regular function is called without an explicit receiver. In a non-strict script, `this` refers to the global object; in strict mode, it is `undefined`. **Implicit binding** applies when a function is called as an object method, such as `person.sayName()`; the receiver object (`person`) becomes `this`.
 
 ### Advanced
 
-1. Why can an engine's optimized assumptions become invalid at runtime?
-2. How can different argument types affect optimization of an `add(a, b)` function?
-3. Explain the relationship between **execution contexts** and the **call stack**.
-4. Why is the **stack/heap** distinction a conceptual memory model rather than a strict JavaScript language guarantee?
+1. **Why can an engine's optimized assumptions become invalid at runtime?**
+
+   An optimizing compiler may specialize code based on observed **types**, object shapes or other runtime behaviour. If later calls violate those assumptions, the optimized path may no longer be safe or correct. The engine uses **guards** and can **deoptimize** to a more general execution path.
+
+2. **How can different argument types affect optimization of an add(a, b) function?**
+
+   If the engine observes only numbers, it may optimize `a + b` for **numeric addition**. If a later call passes strings, the operator must support **string concatenation** instead. The changed input types can invalidate the numeric specialization and trigger **deoptimization**.
+
+3. **Explain the relationship between execution contexts and the call stack.**
+
+   Each function invocation creates a **function execution context**, which is pushed onto the **call stack**. When the function returns, its context is popped and execution resumes in the caller's context. The global execution context is the base context for the script.
+
+4. **Why is the stack/heap distinction a conceptual memory model rather than a strict JavaScript language guarantee?**
+
+   The **ECMAScript specification** defines language behaviour, not a mandatory physical memory layout for every value. Stack and heap are useful implementation concepts, but engines may represent, allocate or optimize values differently. We should explain their roles without claiming every primitive must be on the stack and every object must be on the heap.
 
 ### Architectural
 
-No architecture-specific JavaScript design topics have been covered in the recorded sessions yet.
+No architecture-specific JavaScript design questions have been covered in the recorded sessions yet. This section will be expanded when those topics are studied.
 
 ### Performance-related
 
-1. What is **hot code**?
-2. Why do engines optimize frequently executed code?
-3. What can trigger **deoptimization** in the `add(a, b)` example?
-4. What is the difference between a **stack overflow** caused by recursion and a long-running loop?
+1. **What is hot code?**
 
-## Coding
+   **Hot code** is a function or code path that executes frequently. Engines monitor runtime behaviour and may optimize these paths to improve execution speed.
 
-**Question:** Flatten a nested array without using built-in functions.
+2. **Why do engines optimize frequently executed code?**
 
-```js
-const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
-```
+   Optimizing frequently executed code can provide a larger performance benefit because the faster path is reused many times. A JIT compiler can use **runtime profiling** and observed types to generate specialized machine code.
 
-**Expected output:**
+3. **What can trigger deoptimization in the add(a, b) example?**
 
-```js
-[1, 2, 3, 4, 5, 6, 7, 8]
-```
+   If the engine optimized `add(a, b)` based on repeated numeric inputs, passing a string can invalidate the **type assumption**. Since `+` can mean addition or concatenation, the engine may **deoptimize** and use a general path.
 
-**Interview explanation:** Use **recursion** to perform a **depth-first traversal**. The **base case** is a non-array value, which is added to the result. Each nested array is processed before continuing with the next element.
+4. **What is the difference between a stack overflow caused by recursion and a long-running loop?**
 
-**Stress these terms:** **Recursion**, **DFS**, **base case**, **call stack**, **O(n) time complexity**, **O(d) auxiliary space**.
-
-See the complete code in [Programs.md — Flatten a nested array](Programs.md#flatten-a-nested-array).
+   Deep or unbounded **recursion** repeatedly creates function calls and grows the **call stack**, which can cause a stack overflow. A long-running `while` loop generally keeps executing in the same call context, so it can consume CPU time without necessarily growing the call stack.
 
 ## Next
 
