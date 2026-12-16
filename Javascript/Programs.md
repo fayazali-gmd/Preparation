@@ -1,6 +1,6 @@
 # JavaScript Coding Programs
 
-This file records coding problems discussed during interview preparation.
+This file records coding problems asked during interview preparation.
 
 ## Table of Contents
 
@@ -10,52 +10,64 @@ This file records coding problems discussed during interview preparation.
 
 ## Flatten a nested array
 
-**Interview prompt:** Flatten a nested array of arbitrary depth without using the built-in `flat()` method.
+**Interviewer asked:**
 
-Input:
+Flatten the following nested array without using built-in functions. Use modern JavaScript syntax.
 
 ```js
 const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
+
+console.log(flattenArray(input));
+
+// Expected Output:
+// [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
-Expected output:
+### Solution — recursion with modern ES syntax
 
 ```js
-[1, 2, 3, 4, 5, 6, 7, 8]
-```
-
-### Recursive solution
-
-```js
-function flattenArray(input) {
+const flattenArray = (input) => {
   const result = [];
 
-  function flatten(items) {
-    for (const item of items) {
-      if (Array.isArray(item)) {
+  const flatten = (items) => {
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+
+      if (item instanceof Array) {
         flatten(item);
       } else {
         result[result.length] = item;
       }
     }
-  }
+  };
 
   flatten(input);
   return result;
-}
+};
 
 const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
+
 console.log(flattenArray(input));
 // [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
-**How it works:**
+**Built-in array helpers avoided:** `flat()`, `flatMap()`, `concat()`, `reduce()`, `map()` and `push()`. The solution uses indexed iteration and assigns directly at `result[result.length]`.
 
-1. Create one result array.
-2. Iterate through each element.
-3. When an element is an array, recursively process its elements.
-4. Otherwise, append the element to the result.
-5. Return the flattened result after traversal completes.
+**Note:** `instanceof Array` is suitable for ordinary same-realm interview inputs. In cross-realm scenarios (for example, arrays created in another window or iframe), `Array.isArray()` is the more reliable check, but it is a built-in function.
 
-**Complexity:** For (n) total values across all nested levels, time complexity is (O(n)). The result requires (O(n)) output space; recursive call-stack usage depends on the maximum nesting depth (d), giving (O(d)) auxiliary stack space.
+### How to explain it to the interviewer
 
+1. I use **recursion** because the input can contain arrays nested to an arbitrary depth.
+2. I iterate through each element. If an element is an array, I recursively process it; otherwise, I append it to the result.
+3. This performs a **depth-first traversal**: each nested array is completely processed before moving to the next sibling element.
+4. The **base case** is reaching a non-array value, which is added to the result.
+
+### Complexity analysis
+
+- **Time complexity:** $O(n)$ — each value is visited once, where $n$ is the total number of values across all nesting levels.
+- **Output space:** $O(n)$ — the flattened result contains all values.
+- **Auxiliary space:** $O(d)$ — recursive call-stack space, where $d$ is the maximum nesting depth.
+
+### Technical terms to stress
+
+**Recursion**, **depth-first traversal (DFS)**, **base case**, **nested array**, **call stack**, **time complexity**, **auxiliary space**.
