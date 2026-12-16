@@ -1,6 +1,6 @@
 # JavaScript Learning Handbook
 
-Day-wise notes for JavaScript interview preparation. Concepts, examples and diagrams are grouped by topic for quick reading.
+Topic-wise notes for JavaScript interview preparation. Concepts, examples and diagrams are grouped for quick reading.
 
 ## Table of Contents
 
