@@ -2,23 +2,18 @@
 
 Day-wise notes for JavaScript interview preparation. Concepts, examples and diagrams are grouped by topic for quick reading.
 
-## Table of Contents
+## Contents
 
-- [JavaScript engines](#javascript-engines)
-- [Parsing, AST and execution flow](#parsing-ast-and-execution-flow)
-- [Interpretation, JIT compilation and optimization](#interpretation-jit-compilation-and-optimization)
-- [Variables, declarations and assignment](#variables-declarations-and-assignment)
-- [JavaScript data types](#javascript-data-types)
-- [Arrays and objects](#arrays-and-objects)
-- [Memory: stack and heap](#memory-stack-and-heap)
-- [Execution contexts and call stack](#execution-contexts-and-call-stack)
-- [Hoisting and temporal dead zone](#hoisting-and-temporal-dead-zone)
-- [Functions, return values and callbacks](#functions-return-values-and-callbacks)
-- [The `this` keyword and binding](#the-this-keyword-and-binding)
+- [Runtime](#runtime) — engines, parsing, AST, JIT, hot code and optimization.
+- [Language](#language-basics) — declarations, variables, types, arrays and objects.
+- [Memory & Scope](#memory-and-scope) — stack, heap, execution contexts, hoisting and TDZ.
+- [Functions](#functions) — return values, callbacks and `this` binding.
 
 ---
 
-## JavaScript engines
+## Runtime
+
+### JavaScript engines
 
 A JavaScript engine processes and executes JavaScript code. An engine is not the whole browser.
 
@@ -27,7 +22,7 @@ A JavaScript engine processes and executes JavaScript code. An engine is not the
 | V8 | Chrome and Node.js |
 | SpiderMonkey | Firefox |
 
-## Parsing, AST and execution flow
+### Parsing, AST and execution flow
 
 Parsing analyzes source code and creates an **Abstract Syntax Tree (AST)**. An AST represents a program's structure as a hierarchy of nodes.
 
@@ -42,7 +37,7 @@ flowchart TD
 
 Parsing and execution are distinct stages; the engine does not simply execute each line as it parses it.
 
-## Interpretation, JIT compilation and optimization
+### Interpretation, JIT compilation and optimization
 
 Modern JavaScript engines combine interpretation and compilation techniques. JavaScript is not accurately described as only interpreted or only compiled.
 
@@ -75,7 +70,9 @@ flowchart TD
     F -- No --> H["Deoptimize to general path"]
 ```
 
-## Variables, declarations and assignment
+## Language Basics
+
+### Variables, declarations and assignment
 
 A **declaration** introduces a name. An **assignment** gives that name a value.
 
@@ -95,7 +92,7 @@ var city = "Hyderabad";
 
 With `const`, an object or array binding cannot be reassigned, but its contents can still be mutated unless separately protected.
 
-## JavaScript data types
+### JavaScript data types
 
 JavaScript is **dynamically typed**: types belong to values, and a variable can hold values of different types over time.
 
@@ -143,7 +140,7 @@ Array.isArray([]);  // true
 Array.isArray({});  // false
 ```
 
-## Arrays and objects
+### Arrays and objects
 
 Arrays are ordered collections and can contain mixed types. In application code, consistent element types usually make data easier to reason about. TypeScript can enforce element types.
 
@@ -159,7 +156,9 @@ const fruits = ["apple", "banana", "mango"];
 const mixed = [1, "hello", true];
 ```
 
-## Memory: stack and heap
+## Memory and Scope
+
+### Memory: stack and heap
 
 The stack and heap are useful **conceptual models** for understanding memory.
 
@@ -184,7 +183,7 @@ flowchart LR
 
 A stack overflow is commonly associated with excessive or unbounded function recursion. A normal `while` loop by itself does not necessarily cause a stack overflow. The memory heap is also different from a heap data structure.
 
-## Execution contexts and call stack
+### Execution contexts and call stack
 
 An **execution context** is the environment in which JavaScript code is evaluated.
 
@@ -207,7 +206,7 @@ flowchart TD
     H --> I["Global context remains"]
 ```
 
-## Hoisting and temporal dead zone
+### Hoisting and temporal dead zone
 
 Hoisting describes how declarations are handled during environment setup. It does **not** mean source code is literally moved to the top.
 
@@ -238,7 +237,9 @@ flowchart TD
     F --> G["Binding becomes initialized"]
 ```
 
-## Functions, return values and callbacks
+## Functions
+
+### Functions, return values and callbacks
 
 A function that reaches its end without an explicit `return` returns `undefined`.
 
@@ -278,7 +279,7 @@ function processUser(callback) {
 processUser(greet);
 ```
 
-## The `this` keyword and binding
+### The `this` keyword and binding
 
 A **call site** is the place where a function is invoked. For regular functions, the value of `this` is determined by how the function is called, not simply where it is defined.
 
