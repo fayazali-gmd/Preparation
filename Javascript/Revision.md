@@ -2,23 +2,21 @@
 
 A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
 
-**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, hoisting and TDZ, functions, callbacks and `this` binding.
+**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, callbacks and `this` binding.
 
-## Contents
+## Table of Contents
 
-| Section | Topics covered |
+| Topic | Topics covered |
 |---|---|
-| [Core](#core) | Engines, parsing, AST, JIT and optimization. |
-| [Types](#types) | Declarations, variables, primitives, arrays and objects. |
-| [Execution](#execution) | Stack, heap, contexts, hoisting and TDZ. |
-| [Functions](#functions) | Returns, callbacks, higher-order functions and `this`. |
-| [Mind Map](#mind-map) | One-screen topic overview. |
+| [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
+| [Execution and Functions](#execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, return values, callbacks and `this` binding. |
+| [Mind Map](#mind-map) | One-screen overview of all covered topics. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
 | [Interview](#interview) | Answered questions from beginner to performance level. |
 
 ---
 
-## Quick Revision
+## JavaScript Foundations
 
 ### Core
 
@@ -43,6 +41,8 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Primitive types** | `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`. |
 | **Array check** | Use `Array.isArray(value)`; `typeof []` returns `"object"`. |
 | **Null quirk** | `typeof null` returns `"object"`. |
+
+## Execution and Functions
 
 ### Execution
 
