@@ -13,7 +13,6 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 - [Mind Map](#mind-map) — one-screen topic overview.
 - [Flashcards](#flashcards) — quick question-and-answer recall.
 - [Interview](#interview) — answered questions from beginner to performance level.
-- [Next](#next) — introduced topics that are not completed yet.
 
 ---
 
@@ -225,8 +224,3 @@ No architecture-specific JavaScript design questions have been covered in the re
 
    Deep or unbounded **recursion** repeatedly creates function calls and grows the **call stack**, which can cause a stack overflow. A long-running `while` loop generally keeps executing in the same call context, so it can consume CPU time without necessarily growing the call stack.
 
-## Next
-
-- **Explicit `this` binding** (`call`, `apply`, `bind`) — introduced; details incomplete.
-- **new binding** — introduced; details incomplete.
-- **Arrow-function lexical `this`** — not part of the completed Day 2 record.
