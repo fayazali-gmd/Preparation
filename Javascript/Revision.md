@@ -6,13 +6,15 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 
 ## Contents
 
-- [Core](#core) — engines, parsing, AST, JIT and optimization.
-- [Types](#types) — declarations, variables, primitives, arrays and objects.
-- [Execution](#execution) — stack, heap, contexts, hoisting and TDZ.
-- [Functions](#functions) — returns, callbacks, higher-order functions and `this`.
-- [Mind Map](#mind-map) — one-screen topic overview.
-- [Flashcards](#flashcards) — quick question-and-answer recall.
-- [Interview](#interview) — answered questions from beginner to performance level.
+| Section | Topics covered |
+|---|---|
+| [Core](#core) | Engines, parsing, AST, JIT and optimization. |
+| [Types](#types) | Declarations, variables, primitives, arrays and objects. |
+| [Execution](#execution) | Stack, heap, contexts, hoisting and TDZ. |
+| [Functions](#functions) | Returns, callbacks, higher-order functions and `this`. |
+| [Mind Map](#mind-map) | One-screen topic overview. |
+| [Flashcards](#flashcards) | Quick question-and-answer recall. |
+| [Interview](#interview) | Answered questions from beginner to performance level. |
 
 ---
 
