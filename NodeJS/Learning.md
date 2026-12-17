@@ -33,9 +33,7 @@ Node.js is **not**:
 
 Node.js is a **runtime built on the V8 JavaScript engine**. It also provides runtime APIs that allow JavaScript applications to interact with the operating system, files, networks and other resources.
 
-### The Core Idea: Event-Driven, Non-Blocking I/O
-
-> **THE CORE IDEA: EVENT-DRIVEN, NON-BLOCKING I/O**
+### **The Core Idea: Event-Driven, Non-Blocking I/O**
 
 This is one of the most important concepts in Node.js.
 
@@ -81,16 +79,6 @@ A simplified mental model:
 - JavaScript normally runs on one main thread per event-loop thread.
 - I/O operations may be handled by the operating system or by libuv's worker pool, depending on the operation.
 - The event loop keeps processing eligible callbacks and other scheduled work.
-
-```mermaid
-flowchart TD
-    A["Request or task arrives"] --> B["Start I/O operation"]
-    B --> C["JavaScript continues with other work"]
-    C --> D["I/O operation completes"]
-    D --> E["Callback / Promise continuation becomes ready"]
-    E --> F["Event loop schedules JavaScript continuation"]
-    F --> G["Result is handled"]
-```
 
 **Simplified request flow:**
 
