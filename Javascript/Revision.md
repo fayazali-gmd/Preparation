@@ -37,6 +37,7 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | `var` | Function-scoped (or top-level script global-scoped). |
 | `let` | Block-scoped; can be reassigned. |
 | `const` | Block-scoped; binding cannot be reassigned. |
+| **Const array mutation** | `const` prevents rebinding, not mutation. Array elements can still be updated. |
 | **Dynamic typing** | A variable can hold values of different types. |
 | **Primitive types** | `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`. |
 | **Array check** | Use `Array.isArray(value)`; `typeof []` returns `"object"`. |
@@ -89,6 +90,8 @@ JavaScript
 | What is deoptimization? | Leaving a specialized optimized path when its assumptions are invalid. |
 | Declaration vs assignment? | Declaration introduces a name; assignment gives it a value. |
 | Can a `const` object's properties change? | Yes. The binding cannot be reassigned, but the object can be mutated. |
+| What is the output of `console.log(arr[1] = 99)`? | `99`. An assignment expression evaluates to the assigned value. |
+| Why does changing `arr[1]` work when `arr` is declared with `const`? | `const` prevents rebinding the variable, not mutating the array object. |
 | What does `typeof null` return? | `"object"`, due to a historical quirk. |
 | How do you check an array? | `Array.isArray(value)`. |
 | What does the call stack track? | Active function calls / execution contexts. |
@@ -138,6 +141,20 @@ JavaScript
 8. **What happens when a function has no explicit return?**
 
    JavaScript implicitly returns **`undefined`** when the function completes without executing a `return` statement.
+
+9. **What is the output of this code, and why does it work with `const`?**
+
+   ```js
+   const arr = [10, 20, 30];
+   console.log(arr[1] = 99);
+   ```
+
+   **Output:**
+   ```text
+   99
+   ```
+
+   **Explanation:** `const` prevents **reassignment of the binding**, not **mutation of the array**. The element at index `1` is updated to `99`. An **assignment expression evaluates to the assigned value**, so `console.log()` prints `99`.
 
 ### Intermediate
 
