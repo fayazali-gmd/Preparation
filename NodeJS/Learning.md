@@ -8,6 +8,7 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 |---|---|
 | [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | What Node.js is, V8, backend JavaScript, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
 | [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
+| [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 
 ---
 
@@ -193,3 +194,13 @@ HTTP status codes are three-digit responses sent by a server to describe the res
 
 ---
 
+## Why Backend Development Matters
+
+Backend development is important because it powers the core services and operations that applications depend on.
+
+- **Scalability:** Well-architected backend systems can handle growth in users, requests and data.
+- **Security:** Proper backend development helps protect user data through authentication, authorization, validation and other security controls.
+- **User Experience:** A fast and reliable backend contributes to a smooth user experience.
+- **Functionality:** Backend systems enable key features such as user authentication, data processing, database operations and real-time communication.
+
+**Key takeaway:** A strong backend makes an application scalable, secure, reliable and capable of delivering its core features.
