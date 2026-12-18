@@ -7,6 +7,7 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 | Topic | Topics covered |
 |---|---|
 | [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | What Node.js is, V8, backend JavaScript, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
+| [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
 
 ---
 
@@ -152,4 +153,43 @@ Async/await makes Promise-based code read in a sequential style while keeping th
 | Callback | Pass a function to run after an operation | Deep nesting can reduce readability |
 | Promise | Represent a future result with `.then()` / `.catch()` | Long chains can become difficult to follow |
 | Async/await | Write Promise-based code in a sequential style | Handle rejected Promises with `try/catch` or other error handling |
+
+## HTTP Status Codes
+
+HTTP status codes are three-digit responses sent by a server to describe the result of an HTTP request. The first digit gives the broad category:
+
+| Range | Category | Meaning |
+|---|---|---|
+| **1xx** | Informational | The request was received and processing is continuing. |
+| **2xx** | Success | The request was successfully received and handled. |
+| **3xx** | Redirection | Further action is needed, commonly to use another URL or a cached resource. |
+| **4xx** | Client error | The request cannot be fulfilled because of an issue with the request, authentication, permissions or requested resource. |
+| **5xx** | Server error | The server encountered a problem while attempting to fulfil an apparently valid request. |
+
+### Common status codes to remember
+
+| Code | Name | Typical use |
+|---:|---|---|
+| **200** | OK | Request succeeded. |
+| **201** | Created | A resource was created successfully. |
+| **204** | No Content | Request succeeded; there is no response body. |
+| **301** | Moved Permanently | Resource has a permanent new URL. |
+| **302** | Found | Temporary redirection. |
+| **304** | Not Modified | Client can use its cached representation. |
+| **400** | Bad Request | Request is invalid or malformed. |
+| **401** | Unauthorized | Authentication is required or has failed. |
+| **403** | Forbidden | The server understood the request but refuses access. |
+| **404** | Not Found | The requested resource was not found. |
+| **405** | Method Not Allowed | The HTTP method is not supported for that resource. |
+| **409** | Conflict | Request conflicts with the current state of the resource. |
+| **422** | Unprocessable Content | Request syntax is valid, but its instructions or data cannot be processed. |
+| **429** | Too Many Requests | Client has sent too many requests in a given period. |
+| **500** | Internal Server Error | Unexpected condition on the server. |
+| **502** | Bad Gateway | Gateway or proxy received an invalid response from an upstream server. |
+| **503** | Service Unavailable | Server is temporarily unable to handle the request. |
+| **504** | Gateway Timeout | Gateway or proxy did not receive a timely upstream response. |
+
+**Easy way to remember:** 2xx means success, 3xx means redirect or use another representation, 4xx generally points to the request or client context, and 5xx points to a server-side failure. A status code alone does not always identify the root cause; check the response body and server logs when debugging APIs.
+
+---
 
