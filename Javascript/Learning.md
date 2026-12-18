@@ -7,7 +7,7 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 | Topic | Topics covered |
 |---|---|
 | [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, return values, callbacks and `this` binding. |
+| [Execution and Functions](#execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, call stack, browser event loop, task and microtask queues, hoisting, TDZ, functions and `this` binding. |
 
 ---
 
@@ -211,6 +211,21 @@ flowchart TD
     G --> H["Function A returns / popped"]
     H --> I["Global context remains"]
 ```
+
+### Browser event loop and queues
+
+This diagram is a **simplified model of the browser JavaScript event loop**. It shows how the call stack, browser Web APIs, Promise jobs and callback tasks work together.
+
+![Simplified browser JavaScript event loop showing the call stack, Web APIs, Promise microtask queue and callback task queue](images/browser-event-loop.webp)
+
+How to read the diagram:
+1. Synchronous JavaScript runs on the **call stack**.
+2. Browser features such as timers, DOM events and `fetch` provide APIs that can complete work outside the current JavaScript call.
+3. Promise handlers are scheduled as **microtasks**. They are commonly taught as having priority over the next task.
+4. Timer callbacks and event handlers are scheduled as **tasks** (often called macrotasks in teaching material).
+5. The event loop coordinates when queued JavaScript work can run after the current execution finishes.
+
+**Terminology note:** The diagram calls the Promise queue a "Priority Queue"; the more precise browser term is the **microtask queue**. The "Callback Queue" is a simplified label for tasks. Browsers have multiple task queues and scheduling rules, so this picture is a learning aid rather than a complete specification of browser scheduling.
 
 ### Hoisting and temporal dead zone
 
