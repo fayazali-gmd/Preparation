@@ -2,14 +2,14 @@
 
 A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
 
-**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, callbacks and `this` binding.
+**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, lexical scope, hoisting, TDZ, functions, `this` binding, `call`/`apply`/`bind`, constructors, browser event loop, timers, microtasks, concurrency and parallelism.
 
 ## Table of Contents
 
 | Topic | Topics covered |
 |---|---|
 | [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | `typeof`, `Array.isArray()`, execution contexts, hoisting, TDZ, functions, return values, callbacks and `this` binding. |
+| [Execution and Functions](#execution-and-functions) | Execution contexts, lexical scope, hoisting, TDZ, functions, `this`, `call`/`apply`/`bind`, constructors, event loop, timers, concurrency and parallelism. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
 | [Interview](#interview) | Answered questions from beginner to performance level. |
@@ -54,6 +54,12 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Execution context** | Environment in which JavaScript code is evaluated. |
 | **Hoisting** | Declaration setup, not literal source-code movement. |
 | **TDZ** | Period before a `let` / `const` binding is initialized. |
+| **Lexical scope** | Inner code can access enclosing-scope bindings; outer code cannot access inner-only bindings. |
+| **Function scope** | A `var` declared in a function belongs to that function. |
+| **Block scope** | `let` and `const` are limited to their enclosing block. |
+| **Variable lookup** | Search current scope, then outward through enclosing scopes. |
+| **Missing binding** | Reading an undeclared/unavailable name throws ReferenceError; an existing binding holding undefined reads as undefined. |
+| **Execution phases** | Declaration/binding setup happens before statements execute; assignments take effect when reached. |
 
 ### Functions
 
@@ -68,6 +74,42 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Callback** | A function passed to another function to be invoked by it. |
 | **Call site** | The location where a function is invoked. |
 | **Implicit `this`** | The receiver immediately before the dot supplies `this`. |
+| **Default binding** | Standalone ordinary function: global object in non-strict code; `undefined` in strict mode. |
+| **Explicit binding** | `call()` and `apply()` supply `this` for an immediate invocation. |
+| **`call()`** | Invokes immediately; arguments are passed individually. |
+| **`apply()`** | Invokes immediately; arguments are passed as an array or array-like value. |
+| **`bind()`** | Returns a new function with a bound `this`; does not invoke immediately. |
+| **`new` binding** | Creates an instance and uses it as the constructor's `this`; takes precedence over other binding rules. |
+| **Prototype methods** | Class methods are generally shared through the class prototype. |
+
+
+
+### Async execution and concurrency
+
+| Concept | Remember |
+|---|---|
+| **Timer** | `setTimeout` schedules a callback to become eligible after a minimum delay; it does not pause or interrupt the script. |
+| **Task** | Timer callbacks and many host callbacks are scheduled as tasks. |
+| **Microtask** | Promise handlers run as microtasks; pending microtasks are processed after the current task before the next task is selected. |
+| **Asynchronous** | Lets the program make progress while an operation is pending; it does not automatically mean parallel. |
+| **Process** | A running program. |
+| **Thread** | An execution path within a process; it has its own call stack. |
+| **Concurrency** | Multiple tasks make progress over an overlapping period, often by interleaving. |
+| **Parallelism** | Multiple tasks execute simultaneously, commonly on different cores. |
+
+**Timer example:**
+
+```js
+console.log("hello");
+setTimeout(() => console.log("world"), 2000);
+console.log("done");
+
+// hello
+// done
+// world
+```
+
+The delay is a minimum wait, not an exact execution time. A queued callback cannot interrupt synchronous JavaScript.
 
 ## Mind Map
 
@@ -77,6 +119,11 @@ JavaScript
 ├── Types: var / let / const → Primitives → Arrays / Objects
 ├── Execution: Stack / Heap → Contexts → Hoisting / TDZ
 └── Functions: Return → Callbacks → Higher-order → this
+    ├── Binding: default / implicit / call / apply / bind / new
+    ├── Constructors and classes
+    └── Scope: lexical / function / block
+└── Async: Event loop → tasks / microtasks → timers
+    └── Concurrency ≠ parallelism
 ```
 
 ## Flashcards
@@ -100,6 +147,18 @@ JavaScript
 | Is `console.log()` a return value? | No. It is a side effect. |
 | What is a call site? | The location where a function is invoked. |
 | What determines `this` for a regular function? | How the function is called. |
+| What does `call()` do? | Invokes a function immediately with a supplied `this`; arguments are passed individually. |
+| What does `apply()` do? | Invokes immediately with a supplied `this`; arguments are passed as an array or array-like value. |
+| What does `bind()` do? | Returns a new function with a bound `this`; it does not invoke immediately. |
+| What happens when a method reference is copied and called alone? | The original object is not automatically retained as `this`. |
+| What does `new` do? | Creates an instance and runs the constructor with the new object as `this`. |
+| Where are class methods generally stored? | On the class prototype, shared by instances. |
+| What is lexical scope? | Inner code can access variables from enclosing scopes; enclosing code cannot access inner-only bindings. |
+| What is the difference between missing and undefined bindings? | An existing binding with value undefined reads as undefined; a missing binding causes ReferenceError. |
+| Does setTimeout pause JavaScript? | No. It schedules a callback that becomes eligible after a minimum delay. |
+| What is concurrency? | Multiple tasks make progress over an overlapping period, often interleaved. |
+| What is parallelism? | Multiple tasks execute simultaneously. |
+| Does asynchronous mean parallel? | No. Async I/O can allow concurrency without parallel JavaScript execution. |
 
 ## Interview
 
@@ -202,6 +261,38 @@ JavaScript
 10. **Explain default and implicit this binding.**
 
     **Default binding** applies when a regular function is called without an explicit receiver. In a non-strict script, `this` refers to the global object; in strict mode, it is `undefined`. **Implicit binding** applies when a function is called as an object method, such as `person.sayName()`; the receiver object (`person`) becomes `this`.
+
+11. **What is the difference between call, apply and bind?**
+
+    `call()` and `apply()` invoke the function immediately with a chosen `this`. `call()` accepts arguments individually; `apply()` accepts an array or array-like collection. `bind()` returns a new function with the chosen `this` and does not invoke it immediately.
+
+12. **What happens when a method is detached from its object?**
+
+    A method reference does not permanently retain its original receiver. If `const fn = person.method` is followed by `fn()`, it is a standalone call, so the original `person` is not automatically used as `this`. Use `bind()` when the callback must retain that context.
+
+13. **What does the new keyword do?**
+
+    It creates a new object, links it to the constructor's prototype, invokes the constructor with the new object as `this`, and returns the new object unless the constructor explicitly returns another object.
+
+14. **What is lexical scope?**
+
+    Scope is determined by where code is written. Inner code can access variables in its enclosing scopes, but outer code cannot access variables declared only inside an inner scope. `var` is function-scoped; `let` and `const` are block-scoped.
+
+15. **What is the difference between a missing variable and an undefined variable?**
+
+    An existing binding whose value is `undefined` can be read and returns `undefined`. If no accessible binding exists, reading that name throws a `ReferenceError`.
+
+16. **Does setTimeout execute exactly after the specified delay?**
+
+    No. The delay is a minimum wait before the callback becomes eligible to run. The callback must wait until the current synchronous work finishes and the event loop can process it.
+
+17. **What is the difference between concurrency and parallelism?**
+
+    **Concurrency** is overlapping progress of multiple tasks, which may be interleaved on one core. **Parallelism** means tasks execute simultaneously, typically on multiple cores.
+
+18. **Does asynchronous I/O mean JavaScript is running in parallel?**
+
+    No. Asynchronous I/O lets the JavaScript thread do other work while an operation is pending. The JavaScript code on a single main thread still executes one piece at a time unless parallel execution mechanisms are used.
 
 ### Advanced
 
