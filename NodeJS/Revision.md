@@ -12,6 +12,9 @@ A quick brush-up of Node.js concepts. Focus especially on the **bold technical t
 | [Runtime, Processes and Scaling](#runtime-processes-and-scaling) | JavaScript runtime vs engine, Node system APIs, event-loop blocking, libuv, processes, clustering and load balancing. |
 | [HTTP Server and Networking](#http-server-and-networking) | Core HTTP server, ports, localhost, URL routing and local testing. |
 | [OS and Filesystem APIs](#os-and-filesystem-apis) | OS/process metrics, filesystem paths, Buffer, UTF-8 and streams. |
+| [HTTP Transport and Method Semantics](#http-transport-and-method-semantics) | REST statelessness, safe/idempotent methods, idempotency keys, TCP, TLS and UDP. |
+| [JSON and Express Workflow](#json-and-express-workflow) | Routes, endpoints, request/response JSON, query filtering, status codes and project startup. |
+| [Dependency Management](#dependency-management) | npm init/install, Nodemon, package.json, lockfiles, transitive dependencies, SemVer and private registries. |
 | [REST APIs and Express](#rest-apis-and-express) | REST principles, HTTP methods, endpoints, request parameters, status codes, API styles and error handling. |
 | [Mind Map](#mind-map) | One-screen overview of Node.js execution and async patterns. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
@@ -396,6 +399,186 @@ Node.js
 | From where are relative fs paths resolved? | The process's current working directory, returned by process.cwd(). |
 | When should createReadStream() be considered? | When processing large files incrementally can reduce memory usage. |
 
+
+## HTTP Transport and Method Semantics
+
+### REST and statelessness
+
+- **API:** A general interface between software components; browser features can also be APIs.
+- **REST:** Architectural style, not a protocol or framework.
+- **HTTP:** Application-layer protocol commonly used to implement REST APIs.
+- **Statelessness:** Each request includes the information needed to process it. The server may still store application data such as users, orders and comments.
+
+### Safe vs idempotent
+
+| Method | Safe? | Idempotent? | Recall |
+|---|---:|---:|---|
+| GET | Yes | Yes | Retrieve a representation. |
+| HEAD | Yes | Yes | GET-style headers without response body. |
+| OPTIONS | Yes | Yes | Ask about communication options. |
+| PUT | No | Yes | Replace/set the target representation. |
+| DELETE | No | Yes | Repeated deletion has the same intended final state. |
+| POST | No | Usually no | Repeating can create duplicate resources. |
+| PATCH | No | Depends | Depends on the patch operation. |
+
+**Key distinction:** Safe means intended not to change resource state. Idempotent means repeating the same request has the same intended effect. A request can be state-changing and still be idempotent.
+
+PATCH examples:
+- Set a field to a fixed value → typically idempotent.
+- Increment a counter → not idempotent.
+
+### Idempotency keys and resource IDs
+
+- An **idempotency key** identifies a logical operation so a server can recognize retries and avoid applying the operation more than once.
+- The server must store/check the key and associate it with the operation result; sending the key alone is not enough.
+- A **resource ID** identifies a whole resource/record, such as `/users/42`; it is not merely a JSON property.
+
+### TCP, HTTPS and UDP
+
+| Technology | Layer / role | Remember |
+|---|---|---|
+| HTTP | Application layer | Request/response semantics. |
+| TCP | Transport layer | Reliable, ordered byte stream; retransmits missing data. |
+| TLS | Security layer | Encrypts and protects data in transit. |
+| HTTPS | HTTP over TLS | Secures HTTP traffic. |
+| UDP | Transport layer | No built-in reliable or ordered delivery; application controls recovery. |
+
+TCP connection setup uses a three-way handshake:
+
+```text
+Client  -- SYN -->      Server
+Client <-- SYN-ACK --   Server
+Client  -- ACK -->      Server
+```
+
+TCP carries a byte stream, not one application request per packet. Retransmission can add latency. UDP can be useful for time-sensitive media when timely newer data matters more than recovering every lost datagram.
+
+## JSON and Express Workflow
+
+### Routes and endpoints
+
+- A **route/endpoint** matches an HTTP method and path, then runs a handler.
+- `app.get()`, `app.post()`, `app.put()` and `app.delete()` register method-specific routes.
+- Express returns **404** by default when no route matches.
+- **405 Method Not Allowed** may be used when a known path does not support the requested method; Express does not automatically generate it for every method mismatch.
+- `res.end()` completes a Node HTTP response; an unfinished response leaves the client waiting.
+
+### JSON request/response
+
+```js
+// Client sends JSON
+fetch(url, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+});
+
+// Express sends JSON
+res.json(payload);
+```
+
+- HTTP bodies carry text/bytes, not JavaScript objects directly.
+- `JSON.stringify()` serializes an object to JSON text.
+- `Content-Type: application/json` tells the receiver how to interpret it.
+- Express `res.json()` serializes and sets the JSON content type.
+
+### Query vs path parameters
+
+| Type | Example | Express |
+|---|---|---|
+| Path parameter | `/users/42` | `req.params.id` |
+| Query parameter | `/users?gender=male` | `req.query.gender` |
+| Request body | JSON payload | `req.body` after `express.json()` |
+
+Use query parameters to filter/search collections without changing the route path. “Get all” describes a use of GET; it is not a separate HTTP method.
+
+## Dependency Management
+
+### Project setup and package types
+
+```bash
+npm init
+npm install express
+npm install --save-dev nodemon
+```
+
+- `npm init` creates `package.json`.
+- `npm install express` installs a runtime dependency.
+- `npm install --save-dev nodemon` installs a development dependency.
+- **Nodemon** watches files and restarts the process; it is not hot module replacement (HMR).
+- A `start` script can run `nodemon index.js`; run it using `npm run start`.
+- If the script is `node index.js`, run the entry file directly with `node index.js`.
+
+### CommonJS and ESM
+
+| Module system | Export | Import |
+|---|---|---|
+| CommonJS | `module.exports` | `require()` |
+| ECMAScript Modules (ESM) | `export` | `import` |
+
+For `.js` files, `"type": "module"` in `package.json` enables ESM semantics for the package.
+
+### package.json and package-lock.json
+
+- **package.json:** Metadata, scripts, direct dependencies and requested version ranges.
+- **package-lock.json:** Exact resolved dependency tree, including **transitive dependencies**.
+- **Integrity checksum:** Checks downloaded package content against the recorded value; it does not prove the package is trustworthy.
+- **License:** States permissions/conditions for use.
+- **Funding URL:** Lets users support package maintainers.
+
+### Semantic versioning
+
+Version format: **MAJOR.MINOR.PATCH**
+
+| Part | Meaning |
+|---|---|
+| Major | Potentially breaking/incompatible change. |
+| Minor | Backward-compatible functionality. |
+| Patch | Backward-compatible bug fix. |
+
+| Specifier | Typical range for 5.3.1 |
+|---|---|
+| `^5.3.1` | `>=5.3.1 <6.0.0` |
+| `~5.3.1` | `>=5.3.1 <5.4.0` |
+| `5.3.1` | Exact version |
+
+The manifest declares ranges; the lockfile records the resolved versions. Test updates across the full dependency tree—newest does not automatically mean compatible.
+
+### Private npm registries
+
+- Organizations may use an internal registry or repository manager such as **Nexus**.
+- The registry is commonly configured through `.npmrc`.
+- Internal registries can proxy/cache public packages and enforce approval workflows.
+- A registry provides governance, not a guarantee that each package is secure.
+- Verify the configured registry is trusted and reachable before changing it.
+
+
+
+### Additional flashcards
+
+| Question | Answer |
+|---|---|
+| Does REST statelessness mean the server stores no data? | No. It means each request carries its required context; the server may store application data. |
+| What is the difference between safe and idempotent? | Safe does not intend to change state; idempotent repeats have the same intended effect. |
+| Is PUT safe? | No. It changes state, although it is idempotent. |
+| Is DELETE idempotent if the second response is 404? | Yes, if repeating it leaves the intended final state unchanged. |
+| Is PATCH always non-idempotent? | No. It depends on the patch operation. |
+| What does an idempotency key do? | Lets the server recognize retries of the same logical operation and prevent duplicate effects. |
+| What does HEAD return? | The headers a corresponding GET would return, without the response body. |
+| What does TCP guarantee? | Reliable, ordered delivery of a byte stream. |
+| What is the purpose of the TCP three-way handshake? | Establish a TCP connection using SYN, SYN-ACK and ACK. |
+| What does TLS provide for HTTPS? | Encryption and protection of HTTP data in transit. |
+| Does UDP retransmit lost datagrams by itself? | No. Recovery is left to the application or higher-level protocol. |
+| Why use JSON.stringify()? | To serialize a JavaScript object into JSON text for transport. |
+| What does Content-Type describe? | The media type/format of the message body. |
+| Does Express automatically return 405 for every unsupported route method? | No. Express normally returns 404 when no matching route is found; 405 handling may need to be implemented. |
+| What is a transitive dependency? | A package required by one of the project's direct dependencies. |
+| Does a lockfile checksum prove a package is safe? | No. It checks content consistency, not trustworthiness or absence of malicious code. |
+| What is the difference between dependencies and devDependencies? | Runtime requirements vs packages used for development tasks. |
+| Is Nodemon HMR? | No. It restarts the Node.js process when files change. |
+| What does .npmrc configure? | npm settings such as the package registry. |
+| What is a private package registry used for? | Hosting/proxying packages and enforcing organizational dependency policies. |
+
 ## Interview
 
 ### Beginner
@@ -469,6 +652,56 @@ Node.js
 8. **Why might streams be preferred over readFile() for large files?**
 
    `readFile()` buffers the entire file in memory. A stream processes chunks incrementally and can reduce peak memory usage.
+
+### HTTP, networking and package-management interview questions
+
+1. **What is the difference between REST and HTTP?**
+
+   REST is an architectural style for structuring client–server interactions. HTTP is an application-layer protocol commonly used to implement REST-style APIs.
+
+2. **Does statelessness mean that a REST server cannot store user data?**
+
+   No. The server can store application resources such as users, orders and comments. Each request must simply carry the context needed to process it instead of relying on hidden state from a previous request.
+
+3. **Explain safe and idempotent HTTP methods.**
+
+   Safe methods are intended not to change resource state. Idempotent methods have the same intended effect when repeated. GET is both; PUT and DELETE are idempotent but not safe. PATCH depends on its operation.
+
+4. **Why are idempotency keys useful for payment APIs?**
+
+   A client may retry after a timeout without knowing whether the original payment request succeeded. A server-side idempotency-key mechanism can recognize the retry and avoid charging or processing the same logical operation twice.
+
+5. **What is the difference between TCP and UDP?**
+
+   TCP provides a reliable, ordered byte stream using connection management and retransmission. UDP provides datagrams without built-in reliable or ordered delivery, which can reduce waiting when an application can tolerate loss.
+
+6. **What does HTTPS add to HTTP?**
+
+   HTTPS uses TLS to encrypt and protect HTTP data in transit. It does not change the fundamental HTTP request/response model.
+
+7. **What is the difference between a path parameter and a query parameter in Express?**
+
+   A path parameter is part of the route, such as `/users/:id`, and is read through `req.params`. A query parameter follows `?`, such as `?gender=male`, and is read through `req.query`.
+
+8. **How does Express send a JavaScript object as JSON?**
+
+   Use `res.json(payload)`. Express serializes the object and sets the JSON content type. In a lower-level HTTP server, serialize with `JSON.stringify()`, set `Content-Type: application/json`, and finish the response.
+
+9. **What is the difference between package.json and package-lock.json?**
+
+   `package.json` declares project metadata, scripts and direct dependencies with requested ranges. `package-lock.json` records the resolved dependency tree, including transitive dependencies, to make installs more reproducible.
+
+10. **What is semantic versioning?**
+
+    It uses MAJOR.MINOR.PATCH. Major versions may contain breaking changes; minor versions add backward-compatible features; patch versions provide backward-compatible bug fixes.
+
+11. **What is the difference between dependencies and devDependencies?**
+
+    Dependencies are needed by the application at runtime. Development dependencies support work such as tests, linting, builds and automatic restarts.
+
+12. **What is the purpose of an internal npm registry?**
+
+    An organization can proxy/cache packages and control which versions are approved. It helps with dependency governance but does not, by itself, guarantee that a package is secure.
 
 ### REST API and Express interview questions
 
