@@ -7,7 +7,7 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 | Topic | Topics covered |
 |---|---|
 | [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, data types, operators, coercion, arrays, objects, memory, iteration, tooling and debugging. |
-| [DOM and Browser Events](#dom-and-browser-events) | DOM selectors, event capturing and bubbling, propagation and event delegation. |
+| [DOM and Browser Events](#dom-and-browser-events) | DOM selection, live/static collections, element creation and updates, content APIs, event listeners, propagation and delegation. |
 | [Execution and Functions](#execution-and-functions) | `typeof`, scope, closures, function forms, pure functions, `this`, constructors, rest/spread, generators, event loop, callbacks, Promises, Fetch API and `async`/`await`. |
 
 ---
@@ -260,6 +260,20 @@ const mixedValues = [
 
 A mixed array can be useful for demonstrating JavaScript's flexibility, but in application code, a consistent element shape usually makes data easier to reason about. TypeScript can help enforce expected element types.
 
+### Missing nested properties and optional chaining
+
+Reading a property that does not exist on an object normally returns undefined. Trying to read another property from that undefined value throws a TypeError.
+
+\`\`\`js
+const obj = {};
+
+console.log(obj.someprop); // undefined
+console.log(obj.someprop.x); // TypeError: cannot read x from undefined
+console.log(obj.someprop?.x); // undefined
+\`\`\`
+
+Use optional chaining (?.) when an intermediate property may be absent. It prevents that property-access error at the guarded point.
+
 ### Console and debugging
 
 The browser's `console` object provides methods for development-time logging and debugging.
@@ -313,6 +327,32 @@ console.log(5 === "5"); // false (different types)
 ```
 
 The `+` operator can concatenate strings or add numbers. Other arithmetic operators generally convert operands to numbers. Understand the coercion rules rather than assuming every operator behaves the same way.
+
+#### Abstract equality and strict equality
+
+Strict equality (===) compares without converting operands to a common type. Loose equality (==) applies the abstract equality rules, which can perform conversions before comparing.
+
+Common cases to recognize:
+
+- If both operands have the same type, their values/references are compared according to that type.
+- null == undefined is true; this is a special rule.
+- A string compared with a number is converted to a number.
+- A Boolean operand is converted to a number (false to 0, true to 1).
+- When a primitive is compared with an object, the object may be converted to a primitive value.
+
+| Expression | Result | Reason |
+|---|---:|---|
+| 5 == "5" | true | String is converted to number. |
+| null == undefined | true | Special loose-equality rule. |
+| 0 == false | true | false converts to 0. |
+| "1,2" == [1, 2] | true | Array converts to "1,2". |
+| "[object Object]" == {} | true | Plain object converts to its default string form. |
+| 5 === "5" | false | Different types; no coercion. |
+| [] === [] | false | Distinct object references. |
+
+For object-to-primitive conversion, JavaScript consults conversion methods such as valueOf() and toString() according to conversion hints. These are common patterns, not an exhaustive statement of the specification.
+
+Prefer strict equality unless you intentionally need loose-equality behaviour.
 
 #### Short-circuit evaluation
 
@@ -1237,6 +1277,20 @@ A catch at the end can handle many earlier failures. Separate handlers can make 
 
 **Key takeaway:** Rejections and thrown errors move forward through the chain until handled. After a catch, the chain continues according to what the catch returns or throws.
 
+### Observables with RxJS
+
+The interview document mentions Observables as an advanced option for asynchronous streams, commonly used with RxJS in Angular applications.
+
+\`\`\`js
+import { of } from "rxjs";
+
+of("Hello").subscribe(value => {
+  console.log(value);
+});
+\`\`\`
+
+A Promise represents one eventual outcome; an Observable can emit multiple values over time and has an explicit subscription that can be unsubscribed. RxJS is a separate library, not a built-in ECMAScript Promise API.
+
 ### `async` / `await`
 
 **`async` / `await`** is syntax for working with Promises in a more sequential style.
@@ -1914,6 +1968,60 @@ Common object and collection creation forms include `{}` or `new Object()`, arra
 **Key takeaway:** `new` creates an instance and supplies it as the constructor's `this`; ordinary method calls and explicit binding can supply different contexts to methods later.
 
 
+### Class inheritance, extends, super and overriding
+
+A class can inherit from another class using extends. The derived class uses super() to invoke the parent constructor. In a derived constructor, super() must run before using this.
+
+\`\`\`js
+class Person {
+  constructor(firstName, lastName, age, address) {
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.age = age;
+    this.address = address;
+  }
+
+  getFullName() {
+    return this.firstName + " " + this.lastName;
+  }
+
+  toString() {
+    return "[object Person]";
+  }
+}
+
+class Employee extends Person {
+  constructor(firstName, lastName, age, address, jobTitle, yearStarted) {
+    super(firstName, lastName, age, address);
+    this.jobTitle = jobTitle;
+    this.yearStarted = yearStarted;
+  }
+
+  describe() {
+    return "I am " + this.getFullName() +
+      " and I work as " + this.jobTitle +
+      " since " + this.yearStarted;
+  }
+
+  toString() {
+    return "[object Employee]";
+  }
+}
+
+const employee = new Employee("Ava", "Shah", 30, "Hyderabad", "Engineer", 2022);
+console.log(employee.getFullName()); // Ava Shah
+console.log(employee.describe());
+console.log(employee.toString()); // [object Employee]
+\`\`\`
+
+- extends declares a derived class and establishes prototype inheritance.
+- super(...) calls the base-class constructor.
+- A derived class can override an inherited method by defining a method with the same name.
+- A method can call the base implementation with super.methodName().
+- Class methods are stored on the prototype and shared by instances; they are not normally recreated as own methods on every instance.
+
+Classes provide class syntax over JavaScript's prototype-based inheritance model.
+
 ## DOM and Browser Events
 
 The **Document Object Model (DOM)** represents an HTML document as a tree of nodes. JavaScript can select elements and respond to user events through browser APIs.
@@ -1927,6 +2035,39 @@ The **Document Object Model (DOM)** represents an HTML document as a tree of nod
 const heading = document.querySelector("h1");
 const buttons = document.querySelectorAll(".action-button");
 ```
+
+### DOM element creation, updates and content
+
+| Method / property | Purpose |
+|---|---|
+| getElementById(id) | Selects an element by ID. |
+| getElementsByClassName(name) | Returns a live HTMLCollection. |
+| getElementsByTagName(name) | Returns a live HTMLCollection. |
+| querySelector(selector) | Returns the first CSS-selector match or null. |
+| querySelectorAll(selector) | Returns a static NodeList of matching elements. |
+| document.createElement(tag) | Creates a new element node. |
+| appendChild(node) | Appends a child at the end. |
+| insertBefore(node, reference) | Inserts a node before a reference child. |
+| insertAdjacentHTML(position, html) | Inserts markup at beforebegin, afterbegin, beforeend or afterend. |
+| setAttribute() / getAttribute() / removeAttribute() | Set, read and remove attributes. |
+| classList.add() / remove() / toggle() / contains() | Manage and inspect CSS classes. |
+| element.style.property | Sets an inline style property. |
+| element.remove() / parent.removeChild(child) | Remove a node. |
+| innerHTML | Gets or sets markup inside an element. |
+| textContent | Gets or sets text without parsing it as HTML. |
+| innerText | Reads/writes rendered text and takes CSS styling into account. |
+| value | Reads or sets a form control value. |
+
+A live collection reflects matching DOM changes as they happen. A static NodeList returned by querySelectorAll() does not automatically refresh after the DOM changes.
+
+\`\`\`js
+const button = document.createElement("button");
+button.textContent = "Click Me";
+button.classList.add("my-btn");
+document.body.appendChild(button);
+\`\`\`
+
+Prefer textContent for plain text, especially when content comes from users. Assigning untrusted content to innerHTML or insertAdjacentHTML() can introduce cross-site scripting (XSS).
 
 ### Event capturing and bubbling
 
@@ -1947,6 +2088,16 @@ child.addEventListener("click", handleClick); // bubbling listener by default
 - **Bubbling** lets an ancestor listener respond after the target's handler.
 - `event.stopPropagation()` stops further propagation through the event path.
 - `event.preventDefault()` prevents the browser's default action when the event is cancelable; it does not stop propagation.
+
+**event.target** is the element on which the event originated. If a click listener is attached to an outer container and the user clicks a nested button, event.target refers to that button.
+
+\`\`\`js
+container.addEventListener("click", event => {
+  console.log(event.target); // The actual nested element clicked
+});
+\`\`\`
+
+This is useful for event delegation, where one listener on a parent handles events from multiple descendants. Use event.target.matches(selector) or event.target.closest(selector) to identify the relevant descendant.
 
 **Event delegation:** Instead of adding a separate listener to every child, attach one listener to a common parent and inspect `event.target` or use `closest()`. This can simplify dynamic lists and reduce the number of listeners.
 
