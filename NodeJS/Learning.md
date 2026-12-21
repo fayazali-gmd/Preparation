@@ -7,10 +7,11 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 | Topic | Topics covered |
 |---|---|
 | [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | JavaScript runtimes, V8, browser vs Node APIs, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
-| [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
 | [Servers, Processes and Scaling](#servers-processes-and-scaling) | Client–server model, server hardware, event-loop blocking, libuv thread pool, processes, clustering, load balancing and OS scheduling. |
+| [Operating Systems and Hardware](#operating-systems-and-hardware) | Process scheduling, threads, context switching, CPU cores, benchmarking and hardware performance. |
 | [HTTP Servers, URLs and Ports](#http-servers-urls-and-ports) | Node HTTP server, request routing, port numbers, localhost, loopback and local server testing. |
 | [Node.js System Modules and File I/O](#nodejs-system-modules-and-file-io) | HTTP, filesystem, crypto, OS and process APIs, Buffers, encodings, paths and streams. |
+| [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
 | [REST APIs and Resource Design](#rest-apis-and-resource-design) | API and REST concepts, client–server flow, HTTP request/response structure, methods, resource URLs, versioning, Express parameters, API styles and status-code handling. |
 | [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 | [Node.js Ecosystem and Modules](#nodejs-ecosystem-and-modules) | Frameworks and Express, npm, package.json, CommonJS modules and suitable Node.js workloads. |
