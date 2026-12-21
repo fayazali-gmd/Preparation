@@ -2,7 +2,7 @@
 
 A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
 
-**Topics covered:** ECMAScript and JavaScript engines, parsing and AST, JIT and optimization, variables and data types, operators and coercion, arrays and objects, iteration, property descriptors, stack and heap, scope, functions, `this` binding, DOM events, callbacks, Promises, Fetch API, `async`/`await`, event loop, concurrency and parallelism.
+**Topics covered:** ECMAScript and JavaScript engines, parsing and AST, JIT and optimization, variables and data types, equality and coercion, arrays and objects, iteration, property descriptors, scope, functions and classes, `this` binding, DOM APIs and events, callbacks, Promises, Fetch API, Observables, `async`/`await`, event loop, concurrency and parallelism.
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | [Operators and Value Semantics](#operators-and-value-semantics) | Logical short-circuiting, bitwise operators, coercion, eval risks and pass-by-value. |
 | [Arrays, Iteration and Objects](#arrays-iteration-and-objects) | Array methods, loop selection, object APIs, enumeration and property descriptors. |
 | [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, factory and pure functions, rest/spread, generators and modules/tooling. |
-| [DOM and Browser Events](#dom-and-browser-events) | Selectors, event capturing, bubbling, propagation and delegation. |
+| [DOM and Browser Events](#dom-and-browser-events) | Selection, live/static collections, DOM updates, event target, propagation and delegation. |
 | [Execution and Async JavaScript](#execution-and-functions) | Scope, closures, functions, `this`, event loop, callbacks, Promises, Fetch API, async/await and Promise combinators. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
@@ -85,7 +85,11 @@ true || 1;       // true
 - **Implicit coercion:** JavaScript converts operands automatically in some operations.
 - `"5" + 2` → `"52"`; `"5" - 2` → `3`.
 - `5 == "5"` → `true`; `5 === "5"` → `false`.
-- Prefer `===` / `!==` for predictable type-sensitive comparisons.
+- `null == undefined` → `true` (special loose-equality rule).
+- `0 == false` → `true` (Boolean converts to number).
+- `"1,2" == [1, 2]` → `true` (array converts to a primitive string).
+- `[] === []` → `false` (distinct object references).
+- Prefer `===` / `!==` unless coercion is intentional.
 
 ### Bitwise and unary reminders
 
@@ -177,16 +181,31 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 
 ## DOM and Browser Events
 
-| Concept | Remember |
+| Concept / API | Remember |
 |---|---|
-| `querySelector()` | First matching element or null. |
-| `querySelectorAll()` | Static NodeList of matching elements. |
+| `getElementById()` | Selects by ID. |
+| `getElementsByClassName()` / `getElementsByTagName()` | Return live HTMLCollections. |
+| `querySelector()` | First CSS-selector match or null. |
+| `querySelectorAll()` | Static NodeList of matches. |
+| `createElement()` | Creates an element node. |
+| `appendChild()` / `insertBefore()` | Insert a node into the DOM. |
+| `insertAdjacentHTML()` | Inserts markup at one of four relative positions; only use trusted HTML. |
+| `textContent` | Plain text; does not parse the value as HTML. |
+| `innerHTML` | Gets/sets markup; untrusted values can create XSS risk. |
+| `innerText` | Rendered text that takes CSS into account. |
+| `value` | Form control value. |
+| `classList` | Add, remove, toggle and check CSS classes. |
+| `setAttribute()` / `getAttribute()` / `removeAttribute()` | Set, read and remove attributes. |
+| `remove()` / `removeChild()` | Remove an element/node. |
+| `addEventListener()` | Register an event callback. |
+| `removeEventListener()` | Remove the matching listener registration. |
+| `event.target` | Element where the event originated. |
 | Capturing | Event travels from ancestors toward the target. |
 | Target | Event reaches its target element. |
 | Bubbling | Event travels from the target back toward ancestors when the event bubbles. |
 | `stopPropagation()` | Stops further propagation through the event path. |
 | `preventDefault()` | Prevents a cancelable default action; does not stop propagation. |
-| Event delegation | One parent listener handles events from descendant elements. |
+| Event delegation | One parent listener handles events from descendants using target/closest. |
 
 ## Execution and Functions
 
@@ -235,6 +254,10 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | **`bind()`** | Returns a new function with a bound `this`; does not invoke immediately. |
 | **`new` binding** | Creates an instance and uses it as the constructor's `this`; takes precedence over other binding rules. |
 | **Prototype methods** | Class methods are generally shared through the class prototype. |
+| `extends` | Declares a derived class and establishes prototype inheritance. |
+| `super()` | Calls the base constructor; required before using `this` in a derived constructor. |
+| **Method overriding** | A derived class can define a method with the same name as a base-class method. |
+
 
 
 
@@ -524,6 +547,21 @@ JavaScript
 | Can a closure access a variable after its outer function returns? | Yes, while the closure keeps that lexical binding reachable. |
 | What happens to a local variable inside a block declared with let? | It is not accessible outside that block. |
 | Is var block-scoped? | No. var is function-scoped (or top-level scoped in a script). |
+
+| What does `null == undefined` return? | `true`, due to a special abstract-equality rule. |
+| What does `0 == false` return? | `true`; Boolean is converted to number 0. |
+| Why can `"1,2" == [1, 2]` be true? | The array converts to the primitive string `"1,2"`. |
+| What happens when `obj.someprop` is missing? | Reading it returns `undefined`; reading `.x` from that undefined value throws TypeError. |
+| How can optional chaining avoid that nested-access error? | Use `obj.someprop?.x`; it returns undefined when the intermediate value is nullish. |
+| Which DOM collection is live: getElementsByClassName or querySelectorAll? | getElementsByClassName returns a live HTMLCollection; querySelectorAll returns a static NodeList. |
+| What does event.target identify? | The element on which the event originated, even when a listener is attached to an ancestor. |
+| What is the difference between preventDefault and stopPropagation? | The first cancels a cancelable default action; the second stops propagation along the event path. |
+| What does textContent do differently from innerHTML? | textContent inserts/reads text without parsing it as markup; innerHTML reads/writes markup. |
+| Why should untrusted text not be assigned to innerHTML? | It can be interpreted as HTML and create an XSS vulnerability; use textContent for plain text. |
+| What does extends do in a class declaration? | Establishes inheritance from a base class. |
+| Why must a derived constructor call super() before using this? | The base constructor must initialize the derived instance before the derived constructor can access this. |
+| What does method overriding mean? | A derived class supplies its own implementation of an inherited method. |
+| What is the difference between a Promise and an Observable? | A Promise represents one eventual outcome; an Observable can emit multiple values over time and uses subscriptions. |
 
 ## Interview
 
@@ -815,6 +853,32 @@ JavaScript
 12. **When would you use Promise.allSettled() instead of Promise.all()?**
 
     Use `Promise.allSettled()` when every operation's outcome is needed, even if some fail. `Promise.all()` rejects when any input rejects and is appropriate when every result is required for success.
+
+### Browser DOM and language questions
+
+1. **What is the DOM?**
+
+   The **Document Object Model** is a tree representation of an HTML document exposed through browser APIs. JavaScript can select, create, update and remove nodes, and register event listeners.
+
+2. **What is the difference between event.target and a listener attached to a parent?**
+
+   event.target identifies the element where the event originated. Because events can bubble, a parent listener can receive that event and inspect the target to determine which descendant was clicked. This is the basis of **event delegation**.
+
+3. **What is the difference between preventDefault() and stopPropagation()?**
+
+   preventDefault() prevents a cancelable browser default action, such as a link navigation or form submission. stopPropagation() stops the event from continuing through the capture/bubble path. They solve different problems.
+
+4. **Why does obj.someprop.x throw when someprop is missing?**
+
+   Reading a missing property returns undefined. The next property access attempts to read x from undefined, which throws a **TypeError**. Use obj.someprop?.x when that intermediate property is optional.
+
+5. **What is the difference between a live HTMLCollection and a static NodeList?**
+
+   getElementsByClassName() returns a live HTMLCollection that reflects later DOM changes. querySelectorAll() returns a static NodeList that does not automatically refresh.
+
+6. **How do class inheritance and method overriding work?**
+
+   A derived class uses extends to inherit from a base class. Its constructor calls super(...args) before accessing this. It can override an inherited method by defining a method with the same name; super.methodName() can call the base implementation.
 
 ### Advanced
 
