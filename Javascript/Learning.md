@@ -6,8 +6,8 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, data types, operators, coercion, arrays, objects, memory, iteration, tooling and debugging. |
-| [DOM and Browser Events](#dom-and-browser-events) | DOM selection, live/static collections, element creation and updates, content APIs, event listeners, propagation and delegation. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, data types, operators, coercion, arrays, objects, memory, iteration, tooling, strict mode, polyfills and debugging. |
+| [DOM and Browser Events](#dom-and-browser-events) | DOM selection, live/static collections, element updates, content APIs, event propagation, delegation, debouncing and throttling. |
 | [Execution and Functions](#execution-and-functions) | `typeof`, scope, closures, function forms, pure functions, `this`, constructors, rest/spread, generators, event loop, callbacks, Promises, Fetch API and `async`/`await`. |
 
 ---
