@@ -6,8 +6,9 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | `typeof`, execution contexts, lexical scope, closures, hoisting, TDZ, `var`/`let`/`const`, functions, `this` binding, constructors, classes, event loop, callbacks, Promises, `fetch()`, `async`/`await`, concurrency and parallelism. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, data types, operators, coercion, arrays, objects, memory, iteration, tooling and debugging. |
+| [DOM and Browser Events](#dom-and-browser-events) | DOM selectors, event capturing and bubbling, propagation and event delegation. |
+| [Execution and Functions](#execution-and-functions) | `typeof`, scope, closures, function forms, pure functions, `this`, constructors, rest/spread, generators, event loop, callbacks, Promises, Fetch API and `async`/`await`. |
 
 ---
 
@@ -71,6 +72,49 @@ flowchart TD
     F -- Yes --> G["Use optimized path"]
     F -- No --> H["Deoptimize to general path"]
 ```
+
+### ECMAScript, JavaScript and tooling
+
+**ECMAScript** is the language specification that defines the core syntax and behaviour implemented by JavaScript engines. **JavaScript** is the best-known language implementation of the ECMAScript standard. The language name and the standard name differ for historical trademark reasons.
+
+A browser or server runtime embeds a JavaScript engine and supplies additional **host APIs**. For example, the DOM is provided by browsers; it is not part of the ECMAScript language itself.
+
+#### ECMAScript versions
+
+| Name | Meaning |
+|---|---|
+| **ES5** | ECMAScript 5, published in 2009. |
+| **ES2015 / ES6** | The sixth major edition, published in 2015; ES2015 is the formal year-based name. |
+| **Later editions** | ECMAScript continues to evolve through annual editions. |
+
+Modern browsers support many ES2015 and later features directly. A **transpiler** is not automatically required for every modern JavaScript project; it is used when the target environments need syntax or features transformed.
+
+#### Babel, TypeScript and Webpack
+
+| Tool / language | Main purpose |
+|---|---|
+| **Babel** | Transforms JavaScript syntax/features according to configured presets and plugins; it can target older environments. |
+| **TypeScript** | A typed superset of JavaScript that adds static type-checking features and emits JavaScript. |
+| **CoffeeScript** | An alternative syntax that compiles to JavaScript; it is less common in current projects. |
+| **Webpack** | A module bundler that builds dependency graphs and bundles JavaScript and other assets. |
+
+Babel and Webpack solve different problems: Babel transforms source code; Webpack bundles modules and assets. A project may use one, both, or other tools depending on its build setup.
+
+**JavaScript vs TypeScript:**
+
+- JavaScript is dynamically typed; values have types, and a variable can hold values of different types.
+- TypeScript adds static type annotations and compile-time checks to help catch certain mistakes before runtime.
+- TypeScript is transformed into JavaScript for execution. Type annotations are generally erased; TypeScript types do not automatically create runtime validation.
+- TypeScript improves development-time checking, but it does not prove that all runtime inputs are valid.
+
+```ts
+let age: number = 30;
+
+// Compile-time type error:
+// age = "thirty";
+```
+
+**Key takeaway:** ECMAScript defines the language; a JavaScript engine executes it; browser/runtime APIs extend the environment; Babel transforms code, TypeScript adds static checking, and Webpack bundles modules.
 
 ### Language Basics
 
@@ -215,6 +259,345 @@ const mixedValues = [
 ```
 
 A mixed array can be useful for demonstrating JavaScript's flexibility, but in application code, a consistent element shape usually makes data easier to reason about. TypeScript can help enforce expected element types.
+
+### Console and debugging
+
+The browser's `console` object provides methods for development-time logging and debugging.
+
+| Method | Purpose |
+|---|---|
+| `console.log()` | General output. |
+| `console.info()` | Informational message. |
+| `console.warn()` | Warning message. |
+| `console.error()` | Error message. |
+| `console.table()` | Displays tabular data in a table-like view. |
+
+```js
+const users = [
+  { name: "John", age: 30 },
+  { name: "Jane", age: 28 }
+];
+
+console.log("Loaded users:", users);
+console.warn("This is a warning");
+console.error("Something failed");
+console.table(users);
+```
+
+Console methods are useful debugging side effects; they are not substitutes for a function's return value or structured application logging.
+
+### Operators and type coercion
+
+JavaScript operators can be grouped by the operation they perform.
+
+| Category | Common operators |
+|---|---|
+| **Arithmetic** | `+`, `-`, `*`, `/`, `%`, `**`, `++`, `--` |
+| **Assignment** | `=`, `+=`, `-=`, `*=`, `/=`, `%=` |
+| **Comparison** | `==`, `!=`, `===`, `!==`, `>`, `<`, `>=`, `<=` |
+| **Logical** | `&&`, `||`, `!` |
+| **Bitwise** | `&`, `|`, `^`, `~`, `<<`, `>>`, `>>>` |
+| **Other operators** | `typeof`, `delete`, `new`, `void`, `in`, `instanceof`, `?.`, `??` |
+
+Use **strict equality** (`===` and `!==`) by default when you want to compare without implicit type conversion. Loose equality (`==`) may coerce operands before comparison.
+
+#### Implicit type coercion
+
+**Type coercion** is converting a value from one type to another. It can be explicit—for example, `Number("12")`—or implicit, where JavaScript performs conversion as part of an operation.
+
+```js
+console.log("5" + 2);  // "52"  (string concatenation)
+console.log("5" - 2);  // 3     (numeric conversion)
+console.log(5 == "5"); // true  (coercion before comparison)
+console.log(5 === "5"); // false (different types)
+```
+
+The `+` operator can concatenate strings or add numbers. Other arithmetic operators generally convert operands to numbers. Understand the coercion rules rather than assuming every operator behaves the same way.
+
+#### Short-circuit evaluation
+
+Logical `&&` and `||` evaluate from left to right and can stop as soon as the result is determined. They return one of the operand values, not necessarily a Boolean.
+
+```js
+console.log(false || 1 || 2); // 1
+console.log(true || 1);       // true
+console.log(0 && "hello");    // 0
+console.log("yes" && 42);     // 42
+```
+
+- `A || B`: if `A` is truthy, return `A`; otherwise evaluate and return `B`.
+- `A && B`: if `A` is falsy, return `A`; otherwise evaluate and return `B`.
+
+This is commonly used for fallback values and conditional evaluation. For nullish-only fallback, consider `??` because `||` also treats `0`, `false` and `""` as falsy.
+
+#### Bitwise operators
+
+Bitwise operators work on the 32-bit integer representation of numeric operands (with unsigned behaviour for `>>>`). They are different from logical operators.
+
+| Operator | Name | Meaning |
+|---|---|---|
+| `&` | AND | Bit is 1 only if both bits are 1. |
+| `|` | OR | Bit is 1 if either bit is 1. |
+| `^` | XOR | Bit is 1 when the two bits differ. |
+| `~` | NOT | Flips the bits. |
+| `<<` | Left shift | Shifts left; zero bits enter from the right. |
+| `>>` | Signed right shift | Shifts right while preserving the sign bit. |
+| `>>>` | Zero-fill right shift | Shifts right while filling from the left with zeros. |
+
+#### Unary and related operators
+
+```js
+const value = 10;
+console.log(typeof value); // "number"
+
+const item = { x: 5, y: 10 };
+delete item.x;
+console.log(item); // { y: 10 }
+
+function Person(name) {
+  this.name = name;
+}
+const person = new Person("John");
+
+const missingValue = void 0; // undefined
+```
+
+- `typeof` returns a string describing the type.
+- `delete` removes a configurable object property; it does not delete a variable binding.
+- `new` creates an instance and invokes a constructor with the new object as `this`.
+- `void expression` evaluates the expression and returns `undefined`.
+
+#### Avoid `eval()` with untrusted input
+
+`eval()` executes a string as JavaScript code. Evaluating untrusted input can allow arbitrary code execution and creates security and optimization concerns. Prefer purpose-built alternatives such as `JSON.parse()` for JSON data, or ordinary functions and data structures.
+
+```js
+const jsonText = '{"name":"John","age":30}';
+const user = JSON.parse(jsonText);
+
+console.log(user.name); // John
+```
+
+Do not use `eval()` to parse JSON.
+
+### Value semantics: primitives and objects
+
+JavaScript function arguments are **always passed by value**. When an argument is an object, the value being copied is a reference to that object. This is sometimes informally called "pass by reference", but the reference itself is passed by value.
+
+**Primitive argument:**
+
+```js
+function updateNumber(value) {
+  value = 99;
+}
+
+let score = 10;
+updateNumber(score);
+console.log(score); // 10
+```
+
+The parameter receives a copy of the primitive value. Reassigning the parameter does not change the caller's variable.
+
+**Object argument:**
+
+```js
+function updateUser(user) {
+  user.name = "Jane";         // Mutates the shared object
+  user = { name: "Different" }; // Reassigns only the local parameter
+}
+
+const person = { name: "John" };
+updateUser(person);
+
+console.log(person.name); // Jane
+```
+
+The function receives a copy of the reference, so it can mutate the referenced object. Reassigning the local parameter does not reassign the caller's variable.
+
+**Key takeaway:** JavaScript uses pass-by-value. For objects, the copied value is an object reference.
+
+### Array methods
+
+Arrays provide methods for adding, removing, searching, transforming and aggregating elements.
+
+| Method | Purpose | Mutates original? |
+|---|---|---:|
+| `push()` / `pop()` | Add/remove at the end. | Yes |
+| `unshift()` / `shift()` | Add/remove at the beginning. | Yes |
+| `splice()` | Insert, replace or remove elements at indexes. | Yes |
+| `slice()` | Return a shallow copy of a selected range. | No |
+| `concat()` | Return a new combined array. | No |
+| `join()` | Join elements into a string. | No |
+| `indexOf()` / `includes()` | Search for a value. | No |
+| `find()` | Return the first matching element. | No |
+| `filter()` | Return all elements that pass a predicate. | No |
+| `map()` | Transform each element into a new array. | No |
+| `forEach()` | Run a callback for each present element. | No (unless callback mutates data) |
+| `reduce()` | Accumulate elements into one result. | No (unless callback mutates data) |
+| `sort()` | Sort elements in place. | Yes |
+
+Examples:
+
+```js
+const values = [1, 2, 3, 4, 5];
+
+console.log(values.join("-")); // "1-2-3-4-5"
+
+const first = values.shift();  // 1; values is now [2, 3, 4, 5]
+values.unshift(1);             // values is [1, 2, 3, 4, 5]
+
+const selected = values.slice(1, 4); // [2, 3, 4]; original unchanged
+const removed = values.splice(1, 2); // removes [2, 3] from values
+
+const even = values.filter(value => value % 2 === 0);
+const doubled = values.map(value => value * 2);
+const firstOverThree = values.find(value => value > 3);
+const total = values.reduce((sum, value) => sum + value, 0);
+```
+
+**Important differences:**
+
+- `slice(start, end)` returns a shallow copy and does not mutate the source array; the end index is excluded.
+- `splice(start, deleteCount, ...items)` mutates the array and returns the removed elements.
+- `map()` returns a new array containing callback results.
+- `forEach()` returns `undefined`; use it for side effects rather than creating a transformed array.
+- `filter()` returns a new array containing elements whose predicate is truthy.
+- `reduce()` combines elements into an accumulated result. Supplying an initial accumulator value avoids edge cases with empty arrays.
+- `sort()` mutates the original array and sorts values as strings by default. Use a comparator for numeric sorting:
+
+```js
+const numbers = [3, 1, 20, 4];
+numbers.sort((a, b) => a - b);
+console.log(numbers); // [1, 3, 4, 20]
+```
+
+### Iteration and object enumeration
+
+Different iteration constructs expose different things.
+
+| Construct | Iterates over | Typical use |
+|---|---|---|
+| `for...in` | Enumerable property keys (including inherited enumerable keys). | Plain objects, with ownership checks when needed. |
+| `for...of` | Values produced by an object's iterator. | Arrays, strings, Maps, Sets and other iterables. |
+| `Object.keys(obj)` | Own enumerable string keys. | Get an array of own property names. |
+| `Object.values(obj)` | Own enumerable string values. | Get an array of own property values. |
+| `Object.entries(obj)` | Own enumerable `[key, value]` pairs. | Iterate both key and value. |
+
+```js
+const arr = [3, 5, 7];
+arr.label = "numbers";
+
+for (const key in arr) {
+  console.log(key); // "0", "1", "2", "label"
+}
+
+for (const value of arr) {
+  console.log(value); // 3, 5, 7
+}
+```
+
+Avoid using `for...in` as the default way to loop over array values. It iterates enumerable keys and can include extra or inherited properties.
+
+For objects:
+
+```js
+const circle = {
+  radius: 1,
+  draw() {
+    console.log("draw");
+  }
+};
+
+console.log(Object.keys(circle));   // ["radius", "draw"]
+console.log(Object.values(circle)); // [1, function]
+console.log(Object.entries(circle)); // [["radius", 1], ["draw", function]]
+
+console.log("radius" in circle); // true
+console.log(Object.hasOwn(circle, "radius")); // true
+```
+
+The `in` operator checks the object and its prototype chain. `Object.hasOwn(obj, key)` checks only an object's own property.
+
+### Object APIs and property descriptors
+
+Objects contain **properties** (data) and can also contain **methods** (functions stored as properties).
+
+Common object APIs:
+
+| API | Purpose |
+|---|---|
+| `Object.keys(obj)` | Own enumerable string keys. |
+| `Object.values(obj)` | Own enumerable string-keyed values. |
+| `Object.entries(obj)` | Own enumerable `[key, value]` pairs. |
+| `Object.assign(target, source)` | Copies enumerable own properties into the target. |
+| `Object.hasOwn(obj, key)` | Tests whether a property belongs directly to the object. |
+| `Object.getOwnPropertyDescriptor(obj, key)` | Gets a property's descriptor. |
+
+`Object.assign()` performs a **shallow copy**: nested objects remain shared references.
+
+Each ordinary data property has three important descriptor flags:
+
+- **writable:** whether the property's value can be changed through ordinary assignment.
+- **enumerable:** whether it appears in common enumeration operations such as `Object.keys()` and `for...in`.
+- **configurable:** whether the property can be deleted and its descriptor attributes can generally be changed.
+
+```js
+const user = { name: "John" };
+
+const descriptor = Object.getOwnPropertyDescriptor(user, "name");
+console.log(descriptor);
+// { value: "John", writable: true, enumerable: true, configurable: true }
+
+Object.defineProperty(user, "id", {
+  value: 101,
+  writable: false,
+  enumerable: true,
+  configurable: false
+});
+```
+
+Properties created with an object literal normally have all three flags set to `true`. Properties added using `Object.defineProperty()` default to `false` for omitted flags.
+
+### Symbols and inheritance
+
+A **Symbol** is a primitive value that is unique. Symbols are often used as property keys when a library needs a key unlikely to collide with string property names.
+
+```js
+const internalId = Symbol("id");
+const user = {
+  name: "John",
+  [internalId]: 101
+};
+
+console.log(user[internalId]); // 101
+```
+
+Symbol-keyed properties are not returned by `Object.keys()` or `Object.entries()`. Use `Object.getOwnPropertySymbols()` or `Reflect.ownKeys()` when they are needed.
+
+The **`super`** keyword is used in a derived class to access parent-class behaviour. In a derived constructor, `super(...args)` must be called before using `this`.
+
+```js
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+
+  speak() {
+    return this.name + " makes a sound";
+  }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name);
+    this.breed = breed;
+  }
+
+  speak() {
+    return super.speak() + " and barks";
+  }
+}
+```
 
 ### Memory and Scope
 
@@ -602,6 +985,23 @@ The `orderFood` function receives a function reference. It invokes that callback
 The delay is illustrative; a real ordering system would usually notify the caller when its network or service operation completes rather than use a fixed timer.
 
 
+### JSON: JavaScript Object Notation
+
+**JSON** is a language-independent text format for exchanging structured data. Its syntax is inspired by JavaScript object-literal notation, but JSON is not a JavaScript object and supports a smaller set of value types.
+
+Common JSON values are objects, arrays, strings, numbers, booleans and `null`. JSON does not support functions, `undefined`, symbols or comments.
+
+```js
+const user = { name: "John", age: 30 };
+
+const jsonText = JSON.stringify(user); // Object -> JSON string
+const parsedUser = JSON.parse(jsonText); // JSON string -> object
+
+console.log(parsedUser.name); // John
+```
+
+Use `JSON.stringify()` to serialize supported JavaScript values and `JSON.parse()` to parse valid JSON text. Parsing can throw a `SyntaxError` when the input is invalid.
+
 ### Promises and `fetch()`
 
 A **Promise** represents the eventual outcome of an operation. It can be in one of three states:
@@ -663,6 +1063,57 @@ Promise handlers are scheduled as **microtasks** when their Promise settles. The
 
 **Key takeaway:** `fetch()` gives you a Promise immediately. Its first handler receives a `Response`; parsing the body is a separate asynchronous step.
 
+### Fetch API: request options and response handling
+
+`fetch()` accepts a URL and an optional options object. Common options include:
+
+- **method:** HTTP method, such as GET or POST.
+- **headers:** Request metadata, such as content type or authorization.
+- **body:** Data sent with methods that support request bodies; JSON should be serialized with `JSON.stringify()`.
+- **mode / credentials / cache:** Control aspects of browser request behaviour.
+
+```js
+async function createUser(user) {
+  const response = await fetch("/api/users", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(user)
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  return response.json();
+}
+```
+
+A `Response` exposes properties such as `status`, `ok`, `statusText` and `headers`. Consume the body using the method matching its representation:
+
+| Method | Reads response as |
+|---|---|
+| `response.json()` | Parsed JSON value. |
+| `response.text()` | Text string. |
+| `response.blob()` | Blob, often useful for media/binary data. |
+| `response.arrayBuffer()` | Raw binary data as an ArrayBuffer. |
+
+The response body is generally consumed once; clone the response first if the body needs to be read more than once.
+
+**CORS (Cross-Origin Resource Sharing):** Browsers restrict scripts from reading certain cross-origin responses unless the server allows the origin through the appropriate CORS response headers. Setting `mode: "no-cors"` is not a general workaround: it produces an opaque response that JavaScript cannot read normally.
+
+For user-provided values in query strings, encode the value rather than concatenating raw text:
+
+```js
+const search = "John & Jane";
+const url = `/api/users?query=${encodeURIComponent(search)}`;
+```
+
+**Key takeaway:** Check `response.ok`, then parse the response using the method that matches its content type. Browser CORS policy is controlled by the server's response headers and the browser.
+
+
+
 ### A Promise is a placeholder for a future result
 
 A **Promise** is an object that represents the eventual success or failure of an asynchronous operation. When `fetch()` is first called, it returns a Promise immediately; the Promise may still be **pending** while the network request is in progress.
@@ -718,6 +1169,26 @@ Remember these propagation rules:
 
 **Key takeaway:** A Promise chain is a sequence of new Promises. Success and failure flow forward, and the next matching handler determines what happens.
 
+
+### Promise combinators
+
+Promise combinators coordinate multiple Promise instances.
+
+| Method | Fulfilment behaviour | Rejection behaviour | Common use |
+|---|---|---|---|
+| `Promise.all()` | Fulfils when every input fulfils; returns results in input order. | Rejects when an input rejects. | Every result is required. |
+| `Promise.race()` | Settles with the first input to settle. | Rejects if the first settled input rejects. | First completion wins, such as a timeout race. |
+| `Promise.allSettled()` | Waits for every input to settle and returns outcome objects. | Does not reject merely because an input rejects. | Collect all successes and failures. |
+| `Promise.any()` | Fulfils with the first fulfilled input. | Rejects with `AggregateError` if all inputs reject. | Any one successful result is sufficient. |
+
+```js
+const results = await Promise.all([
+  fetch("/api/users"),
+  fetch("/api/orders")
+]);
+```
+
+**Important:** These combinators do not automatically cancel the other operations when one input settles or rejects. They coordinate the Promises' outcomes; cancellation needs a separate mechanism, such as `AbortController` where supported.
 
 ### Promise chains and error handling
 
@@ -1047,6 +1518,138 @@ flowchart TD
 
 ### Functions
 
+#### Function forms, IIFEs and factory functions
+
+JavaScript supports several ways to define functions.
+
+**Named function declaration:**
+
+```js
+function greet(name) {
+  return "Hello, " + name + "!";
+}
+```
+
+**Function expression (can be anonymous):**
+
+```js
+const greetExpression = function (name) {
+  return "Hello, " + name + "!";
+};
+```
+
+**Arrow function:**
+
+```js
+const greetArrow = name => "Hello, " + name + "!";
+```
+
+Arrow functions have lexical `this` and do not have their own `arguments` object or construct behaviour. They are not a drop-in replacement for every regular function.
+
+**Immediately Invoked Function Expression (IIFE):**
+
+An **IIFE** is a function expression that is invoked immediately after it is created. It can create a private scope for local variables.
+
+```js
+(function (name) {
+  console.log("Hello, " + name + "!");
+})("John");
+```
+
+**Factory function:**
+
+A **factory function** is an ordinary function that creates and returns an object. It does not need to be called with `new`.
+
+```js
+function createPerson(firstName, lastName) {
+  return {
+    firstName,
+    lastName,
+    getFullName() {
+      return firstName + " " + lastName;
+    }
+  };
+}
+
+const person1 = createPerson("John", "Doe");
+const person2 = createPerson("Jane", "Doe");
+
+console.log(person1.getFullName()); // John Doe
+console.log(person2.getFullName()); // Jane Doe
+```
+
+**Constructor function:**
+
+A constructor function is conventionally named with an uppercase initial and called with `new`. The `new` operator creates the instance and supplies it as `this`. See [Constructors, classes and new binding](#constructors-classes-and-new-binding).
+
+#### Pure functions
+
+A **pure function** has two main properties:
+
+1. Given the same inputs, it returns the same output.
+2. It has no observable side effects, such as modifying external state, changing its arguments or writing to the console.
+
+```js
+function add(a, b) {
+  return a + b;
+}
+```
+
+`add(2, 3)` always returns `5`, and it does not modify external state.
+
+A function that reads the current time, uses randomness, mutates a global variable or logs to the console is not pure.
+
+#### Rest parameters and spread syntax
+
+Both use three dots (`...`), but their roles are different.
+
+**Rest parameters collect** remaining arguments into an array:
+
+```js
+function sum(...numbers) {
+  return numbers.reduce((total, number) => total + number, 0);
+}
+
+console.log(sum(1, 2, 3, 4)); // 10
+```
+
+**Spread syntax expands** an iterable or an object's enumerable properties in a supported context:
+
+```js
+const first = [1, 2, 3];
+const second = [4, 5, 6];
+
+const combined = [...first, ...second];
+console.log(combined); // [1, 2, 3, 4, 5, 6]
+
+const original = { x: 1, y: 2 };
+const copied = { ...original };
+console.log(copied); // { x: 1, y: 2 }
+```
+
+Spread copies arrays/objects **shallowly**. Nested objects remain shared references unless separately cloned.
+
+#### Generator functions
+
+A **generator function** is declared with `function*` and can pause and resume execution using `yield`. Calling it returns a generator object, which follows the iterator protocol.
+
+```js
+function* numbers() {
+  yield 1;
+  yield 2;
+  yield 3;
+}
+
+const iterator = numbers();
+
+console.log(iterator.next()); // { value: 1, done: false }
+console.log(iterator.next()); // { value: 2, done: false }
+console.log(iterator.next()); // { value: 3, done: false }
+console.log(iterator.next()); // { value: undefined, done: true }
+```
+
+Each call to `next()` resumes the generator until the next `yield` or until the function completes.
+
 #### Functions, return values and callbacks
 
 A function that reaches its end without an explicit `return` returns `undefined`.
@@ -1310,6 +1913,42 @@ Common object and collection creation forms include `{}` or `new Object()`, arra
 
 **Key takeaway:** `new` creates an instance and supplies it as the constructor's `this`; ordinary method calls and explicit binding can supply different contexts to methods later.
 
+
+## DOM and Browser Events
+
+The **Document Object Model (DOM)** represents an HTML document as a tree of nodes. JavaScript can select elements and respond to user events through browser APIs.
+
+### Selecting elements
+
+- `document.querySelector(selector)` returns the first matching element or `null`.
+- `document.querySelectorAll(selector)` returns a static NodeList of all matching elements.
+
+```js
+const heading = document.querySelector("h1");
+const buttons = document.querySelectorAll(".action-button");
+```
+
+### Event capturing and bubbling
+
+When an event propagates through the DOM, it can pass through three phases:
+
+1. **Capturing phase:** From the outer ancestors down toward the target.
+2. **Target phase:** The event reaches the target element.
+3. **Bubbling phase:** The event propagates from the target back up through its ancestors, for events that bubble.
+
+Register a capturing listener using the `capture` option:
+
+```js
+parent.addEventListener("click", handleClick, { capture: true });
+child.addEventListener("click", handleClick); // bubbling listener by default
+```
+
+- **Capturing** lets an ancestor listener run on the way down to the target.
+- **Bubbling** lets an ancestor listener respond after the target's handler.
+- `event.stopPropagation()` stops further propagation through the event path.
+- `event.preventDefault()` prevents the browser's default action when the event is cancelable; it does not stop propagation.
+
+**Event delegation:** Instead of adding a separate listener to every child, attach one listener to a common parent and inspect `event.target` or use `closest()`. This can simplify dynamic lists and reduce the number of listeners.
 
 ## Learning and Interview Preparation
 
