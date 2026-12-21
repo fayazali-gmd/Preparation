@@ -6,7 +6,7 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, data types, operators, coercion, arrays, objects, memory, iteration, tooling, strict mode, polyfills and debugging. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, ES6 syntax, destructuring, strings, operators, coercion, arrays, objects, memory, iteration, tooling and debugging. |
 | [DOM and Browser Events](#dom-and-browser-events) | DOM selection, live/static collections, element updates, content APIs, event propagation, delegation, debouncing and throttling. |
 | [Execution and Functions](#execution-and-functions) | `typeof`, scope, closures, function forms, pure functions, `this`, constructors, rest/spread, generators, event loop, callbacks, Promises, Fetch API and `async`/`await`. |
 
@@ -353,6 +353,229 @@ console.table(users);
 
 Console methods are useful debugging side effects; they are not substitutes for a function's return value or structured application logging.
 
+### ES2015+ syntax patterns
+
+This section collects the everyday ES6 features shown in the cheat sheet, with a few important edge cases.
+
+#### Arrow functions
+
+Arrow functions provide concise function syntax and capture \`this\` lexically from the surrounding scope.
+
+\`\`\`js
+const sum = (a, b) => a + b;
+
+console.log(sum(2, 6)); // 8
+\`\`\`
+
+A concise body returns its expression implicitly. A block body needs an explicit return when returning a value:
+
+\`\`\`js
+const multiply = (a, b) => {
+  return a * b;
+};
+\`\`\`
+
+Arrow functions are not constructible and do not have their own \`this\` or \`arguments\`.
+
+#### Default parameters
+
+A default parameter is used when the argument is omitted or its value is \`undefined\`.
+
+\`\`\`js
+function print(value = 5) {
+  console.log(value);
+}
+
+print();          // 5
+print(22);        // 22
+print(undefined); // 5
+print(null);      // null
+\`\`\`
+
+**Remember:** \`null\` does not trigger the default. Default parameter expressions are evaluated when the function is called.
+
+#### Template literals and multiline strings
+
+Backticks create **template literals**. They support interpolation with \`\${expression}\` and can span multiple lines.
+
+\`\`\`js
+const name = "World";
+const message = \`Hello \${name}\`;
+
+console.log(message); // Hello World
+
+const multiLine = \`This is a
+multiline string\`;
+console.log(multiLine);
+\`\`\`
+
+#### Exponentiation operator
+
+The exponentiation operator \`**\` raises the left operand to the power of the right operand.
+
+\`\`\`js
+const byte = 2 ** 8;
+
+console.log(byte); // 256
+console.log(2 ** 8 === Math.pow(2, 8)); // true
+\`\`\`
+
+It is right-associative: \`2 ** 3 ** 2\` is evaluated as \`2 ** (3 ** 2)\`.
+
+#### String helper methods
+
+| Method | Purpose | Example |
+|---|---|---|
+| \`includes(search)\` | Checks whether a substring occurs. | \`"apple".includes("pl")\` → \`true\` |
+| \`startsWith(search)\` | Checks whether a string begins with a substring. | \`"apple".startsWith("ap")\` → \`true\` |
+| \`repeat(count)\` | Returns the string repeated the specified number of times. | \`"ab".repeat(3)\` → \`"ababab"\` |
+
+These checks are case-sensitive. \`repeat()\` expects a non-negative count; a negative count throws a \`RangeError\`.
+
+\`\`\`js
+console.log("apple".includes("pl")); // true
+console.log("apple".includes("tt")); // false
+
+console.log("apple".startsWith("ap")); // true
+console.log("apple".startsWith("bb")); // false
+
+console.log("ab".repeat(3)); // "ababab"
+\`\`\`
+
+#### Array destructuring
+
+Array destructuring assigns values by position:
+
+\`\`\`js
+const numbers = [3, 7];
+
+const [a, b] = numbers;
+
+console.log(a); // 3
+console.log(b); // 7
+\`\`\`
+
+It can skip positions and collect remaining values with rest syntax:
+
+\`\`\`js
+const values = [10, 20, 30, 40];
+const [first, , third, ...rest] = values;
+
+console.log(first); // 10
+console.log(third); // 30
+console.log(rest);  // [40]
+\`\`\`
+
+#### Object destructuring
+
+Object destructuring matches property names rather than positions. It can also rename properties and provide defaults.
+
+\`\`\`js
+const obj = { a: 55, b: 44 };
+
+const { a, b } = obj;
+
+console.log(a); // 55
+console.log(b); // 44
+
+const person = {
+  name: "Harry Potter",
+  address: {
+    country: "USA",
+    state: "Nevada",
+    city: "Carson City",
+    pinCode: "500014"
+  }
+};
+
+const {
+  name,
+  address: { state, city, pinCode }
+} = person;
+
+console.log(name, state, city, pinCode);
+// Harry Potter Nevada Carson City 500014
+\`\`\`
+
+In a nested pattern, \`address: { state, city }\` extracts the nested properties; it does not create a variable named \`address\` unless that is also bound separately. A property not included in the pattern, such as \`city\` in a pattern that only extracts \`state\` and \`pinCode\`, is not available as a standalone variable.
+
+#### Object property shorthand and method shorthand
+
+When a variable name matches the property name, object literals can use **property shorthand**. Methods can also use concise method syntax.
+
+\`\`\`js
+const a = 2;
+const b = 5;
+
+const obj = {
+  a,
+  b,
+  printB() {
+    console.log("b");
+  }
+};
+
+obj.printB(); // b
+console.log(obj); // { a: 2, b: 5, printB: [Function] }
+\`\`\`
+
+A concise method's \`this\` is determined by its call site. \`obj.printB()\` invokes it with \`obj\` as \`this\`.
+
+#### Object.assign(), Object.entries() and object spread
+
+\`Object.assign(target, ...sources)\` copies enumerable own properties from each source to the target, from left to right. Later sources overwrite earlier values for the same key. It mutates the target and performs a **shallow** copy.
+
+\`\`\`js
+const obj1 = { a: 1 };
+const obj2 = { b: 2 };
+
+const combined = Object.assign({}, obj1, obj2);
+
+console.log(combined); // { a: 1, b: 2 }
+console.log(obj1);     // { a: 1 }
+\`\`\`
+
+\`Object.entries(obj)\` returns an array of the object's own enumerable string-keyed \`[key, value]\` pairs:
+
+\`\`\`js
+const user = {
+  firstName: "FirstName",
+  lastName: "LastName",
+  age: 24,
+  country: "India"
+};
+
+console.log(Object.entries(user));
+// [
+//   ["firstName", "FirstName"],
+//   ["lastName", "LastName"],
+//   ["age", 24],
+//   ["country", "India"]
+// ]
+\`\`\`
+
+**Object spread** creates a new shallow object. Properties written later override properties copied earlier, so it is useful for immutable top-level updates:
+
+\`\`\`js
+const original = {
+  firstName: "FirstName",
+  lastName: "LastName"
+};
+
+const updated = {
+  ...original,
+  lastName: "LastName2",
+  canSing: true
+};
+
+console.log(updated);
+// { firstName: "FirstName", lastName: "LastName2", canSing: true }
+
+console.log(original.lastName); // "LastName"
+\`\`\`
+
+The original top-level object is not mutated, but nested object values are still shared references because the copy is shallow.
+
 ### Operators and type coercion
 
 JavaScript operators can be grouped by the operation they perform.
@@ -650,6 +873,28 @@ Object.defineProperty(user, "id", {
 ```
 
 Properties created with an object literal normally have all three flags set to `true`. Properties added using `Object.defineProperty()` default to `false` for omitted flags.
+
+#### Object assignment, entries and immutable updates
+
+\`\`\`js
+const first = { a: 1 };
+const second = { b: 2 };
+
+const merged = Object.assign({}, first, second);
+console.log(merged); // { a: 1, b: 2 }
+
+const entries = Object.entries(merged);
+console.log(entries); // [["a", 1], ["b", 2]]
+
+const updated = { ...merged, b: 3 };
+console.log(updated); // { a: 1, b: 3 }
+console.log(merged);  // { a: 1, b: 2 }
+\`\`\`
+
+- \`Object.assign()\` writes into its first argument (the target).
+- \`Object.entries()\` returns own enumerable string-keyed pairs.
+- Object spread copies enumerable own properties into a new object.
+- Both \`Object.assign()\` and object spread are shallow; nested references remain shared.
 
 ### Symbols and inheritance
 
@@ -1688,6 +1933,21 @@ console.log(person2.getFullName()); // Jane Doe
 **Constructor function:**
 
 A constructor function is conventionally named with an uppercase initial and called with `new`. The `new` operator creates the instance and supplies it as `this`. See [Constructors, classes and new binding](#constructors-classes-and-new-binding).
+
+**Default parameters:**
+
+A parameter can declare a fallback value that is used when the argument is omitted or \`undefined\`:
+
+\`\`\`js
+function print(value = 5) {
+  console.log(value);
+}
+
+print();          // 5
+print(22);        // 22
+print(undefined); // 5
+print(null);      // null
+\`\`\`
 
 #### Pure functions
 
