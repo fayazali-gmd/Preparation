@@ -6,8 +6,11 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 
 | Topic | Topics covered |
 |---|---|
-| [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | What Node.js is, V8, backend JavaScript, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
+| [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | JavaScript runtimes, V8, browser vs Node APIs, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
 | [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
+| [Servers, Processes and Scaling](#servers-processes-and-scaling) | Client–server model, server hardware, event-loop blocking, libuv thread pool, processes, clustering, load balancing and OS scheduling. |
+| [HTTP Servers, URLs and Ports](#http-servers-urls-and-ports) | Node HTTP server, request routing, port numbers, localhost, loopback and local server testing. |
+| [Node.js System Modules and File I/O](#nodejs-system-modules-and-file-io) | HTTP, filesystem, crypto, OS and process APIs, Buffers, encodings, paths and streams. |
 | [REST APIs and Resource Design](#rest-apis-and-resource-design) | API and REST concepts, client–server flow, HTTP request/response structure, methods, resource URLs, versioning, Express parameters, API styles and status-code handling. |
 | [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 | [Node.js Ecosystem and Modules](#nodejs-ecosystem-and-modules) | Frameworks and Express, npm, package.json, CommonJS modules and suitable Node.js workloads. |
@@ -36,6 +39,31 @@ Node.js is **not**:
 - A web server by default.
 
 Node.js is a **runtime built on the V8 JavaScript engine**. It also provides runtime APIs that allow JavaScript applications to interact with the operating system, files, networks and other resources.
+
+#### JavaScript language, engine and runtime
+
+| Term | Responsibility | Example |
+|---|---|---|
+| **Language** | Defines syntax and behaviour used to write a program. | JavaScript |
+| **Engine** | Parses, compiles/interprets and executes JavaScript. | V8 |
+| **Runtime** | Combines an engine with host APIs and facilities for running applications. | Node.js, Bun, browser runtime |
+| **Framework** | Provides conventions and tools for building an application. | Express.js, NestJS |
+
+- **V8** is the JavaScript engine used by Chrome and Node.js. It is not a complete browser or server environment.
+- **Node.js** runs JavaScript outside the browser and exposes APIs for server-side work.
+- **Bun** is another JavaScript runtime. Performance comparisons depend on workload and setup; there is no universally fastest runtime.
+- **Express.js** and **NestJS** are frameworks commonly used to build applications on Node.js. Spring Boot and Laravel are examples from other language ecosystems.
+
+Browser JavaScript can use host APIs such as the **DOM API**. Those APIs are not JavaScript language features and are not available in a typical Node.js process.
+
+```js
+console.log("Hello, world!"); // Available in browser and Node.js
+
+document.getElementById("example"); // Browser DOM API; not available by default in Node.js
+```
+
+**Key takeaway:** The same JavaScript language can run in different environments, but the host APIs available to it depend on the runtime.
+
 
 ### **The Core Idea: Event-Driven, Non-Blocking I/O**
 
@@ -156,6 +184,287 @@ Async/await makes Promise-based code read in a sequential style while keeping th
 | Callback | Pass a function to run after an operation | Deep nesting can reduce readability |
 | Promise | Represent a future result with `.then()` / `.catch()` | Long chains can become difficult to follow |
 | Async/await | Write Promise-based code in a sequential style | Handle rejected Promises with `try/catch` or other error handling |
+
+
+## Servers, Processes and Scaling
+
+### What is a server?
+
+A **server** is a computer or software system that provides a service to other systems. A machine does not become a server because it lacks a monitor; what matters is the service it provides.
+
+A server machine commonly has a **CPU**, **memory (RAM)**, persistent storage such as an SSD or HDD, and a **network interface card (NIC)** for network communication. A NIC provides network connectivity; it does not, by itself, make a computer a server.
+
+### Client–server model
+
+In a **client–server** exchange, the client sends a request, the server processes it, and the server returns a response.
+
+A typical backend request may involve:
+1. Receiving and interpreting a request.
+2. Running application or business logic.
+3. Performing I/O, such as a database query, an HTTP/gRPC call to another service, or a file read.
+4. Sending a response to the client.
+
+A backend needs more than business logic: it needs ways to receive network requests and interact with files, databases and other services. Those capabilities come from the runtime, its APIs and the underlying system.
+
+**Key takeaway:** A backend is defined by what the program does in its environment, not by a particular programming language.
+
+### Node.js process and event-loop capacity
+
+A Node.js application runs inside a **process**. In a typical process, JavaScript callbacks run one at a time on the main event-loop thread. The process can still handle many requests concurrently when those requests are waiting on asynchronous I/O.
+
+A long **synchronous, CPU-intensive task**—such as a lengthy calculation or a tight `while` loop—occupies that thread and prevents the event loop from handling other JavaScript callbacks in the same process.
+
+Example scenario:
+1. Request A starts a synchronous calculation that takes several seconds.
+2. Request B arrives while that calculation is running.
+3. Request B's JavaScript handler cannot run in that process until the main thread becomes available.
+4. An asynchronous I/O operation may complete while the calculation is running, but its JavaScript callback also has to wait for the event loop.
+
+> **Remember:** Asynchronous I/O can overlap with other work; synchronous CPU work on the main JavaScript thread blocks that process's event loop.
+
+### libuv and its worker pool
+
+**libuv** is a library Node.js uses for event-loop and asynchronous operating-system integration. When an asynchronous OS facility is not available for a particular operation, Node.js can use libuv's **worker pool**.
+
+The worker pool is used by selected operations, including many filesystem APIs, selected asynchronous crypto APIs, `dns.lookup()` and zlib APIs. It is not a pool that assigns one thread to every incoming HTTP request.
+
+The libuv thread pool has a **default size of four threads**. It can be configured using the `UV_THREADPOOL_SIZE` environment variable before the process starts. Because the pool is shared by different kinds of work, long-running operations can affect the responsiveness of other operations that use the same pool.
+
+**Important distinction:** The event-loop thread runs JavaScript callbacks. The libuv worker pool handles selected tasks. They are not the same thing.
+
+### Scaling with multiple processes
+
+A single Node.js process does not execute main-thread JavaScript across all CPU cores simultaneously. To use multiple processes, an application can run several Node.js workers—for example, through Node's **cluster** module or a process manager such as **PM2**.
+
+- **Clustering:** Runs multiple Node.js processes so requests can be handled by different workers.
+- **Load balancer:** Distributes incoming requests across multiple processes or servers.
+- **IPC (inter-process communication):** Allows separate processes to exchange messages or data when needed.
+
+Each process has its **own memory**. One worker's in-memory object is not automatically visible to another worker. For shared sessions or business data, use an external store or an explicit communication mechanism rather than relying on process-local memory.
+
+The number of workers is a configuration decision. CPU capacity, memory, workload characteristics and deployment setup all matter; it is not always correct to assume one worker per CPU core.
+
+**Key takeaway:** A Node.js process can handle many I/O-bound requests, but CPU-heavy synchronous work can block it. Multiple processes and servers can distribute incoming work.
+
+## Operating Systems and Hardware
+
+### Processes, threads and context switching
+
+The **operating system (OS)** schedules processes and threads on available CPU cores.
+
+- A **process** is a running program with its own memory and resource context.
+- A **thread** is an execution path within a process and has its own call stack.
+- A **CPU core** executes instructions; the OS can switch between runnable threads or processes.
+- A **context switch** occurs when the OS changes the execution context from one process or thread to another. Switching has an overhead.
+
+**Process scheduling** is the broader OS activity of deciding which process or thread runs and when.
+
+### Hardware and performance
+
+CPU cores, clock speed, memory capacity and other hardware characteristics all affect performance, but no single measure tells you exactly how fast an application will run.
+
+- **Benchmarking** compares systems under a defined workload.
+- Some processors have performance-focused and efficiency-focused cores.
+- **Binning** is the practice of testing chips and grouping them into product tiers based on measured characteristics such as performance or power behaviour. A higher-tier processor is not necessarily just a lower-tier chip that failed testing.
+
+Knowing a machine's resources helps inform capacity planning, but does not by itself determine how many requests a server can handle. Measure the real workload.
+
+**Key takeaway:** Application performance depends partly on OS scheduling and on the CPU and memory resources available to the machine.
+
+## HTTP Servers, URLs and Ports
+
+### Node.js built-in HTTP server
+
+Node.js includes an **HTTP module** that can create a server without an external framework. The server receives a request and sends back a response.
+
+```js
+const http = require("node:http");
+
+const server = http.createServer((request, response) => {
+  if (request.method === "GET" && request.url === "/") {
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    response.end("Welcome to the home page");
+    return;
+  }
+
+  if (request.method === "GET" && request.url === "/about") {
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    response.end("About page");
+    return;
+  }
+
+  response.statusCode = 404;
+  response.end("Not Found");
+});
+
+server.listen(8089, "127.0.0.1", () => {
+  console.log("Server listening at http://127.0.0.1:8089");
+});
+```
+
+Key parts:
+- `http.createServer(...)` creates an HTTP server and registers a request handler.
+- `request.method` identifies the HTTP method.
+- `request.url` contains the requested path and may also contain a query string.
+- `response.statusCode` sets the HTTP response status.
+- `response.setHeader(...)` sets response metadata.
+- `response.end(...)` completes the response. A client can keep waiting if the server never finishes the response.
+- `server.listen(...)` starts listening on the selected port and address.
+
+This example uses simple path checks to introduce routing. Real applications should parse URLs carefully and generally use a router or framework as the API grows.
+
+### HTTP module versus Express
+
+| Node.js HTTP module | Express |
+|---|---|
+| Built into Node.js. | Third-party framework installed through npm. |
+| You handle method/path checks and response details yourself. | Provides routing APIs such as `app.get()`, `app.post()` and middleware. |
+| Useful for understanding the HTTP request/response lifecycle and small servers. | Helps organize larger APIs with routes, middleware and error-handling patterns. |
+
+Express runs on Node.js; it does not replace the Node.js runtime or HTTP capabilities.
+
+### IP addresses and port numbers
+
+An **IP address** identifies a network interface or host on a network. A **port number** helps direct traffic to the correct service on that host.
+
+- Port numbers range from **0 to 65,535**.
+- Ports are logical identifiers used by TCP and UDP, not physical connectors on a network card.
+- A process binds a server socket to an address and port so clients can connect to it.
+
+Common service associations:
+
+| Port | Common association |
+|---:|---|
+| **80** | HTTP |
+| **443** | HTTPS |
+| **53** | DNS |
+| **20 / 21** | FTP data/control (traditional FTP) |
+
+These are common or registered associations, not guarantees that a service is running on that port. An application can often use another available port, subject to permissions and network configuration. A Node.js development example might use port **8089**, **8091** or **8092** if available.
+
+### localhost and loopback
+
+For local development:
+- **`127.0.0.1`** is the IPv4 loopback address.
+- **`localhost`** is a hostname that resolves to a loopback address, which may be IPv4 or IPv6 depending on the system.
+- Both are used to reach services on the current machine.
+
+```text
+http://127.0.0.1:8089/
+http://localhost:8089/
+```
+
+A different device's `127.0.0.1` points back to that device itself, not to your development machine.
+
+To make a server reachable from other devices, it must listen on an appropriate network interface and the network, routing, firewall and any NAT or reverse-proxy rules must permit access. A public IP or DNS name may be needed for internet-facing access, but the exact setup depends on the deployment.
+
+### Test a local server
+
+1. Start the server and confirm the port it reports, such as `8089`.
+2. Open `http://localhost:8089` in a browser or send the URL from Postman.
+3. Try `127.0.0.1` as the IPv4 loopback alternative.
+4. Test known paths and an unknown path to verify routing and 404 behaviour.
+5. Confirm the response completes; an unfinished response can make the client appear to load indefinitely.
+6. Restart the process after code changes if automatic reloading is not configured.
+
+If the server listens on `8089`, connecting to `localhost:8091` will fail unless another service is listening on that port.
+
+**Key takeaway:** To reach a service, a client needs the right protocol, host address and port. The server must be listening and the network path must allow the connection.
+
+## Node.js System Modules and File I/O
+
+Node.js provides modules that let JavaScript applications use capabilities beyond the language itself. JavaScript calls the module API; the runtime, native libraries and operating system handle lower-level operations. Some performance-sensitive components use native code such as C or C++, but it is not accurate to assume every Node.js module or every library function is implemented in C++.
+
+| Module | Purpose | Example APIs |
+|---|---|---|
+| **`node:http`** | Create HTTP servers and handle HTTP communication. | `createServer()` |
+| **`node:fs`** | Read, write and manage files and directories. | `readFile()`, `readFileSync()`, `createReadStream()` |
+| **`node:crypto`** | Cryptographic operations such as hashing, secure random values and encryption primitives. | `createHash()`, `randomBytes()` |
+| **`node:os`** | Read operating-system and machine information. | `totalmem()`, `freemem()`, `uptime()`, `availableParallelism()` |
+| **`node:process`** | Inspect and control the current Node.js process. | `pid`, `cwd()`, `memoryUsage()`, `env` |
+
+The `node:` prefix explicitly identifies a built-in Node.js module.
+
+### OS and process information
+
+```js
+const os = require("node:os");
+const process = require("node:process");
+
+console.log({
+  platform: os.platform(),
+  totalMemoryBytes: os.totalmem(),
+  freeMemoryBytes: os.freemem(),
+  uptimeSeconds: os.uptime(),
+  availableParallelism: os.availableParallelism(),
+  processId: process.pid,
+  workingDirectory: process.cwd(),
+  processMemory: process.memoryUsage()
+});
+```
+
+- `os.totalmem()` and `os.freemem()` report system memory in bytes.
+- `os.uptime()` reports system uptime in seconds.
+- `os.availableParallelism()` gives an estimate of the amount of parallelism available to the process.
+- `process.pid` identifies the current process.
+- `process.cwd()` returns the process's current working directory.
+- `process.memoryUsage()` reports memory used by the current Node.js process.
+
+**Important:** OS memory values describe the machine; `process.memoryUsage()` describes the current process. They answer different monitoring questions.
+
+### Reading files, encodings and Buffers
+
+Node's **`fs` module** provides filesystem APIs. A file stores bytes. To interpret those bytes as text, specify a character encoding such as UTF-8.
+
+```js
+const fs = require("node:fs");
+
+fs.readFile("./hello.txt", "utf8", (err, data) => {
+  if (err) {
+    console.error(err);
+    return;
+  }
+
+  console.log(data); // String decoded as UTF-8
+});
+```
+
+- `"./hello.txt"` is a relative path resolved from the process's **current working directory** (`process.cwd()`), not automatically from the source file's directory.
+- The `"utf8"` argument asks Node.js to decode the file bytes into a string.
+- If no encoding is specified, `readFile()` returns a **Buffer**, which represents raw bytes.
+- A **Buffer** is useful for binary data or when the application needs to decode bytes itself.
+
+```js
+fs.readFile("./hello.txt", (err, buffer) => {
+  if (err) {
+    console.error(err);
+    return;
+  }
+
+  console.log(Buffer.isBuffer(buffer)); // true
+  console.log(buffer.toString("utf8"));
+});
+```
+
+`readFile()` buffers the entire file in memory. For large files, consider **streams** such as `fs.createReadStream()` so the application can process data in chunks and reduce memory pressure.
+
+```js
+const stream = fs.createReadStream("./large-file.txt", {
+  encoding: "utf8"
+});
+
+stream.on("data", chunk => {
+  console.log("Received chunk:", chunk.length);
+});
+
+stream.on("error", err => {
+  console.error(err);
+});
+```
+
+**Key takeaway:** Reading bytes and interpreting them as text are separate steps. Use an encoding when you need a string, understand where relative paths are resolved, and consider streams for large files.
 
 ## HTTP Status Codes
 
@@ -309,12 +618,17 @@ HTTP methods are applied to resources. Common methods used in REST APIs include:
 | **POST** | Submit data, commonly to create a resource or trigger a processing operation. | `POST /users` |
 | **PUT** | Replace a resource at a known URI, or create it there when the API supports that behaviour. | `PUT /users/10` |
 | **DELETE** | Delete the identified resource. | `DELETE /users/10` |
+| **PATCH** | Apply a partial modification to a resource. | `PATCH /users/10` |
+| **OPTIONS** | Discover communication options supported for a resource or server; commonly used for CORS preflight. | `OPTIONS /users` |
 
 Important method semantics:
 - **GET is safe:** It is intended for retrieval, not for changing resource state.
 - **PUT is idempotent:** Repeating the same replacement request has the same intended effect as performing it once.
 - **DELETE is idempotent by semantics:** Repeating the request does not further change the intended final state, even though the response code may differ.
 - **POST is not generally idempotent:** Repeating a create request may create multiple resources unless the API implements deduplication or an idempotency mechanism.
+- **PATCH is not guaranteed to be idempotent:** Whether repeating a patch has the same effect depends on the patch operation and API design.
+- **Cacheable:** Some HTTP responses can be stored and reused under applicable caching rules; this is separate from whether a method is safe or idempotent.
+- **OPTIONS** asks about communication options for a target resource or server. One common use is a **CORS preflight** request; it is not simply an availability check.
 
 Do not use GET to activate, deactivate, create or delete something. State-changing operations should use an appropriate method such as POST, PUT or DELETE.
 
@@ -343,6 +657,10 @@ GET /cars/711/drivers/4
 The first endpoint retrieves the drivers associated with car 711. The second retrieves driver 4 within that car's context.
 
 Use query parameters for filtering, sorting or searching a collection, not as hidden commands to change state. For example, `GET /users?role=admin` can filter users; it should not update a user's role.
+
+A common convention is to put search or filtering criteria in a `GET` URL and submitted data in a request body. Query parameters are not exclusive to GET, and many methods can have bodies.
+
+HTTP does not define general semantics for content in a GET request. Clients generally should not send a GET body unless the origin server has explicitly indicated support; servers and intermediaries may handle it differently.
 
 ### Endpoint structure and versioning
 
