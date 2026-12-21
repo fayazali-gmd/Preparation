@@ -38,6 +38,10 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | `let` | Block-scoped; can be reassigned. |
 | `const` | Block-scoped; binding cannot be reassigned. |
 | **Const array mutation** | `const` prevents rebinding, not mutation. Array elements can still be updated. |
+| **Uninitialized `let` / `var`** | A declared binding without an assigned value reads as `undefined`. |
+| **`const` initialization** | A `const` declaration must include an initial value. |
+| **`null` vs `undefined`** | `undefined` commonly means no value was assigned; `null` is an intentional absence. |
+| **Mixed arrays** | JavaScript allows mixed values; consistent element shapes are often easier to maintain. |
 | **Dynamic typing** | A variable can hold values of different types. |
 | **Primitive types** | `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`. |
 | **Array check** | Use `Array.isArray(value)`; `typeof []` returns `"object"`. |
@@ -213,6 +217,11 @@ JavaScript
 | What is the output of `console.log(arr[1] = 99)`? | `99`. An assignment expression evaluates to the assigned value. |
 | Why does changing `arr[1]` work when `arr` is declared with `const`? | `const` prevents rebinding the variable, not mutating the array object. |
 | What does `typeof null` return? | `"object"`, due to a historical quirk. |
+| What does a declared `let value;` contain initially? | `undefined`. |
+| Can `const` be declared without an initial value? | No. A `const` declaration must be initialized. |
+| What is the difference between `null` and `undefined`? | `undefined` commonly represents an unassigned/absent value; `null` is an intentional absence. |
+| Is a mixed-type JavaScript array invalid? | No. JavaScript permits mixed values, although consistent element shapes are usually easier to maintain. |
+| What are examples of non-primitive values? | Ordinary objects, arrays and functions (functions are callable objects). |
 | How do you check an array? | `Array.isArray(value)`. |
 | What does the call stack track? | Active function calls / execution contexts. |
 | What is the TDZ? | The period before a `let` or `const` binding is initialized. |
@@ -264,7 +273,7 @@ JavaScript
 
 4. **What is the difference between undefined and null?**
 
-   **undefined** commonly means a value has not been assigned or supplied. **null** is an intentional assignment representing the absence of a value.
+   **undefined** commonly means a value has not been assigned or supplied. **null** is an intentional assignment representing the absence of a value. A declared but uninitialized `let` or `var` binding reads as `undefined`; an undeclared identifier instead causes a `ReferenceError`.
 
 5. **What is the difference between var, let and const?**
 
