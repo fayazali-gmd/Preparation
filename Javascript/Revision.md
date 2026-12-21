@@ -174,21 +174,21 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 
 | Feature | Recall |
 |---|---|
-| Arrow function | \`const sum = (a, b) => a + b\`; lexical \`this\`. |
-| Default parameter | \`function print(value = 5) {}\`; default applies to omitted/\`undefined\`, not \`null\`. |
-| Template literal | Backticks support interpolation \`\${name}\` and multiline text. |
-| Exponentiation | \`2 ** 8\` is \`256\`; equivalent to \`Math.pow(2, 8)\`. |
-| String \`includes()\` | Case-sensitive substring check. |
-| String \`startsWith()\` | Case-sensitive prefix check. |
-| String \`repeat()\` | Returns repeated text; count must be non-negative. |
+| Arrow function | `const sum = (a, b) => a + b`; lexical `this`. |
+| Default parameter | `function print(value = 5) {}`; default applies to omitted/`undefined`, not `null`. |
+| Template literal | Backticks support interpolation `${name}` and multiline text. |
+| Exponentiation | `2 ** 8` is `256`; equivalent to `Math.pow(2, 8)`. |
+| String `includes()` | Case-sensitive substring check. |
+| String `startsWith()` | Case-sensitive prefix check. |
+| String `repeat()` | Returns repeated text; count must be non-negative. |
 | Array destructuring | Assigns array elements by position. |
 | Object destructuring | Extracts properties by name; supports aliases and nested patterns. |
-| Object property shorthand | \`const obj = { a, b }\` uses variable names as keys. |
-| Method shorthand | \`const obj = { run() {} }\`; method \`this\` depends on call site. |
-| \`Object.assign()\` | Copies into its first argument; shallow and mutates the target. |
-| \`Object.entries()\` | Returns own enumerable string-keyed \`[key, value]\` pairs. |
-| Object spread | \`{ ...old, value: next }\` makes a shallow top-level copy; later values win. |
-| Promise \`finally()\` | Runs after either settlement; normally preserves the original result/reason. |
+| Object property shorthand | `const obj = { a, b }` uses variable names as keys. |
+| Method shorthand | `const obj = { run() {} }`; method `this` depends on call site. |
+| `Object.assign()` | Copies into its first argument; shallow and mutates the target. |
+| `Object.entries()` | Returns own enumerable string-keyed `[key, value]` pairs. |
+| Object spread | `{ ...old, value: next }` makes a shallow top-level copy; later values win. |
+| Promise `finally()` | Runs after either settlement; normally preserves the original result/reason. |
 
 ### Tooling reminders
 
@@ -611,13 +611,13 @@ JavaScript
 | When should you use throttle instead of debounce? | When periodic updates should continue during ongoing activity, such as scroll handling. |
 
 | What does a default parameter use when the caller passes null? | It uses null; defaults apply when the argument is omitted or undefined. |
-| What does \`2 ** 8\` return? | 256. It is equivalent to \`Math.pow(2, 8)\`. |
-| What does \`"apple".includes("pl")\` return? | true; includes performs a case-sensitive substring check. |
-| What does \`"apple".startsWith("ap")\` return? | true; startsWith checks a case-sensitive prefix. |
-| What does \`"ab".repeat(3)\` return? | "ababab". |
+| What does `2 ** 8` return? | 256. It is equivalent to `Math.pow(2, 8)`. |
+| What does `"apple".includes("pl")` return? | true; includes performs a case-sensitive substring check. |
+| What does `"apple".startsWith("ap")` return? | true; startsWith checks a case-sensitive prefix. |
+| What does `"ab".repeat(3)` return? | "ababab". |
 | How does array destructuring choose values? | By position in the array. |
 | How does object destructuring choose values? | By property name; patterns can rename or extract nested properties. |
-| What does \`const obj = { a, b }\` mean? | Property shorthand; equivalent to \`{ a: a, b: b }\`. |
+| What does `const obj = { a, b }` mean? | Property shorthand; equivalent to `{ a: a, b: b }`. |
 | Does Object.assign() mutate its source objects? | It mutates its first argument (the target), not the source objects. |
 | What does Object.entries(obj) return? | An array of own enumerable string-keyed [key, value] pairs. |
 | Is object spread a deep copy? | No. It creates a shallow copy; nested references remain shared. |
