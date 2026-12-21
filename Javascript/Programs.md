@@ -1484,9 +1484,10 @@ function myMap(array, callback, thisArg) {
     throw new TypeError("Callback must be a function");
   }
 
-  const result = new Array(array.length);
+  const length = array.length;
+  const result = new Array(length);
 
-  for (let index = 0; index < array.length; index++) {
+  for (let index = 0; index < length; index++) {
     // map skips holes in sparse arrays.
     if (index in array) {
       result[index] = callback.call(
@@ -1540,9 +1541,10 @@ function myFilter(array, callback, thisArg) {
     throw new TypeError("Callback must be a function");
   }
 
+  const length = array.length;
   const result = [];
 
-  for (let index = 0; index < array.length; index++) {
+  for (let index = 0; index < length; index++) {
     // filter also skips holes in sparse arrays.
     if (
       index in array &&
@@ -1594,16 +1596,17 @@ function myReduce(array, callback, initialValue) {
   }
 
   const hasInitialValue = arguments.length >= 3;
+  const length = array.length;
   let accumulator = initialValue;
   let index = 0;
 
   if (!hasInitialValue) {
     // Find the first present element; sparse holes are skipped.
-    while (index < array.length && !(index in array)) {
+    while (index < length && !(index in array)) {
       index++;
     }
 
-    if (index >= array.length) {
+    if (index >= length) {
       throw new TypeError(
         "Reduce of empty array with no initial value"
       );
@@ -1613,7 +1616,7 @@ function myReduce(array, callback, initialValue) {
     index++;
   }
 
-  for (; index < array.length; index++) {
+  for (; index < length; index++) {
     if (index in array) {
       accumulator = callback(
         accumulator,
