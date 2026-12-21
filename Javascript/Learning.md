@@ -120,11 +120,11 @@ let age: number = 30;
 
 A **polyfill** is a fallback implementation that provides an API when the runtime does not support it natively. Use **feature detection** to check whether the capability already exists before adding a fallback:
 
-\`\`\`js
+```js
 if (!Array.prototype.includes) {
   // Install a compatible fallback for older environments.
 }
-\`\`\`
+```
 
 Good practices:
 
@@ -197,18 +197,18 @@ With `const`, an object or array binding cannot be reassigned, but its contents 
 
 Enable it with a directive at the beginning of a script or function body:
 
-\`\`\`js
+```js
 "use strict";
 
 function updateScore() {
   // Assigning to an undeclared identifier throws ReferenceError.
   score = 100;
 }
-\`\`\`
+```
 
 Strict mode also changes the default this value for a standalone ordinary function call:
 
-\`\`\`js
+```js
 "use strict";
 
 function showThis() {
@@ -216,7 +216,7 @@ function showThis() {
 }
 
 console.log(showThis()); // undefined
-\`\`\`
+```
 
 Key points:
 
@@ -317,13 +317,13 @@ A mixed array can be useful for demonstrating JavaScript's flexibility, but in a
 
 Reading a property that does not exist on an object normally returns undefined. Trying to read another property from that undefined value throws a TypeError.
 
-\`\`\`js
+```js
 const obj = {};
 
 console.log(obj.someprop); // undefined
 console.log(obj.someprop.x); // TypeError: cannot read x from undefined
 console.log(obj.someprop?.x); // undefined
-\`\`\`
+```
 
 Use optional chaining (?.) when an intermediate property may be absent. It prevents that property-access error at the guarded point.
 
@@ -359,29 +359,29 @@ This section collects the everyday ES6 features shown in the cheat sheet, with a
 
 #### Arrow functions
 
-Arrow functions provide concise function syntax and capture \`this\` lexically from the surrounding scope.
+Arrow functions provide concise function syntax and capture `this` lexically from the surrounding scope.
 
-\`\`\`js
+```js
 const sum = (a, b) => a + b;
 
 console.log(sum(2, 6)); // 8
-\`\`\`
+```
 
 A concise body returns its expression implicitly. A block body needs an explicit return when returning a value:
 
-\`\`\`js
+```js
 const multiply = (a, b) => {
   return a * b;
 };
-\`\`\`
+```
 
-Arrow functions are not constructible and do not have their own \`this\` or \`arguments\`.
+Arrow functions are not constructible and do not have their own `this` or `arguments`.
 
 #### Default parameters
 
-A default parameter is used when the argument is omitted or its value is \`undefined\`.
+A default parameter is used when the argument is omitted or its value is `undefined`.
 
-\`\`\`js
+```js
 function print(value = 5) {
   console.log(value);
 }
@@ -390,49 +390,49 @@ print();          // 5
 print(22);        // 22
 print(undefined); // 5
 print(null);      // null
-\`\`\`
+```
 
-**Remember:** \`null\` does not trigger the default. Default parameter expressions are evaluated when the function is called.
+**Remember:** `null` does not trigger the default. Default parameter expressions are evaluated when the function is called.
 
 #### Template literals and multiline strings
 
-Backticks create **template literals**. They support interpolation with \`\${expression}\` and can span multiple lines.
+Backticks create **template literals**. They support interpolation with `${expression}` and can span multiple lines.
 
-\`\`\`js
+```js
 const name = "World";
-const message = \`Hello \${name}\`;
+const message = `Hello ${name}`;
 
 console.log(message); // Hello World
 
-const multiLine = \`This is a
-multiline string\`;
+const multiLine = `This is a
+multiline string`;
 console.log(multiLine);
-\`\`\`
+```
 
 #### Exponentiation operator
 
-The exponentiation operator \`**\` raises the left operand to the power of the right operand.
+The exponentiation operator `**` raises the left operand to the power of the right operand.
 
-\`\`\`js
+```js
 const byte = 2 ** 8;
 
 console.log(byte); // 256
 console.log(2 ** 8 === Math.pow(2, 8)); // true
-\`\`\`
+```
 
-It is right-associative: \`2 ** 3 ** 2\` is evaluated as \`2 ** (3 ** 2)\`.
+It is right-associative: `2 ** 3 ** 2` is evaluated as `2 ** (3 ** 2)`.
 
 #### String helper methods
 
 | Method | Purpose | Example |
 |---|---|---|
-| \`includes(search)\` | Checks whether a substring occurs. | \`"apple".includes("pl")\` → \`true\` |
-| \`startsWith(search)\` | Checks whether a string begins with a substring. | \`"apple".startsWith("ap")\` → \`true\` |
-| \`repeat(count)\` | Returns the string repeated the specified number of times. | \`"ab".repeat(3)\` → \`"ababab"\` |
+| `includes(search)` | Checks whether a substring occurs. | `"apple".includes("pl")` → `true` |
+| `startsWith(search)` | Checks whether a string begins with a substring. | `"apple".startsWith("ap")` → `true` |
+| `repeat(count)` | Returns the string repeated the specified number of times. | `"ab".repeat(3)` → `"ababab"` |
 
-These checks are case-sensitive. \`repeat()\` expects a non-negative count; a negative count throws a \`RangeError\`.
+These checks are case-sensitive. `repeat()` expects a non-negative count; a negative count throws a `RangeError`.
 
-\`\`\`js
+```js
 console.log("apple".includes("pl")); // true
 console.log("apple".includes("tt")); // false
 
@@ -440,37 +440,37 @@ console.log("apple".startsWith("ap")); // true
 console.log("apple".startsWith("bb")); // false
 
 console.log("ab".repeat(3)); // "ababab"
-\`\`\`
+```
 
 #### Array destructuring
 
 Array destructuring assigns values by position:
 
-\`\`\`js
+```js
 const numbers = [3, 7];
 
 const [a, b] = numbers;
 
 console.log(a); // 3
 console.log(b); // 7
-\`\`\`
+```
 
 It can skip positions and collect remaining values with rest syntax:
 
-\`\`\`js
+```js
 const values = [10, 20, 30, 40];
 const [first, , third, ...rest] = values;
 
 console.log(first); // 10
 console.log(third); // 30
 console.log(rest);  // [40]
-\`\`\`
+```
 
 #### Object destructuring
 
 Object destructuring matches property names rather than positions. It can also rename properties and provide defaults.
 
-\`\`\`js
+```js
 const obj = { a: 55, b: 44 };
 
 const { a, b } = obj;
@@ -495,15 +495,15 @@ const {
 
 console.log(name, state, city, pinCode);
 // Harry Potter Nevada Carson City 500014
-\`\`\`
+```
 
-In a nested pattern, \`address: { state, city }\` extracts the nested properties; it does not create a variable named \`address\` unless that is also bound separately. A property not included in the pattern, such as \`city\` in a pattern that only extracts \`state\` and \`pinCode\`, is not available as a standalone variable.
+In a nested pattern, `address: { state, city }` extracts the nested properties; it does not create a variable named `address` unless that is also bound separately. A property not included in the pattern, such as `city` in a pattern that only extracts `state` and `pinCode`, is not available as a standalone variable.
 
 #### Object property shorthand and method shorthand
 
 When a variable name matches the property name, object literals can use **property shorthand**. Methods can also use concise method syntax.
 
-\`\`\`js
+```js
 const a = 2;
 const b = 5;
 
@@ -517,15 +517,15 @@ const obj = {
 
 obj.printB(); // b
 console.log(obj); // { a: 2, b: 5, printB: [Function] }
-\`\`\`
+```
 
-A concise method's \`this\` is determined by its call site. \`obj.printB()\` invokes it with \`obj\` as \`this\`.
+A concise method's `this` is determined by its call site. `obj.printB()` invokes it with `obj` as `this`.
 
 #### Object.assign(), Object.entries() and object spread
 
-\`Object.assign(target, ...sources)\` copies enumerable own properties from each source to the target, from left to right. Later sources overwrite earlier values for the same key. It mutates the target and performs a **shallow** copy.
+`Object.assign(target, ...sources)` copies enumerable own properties from each source to the target, from left to right. Later sources overwrite earlier values for the same key. It mutates the target and performs a **shallow** copy.
 
-\`\`\`js
+```js
 const obj1 = { a: 1 };
 const obj2 = { b: 2 };
 
@@ -533,11 +533,11 @@ const combined = Object.assign({}, obj1, obj2);
 
 console.log(combined); // { a: 1, b: 2 }
 console.log(obj1);     // { a: 1 }
-\`\`\`
+```
 
-\`Object.entries(obj)\` returns an array of the object's own enumerable string-keyed \`[key, value]\` pairs:
+`Object.entries(obj)` returns an array of the object's own enumerable string-keyed `[key, value]` pairs:
 
-\`\`\`js
+```js
 const user = {
   firstName: "FirstName",
   lastName: "LastName",
@@ -552,11 +552,11 @@ console.log(Object.entries(user));
 //   ["age", 24],
 //   ["country", "India"]
 // ]
-\`\`\`
+```
 
 **Object spread** creates a new shallow object. Properties written later override properties copied earlier, so it is useful for immutable top-level updates:
 
-\`\`\`js
+```js
 const original = {
   firstName: "FirstName",
   lastName: "LastName"
@@ -572,7 +572,7 @@ console.log(updated);
 // { firstName: "FirstName", lastName: "LastName2", canSing: true }
 
 console.log(original.lastName); // "LastName"
-\`\`\`
+```
 
 The original top-level object is not mutated, but nested object values are still shared references because the copy is shallow.
 
@@ -876,7 +876,7 @@ Properties created with an object literal normally have all three flags set to `
 
 #### Object assignment, entries and immutable updates
 
-\`\`\`js
+```js
 const first = { a: 1 };
 const second = { b: 2 };
 
@@ -889,12 +889,12 @@ console.log(entries); // [["a", 1], ["b", 2]]
 const updated = { ...merged, b: 3 };
 console.log(updated); // { a: 1, b: 3 }
 console.log(merged);  // { a: 1, b: 2 }
-\`\`\`
+```
 
-- \`Object.assign()\` writes into its first argument (the target).
-- \`Object.entries()\` returns own enumerable string-keyed pairs.
+- `Object.assign()` writes into its first argument (the target).
+- `Object.entries()` returns own enumerable string-keyed pairs.
 - Object spread copies enumerable own properties into a new object.
-- Both \`Object.assign()\` and object spread are shallow; nested references remain shared.
+- Both `Object.assign()` and object spread are shallow; nested references remain shared.
 
 ### Symbols and inheritance
 
@@ -1579,13 +1579,13 @@ A catch at the end can handle many earlier failures. Separate handlers can make 
 
 The interview document mentions Observables as an advanced option for asynchronous streams, commonly used with RxJS in Angular applications.
 
-\`\`\`js
+```js
 import { of } from "rxjs";
 
 of("Hello").subscribe(value => {
   console.log(value);
 });
-\`\`\`
+```
 
 A Promise represents one eventual outcome; an Observable can emit multiple values over time and has an explicit subscription that can be unsubscribed. RxJS is a separate library, not a built-in ECMAScript Promise API.
 
@@ -1936,9 +1936,9 @@ A constructor function is conventionally named with an uppercase initial and cal
 
 **Default parameters:**
 
-A parameter can declare a fallback value that is used when the argument is omitted or \`undefined\`:
+A parameter can declare a fallback value that is used when the argument is omitted or `undefined`:
 
-\`\`\`js
+```js
 function print(value = 5) {
   console.log(value);
 }
@@ -1947,7 +1947,7 @@ print();          // 5
 print(22);        // 22
 print(undefined); // 5
 print(null);      // null
-\`\`\`
+```
 
 #### Pure functions
 
@@ -2285,7 +2285,7 @@ Common object and collection creation forms include `{}` or `new Object()`, arra
 
 A class can inherit from another class using extends. The derived class uses super() to invoke the parent constructor. In a derived constructor, super() must run before using this.
 
-\`\`\`js
+```js
 class Person {
   constructor(firstName, lastName, age, address) {
     this.firstName = firstName;
@@ -2325,7 +2325,7 @@ const employee = new Employee("Ava", "Shah", 30, "Hyderabad", "Engineer", 2022);
 console.log(employee.getFullName()); // Ava Shah
 console.log(employee.describe());
 console.log(employee.toString()); // [object Employee]
-\`\`\`
+```
 
 - extends declares a derived class and establishes prototype inheritance.
 - super(...) calls the base-class constructor.
@@ -2373,12 +2373,12 @@ const buttons = document.querySelectorAll(".action-button");
 
 A live collection reflects matching DOM changes as they happen. A static NodeList returned by querySelectorAll() does not automatically refresh after the DOM changes.
 
-\`\`\`js
+```js
 const button = document.createElement("button");
 button.textContent = "Click Me";
 button.classList.add("my-btn");
 document.body.appendChild(button);
-\`\`\`
+```
 
 Prefer textContent for plain text, especially when content comes from users. Assigning untrusted content to innerHTML or insertAdjacentHTML() can introduce cross-site scripting (XSS).
 
@@ -2404,11 +2404,11 @@ child.addEventListener("click", handleClick); // bubbling listener by default
 
 **event.target** is the element on which the event originated. If a click listener is attached to an outer container and the user clicks a nested button, event.target refers to that button.
 
-\`\`\`js
+```js
 container.addEventListener("click", event => {
   console.log(event.target); // The actual nested element clicked
 });
-\`\`\`
+```
 
 This is useful for event delegation, where one listener on a parent handles events from multiple descendants. Use event.target.matches(selector) or event.target.closest(selector) to identify the relevant descendant.
 
