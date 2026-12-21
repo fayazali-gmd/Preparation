@@ -385,6 +385,28 @@ scopeDemo();
 
 The key distinction is scope, not reassignment: `let` can be reassigned, `const` cannot be rebound, and both are block-scoped.
 
+The following example demonstrates why `let` disappears outside the block while `var` remains available in the containing function:
+
+```js
+function blockDemo() {
+  if (true) {
+    let b = 20;
+    var a = 10;
+
+    console.log(a, "a"); // 10
+    console.log(b, "b"); // 20
+  }
+
+  console.log(a, "a"); // 10: var is function-scoped
+  // console.log(b, "b"); // ReferenceError: b is block-scoped
+}
+
+blockDemo();
+```
+
+When the same code is written at the top level of a classic script, top-level `var` is also accessible from the script's global scope. In an ES module, top-level `var` is module-scoped rather than a property on the global object.
+
+
 #### Closures and lexical environments
 
 **Lexical scope** is determined by where code is written. A function can access variables in its own scope and, through the environment chain, in its enclosing scopes.
@@ -417,6 +439,39 @@ Here, `increment` retains access to the `count` binding from `createCounter`. Ea
 For nested functions, start variable lookup in the innermost environment and follow the lexical chain outward. A variable declared inside a nested function is not automatically visible in its parent.
 
 **Key takeaway:** Closures preserve access to the lexical environments a function needs; the call stack alone does not determine variable accessibility.
+
+### Nested functions and the returned function
+
+A nested function can access bindings from all enclosing lexical environments:
+
+```js
+const a = 10;
+
+function foo() {
+  const b = 20;
+
+  function bar() {
+    const c = 30;
+    console.log(a + b + c); // 60
+  }
+
+  console.log(a + b); // 30
+  return bar;
+}
+
+const result = foo(); // foo runs and returns the function bar
+result();              // bar runs later and logs 60
+```
+
+Here, `bar` can still read `b` after `foo` has returned because the returned function retains access to the lexical environment it needs.
+
+**Important difference:**
+
+- `return bar;` returns the function itself. The caller can invoke it later.
+- `return bar();` invokes `bar` immediately and returns the value produced by that call.
+
+The two forms are not interchangeable.
+
 
 
 
@@ -471,18 +526,23 @@ flowchart TD
 
 ### Browser event loop and queues
 
-This diagram is a **simplified model of the browser JavaScript event loop**. It shows how the call stack, browser Web APIs, Promise jobs and callback tasks work together.
+This is a **simplified model of the browser JavaScript event loop**. It explains how synchronous JavaScript, the call stack, Promise microtasks and timer/event tasks are coordinated.
 
 ![Simplified browser JavaScript event loop showing the call stack, Web APIs, Promise microtask queue and callback task queue](images/browser-event-loop.webp)
 
-How to read the diagram:
-1. Synchronous JavaScript runs on the **call stack**.
-2. Browser features such as timers, DOM events and `fetch` provide APIs that can complete work outside the current JavaScript call.
-3. Promise handlers are scheduled as **microtasks**. They are commonly taught as having priority over the next task.
-4. Timer callbacks and event handlers are scheduled as **tasks** (often called macrotasks in teaching material).
-5. The event loop coordinates when queued JavaScript work can run after the current execution finishes.
+A useful step-by-step mental model:
 
-**Terminology note:** The diagram calls the Promise queue a "Priority Queue"; the more precise browser term is the **microtask queue**. The "Callback Queue" is a simplified label for tasks. Browsers have multiple task queues and scheduling rules, so this picture is a learning aid rather than a complete specification of browser scheduling.
+1. **Run the current task:** Synchronous JavaScript executes on the call stack. A timer callback or event handler cannot interrupt code that is already running.
+2. **Wait for the stack to become empty:** The event loop does not run another JavaScript callback on top of the current synchronous execution.
+3. **Drain the microtask queue:** At the microtask checkpoint, Promise handlers and other microtasks are processed. Newly queued microtasks are also processed before moving to the next task.
+4. **Select the next task:** When the microtask queue is empty, the host environment can select an eligible task, such as a timer callback or an event callback.
+5. **Repeat:** The selected callback runs as JavaScript on the call stack; when it completes, the event loop reaches another microtask checkpoint.
+
+**Priority:** Microtasks are processed before the event loop selects the next task. This is often shortened in teaching material to "microtasks have higher priority than macrotasks". More precisely, browsers have multiple task sources/queues and scheduling rules, not one single universal macrotask queue.
+
+**Important:** If the call stack is not empty, the current JavaScript execution continues; queued work waits. "Do nothing" is only a shorthand for "do not start another JavaScript callback while the current synchronous task is still running".
+
+**Terminology note:** Promise reactions are microtasks. Timer callbacks and many event callbacks are tasks (often called macrotasks in teaching material). The event-loop diagram is a learning aid rather than a complete specification of browser scheduling.
 
 ### Callbacks
 
@@ -506,6 +566,41 @@ Here, `printResult` is the callback. The receiving function performs the calcula
 Callbacks can sequence dependent tasks. Deeply nested callbacks can form a **callback pyramid** (often called callback hell), making control flow harder to read and maintain.
 
 **Key takeaway:** A callback hands follow-up work to a function, but deeply nested callback chains can become difficult to maintain.
+
+### Asynchronous callback example
+
+A callback can be invoked later, after an asynchronous operation completes. For example, a food-ordering function can notify the caller when the order is ready:
+
+```js
+function orderFood(callback) {
+  console.log("Order received");
+
+  setTimeout(() => {
+    callback("Food is ready");
+  }, 2000);
+}
+
+function notifyCustomer(message) {
+  console.log(message);
+}
+
+orderFood(notifyCustomer);
+
+console.log("You can continue doing other work");
+```
+
+**Output order:**
+
+```text
+Order received
+You can continue doing other work
+Food is ready
+```
+
+The `orderFood` function receives a function reference. It invokes that callback later, when the timer callback runs. This is an example of **inversion of control**: the caller supplies the follow-up function, and the receiving function decides when to invoke it.
+
+The delay is illustrative; a real ordering system would usually notify the caller when its network or service operation completes rather than use a fixed timer.
+
 
 ### Promises and `fetch()`
 
@@ -567,6 +662,62 @@ fetch(url)
 Promise handlers are scheduled as **microtasks** when their Promise settles. The browser handles the network request through its host APIs; the `.then()` callback itself runs later through the JavaScript event loop.
 
 **Key takeaway:** `fetch()` gives you a Promise immediately. Its first handler receives a `Response`; parsing the body is a separate asynchronous step.
+
+### A Promise is a placeholder for a future result
+
+A **Promise** is an object that represents the eventual success or failure of an asynchronous operation. When `fetch()` is first called, it returns a Promise immediately; the Promise may still be **pending** while the network request is in progress.
+
+```js
+console.log("a");
+
+const url = "https://jsonplaceholder.typicode.com/posts/1";
+const responsePromise = fetch(url);
+
+console.log(responsePromise); // Promise (often pending at this point)
+console.log("b");
+```
+
+The important distinction is that `responsePromise` is not the response data. It is the Promise that will eventually fulfill with a `Response` object or reject if the request fails at the network level.
+
+### Promise chain stages and error propagation
+
+Each `.then()` creates and returns a **new Promise**. A fulfilled value moves to the next fulfillment handler. A rejection or an error thrown inside a handler skips subsequent fulfillment handlers until a rejection handler is found.
+
+```js
+fetch(url)
+  .then(response => {
+    // Stage 1: receives the Response object.
+    return response.json();
+  })
+  .then(data => {
+    // Stage 2: receives the parsed data.
+    throw new Error("Error in stage 2");
+  })
+  .then(data => {
+    // Skipped because stage 2 threw.
+    console.log("Stage 3 success:", data);
+  })
+  .catch(error => {
+    // Handles the rejection from stage 2.
+    console.error("Handled downstream:", error.message);
+  })
+  .finally(() => {
+    // Runs after the chain settles.
+    console.log("Finally");
+  });
+```
+
+Remember these propagation rules:
+
+- A rejection at one stage moves downstream until a rejection handler handles it.
+- A thrown error in a fulfillment handler rejects the Promise returned by that `.then()`.
+- The second argument of `.then(success, failure)` handles rejection of the Promise that the `.then()` is attached to. It does not catch an error thrown by that same `success` callback.
+- When a `.catch()` handles an error and returns normally, the chain becomes fulfilled again. A later `.then()` can run, and receives the catch handler's return value (or `undefined` if it returns nothing).
+- If a `.catch()` throws or returns a rejected Promise, the chain remains rejected and a later rejection handler can catch it.
+- `.finally()` is for cleanup/final work; it normally preserves the previous fulfillment value or rejection unless it itself throws or returns a rejected Promise.
+
+**Key takeaway:** A Promise chain is a sequence of new Promises. Success and failure flow forward, and the next matching handler determines what happens.
+
 
 ### Promise chains and error handling
 
@@ -669,6 +820,43 @@ async function run() {
 ```
 
 Use `try` / `catch` when you need to handle errors in async code. Inside a try block, `return await somePromise` lets the local catch handle that Promise's rejection before it leaves the function.
+
+Be careful with this pattern:
+
+```js
+async function fetchData() {
+  try {
+    const response = await fetch(url);
+    return response.json();
+  } catch (error) {
+    return error;
+  }
+}
+```
+
+Returning the `Error` object from `catch` **handles the rejection and turns the async function's result into a fulfilled Promise containing that Error object**. The caller must then check whether the returned value is an Error.
+
+When the caller should still see the operation as failed, rethrow the error instead:
+
+```js
+async function fetchData() {
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Fetch failed:", error);
+    throw error; // Preserve the rejected state for the caller.
+  }
+}
+```
+
+**Remember:** Catch and recover when you can provide a fallback; log and rethrow when the calling code must handle the failure.
+
 
 A useful mental model is that code after an `await` behaves like a continuation attached to the awaited Promise. This helps when reading and debugging Promise-based code; it does not mean JavaScript literally rewrites every async function into `.then()` calls.
 
