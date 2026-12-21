@@ -2,14 +2,18 @@
 
 A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
 
-**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, lexical scope, closures, hoisting, TDZ, `var`/`let`/`const`, functions, `this` binding, `call`/`apply`/`bind`, constructors, browser event loop, callbacks, Promises, `fetch()`, `async`/`await`, error propagation, timers, concurrency and parallelism.
+**Topics covered:** ECMAScript and JavaScript engines, parsing and AST, JIT and optimization, variables and data types, operators and coercion, arrays and objects, iteration, property descriptors, stack and heap, scope, functions, `this` binding, DOM events, callbacks, Promises, Fetch API, `async`/`await`, event loop, concurrency and parallelism.
 
 ## Table of Contents
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | Execution contexts, lexical scope, closures, block scope, functions, binding, constructors, callbacks, Promises, `fetch()`, `async`/`await`, error handling and event-loop scheduling. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, tooling, variables, primitive types, operators, coercion, arrays, objects and memory. |
+| [Operators and Value Semantics](#operators-and-value-semantics) | Logical short-circuiting, bitwise operators, coercion, eval risks and pass-by-value. |
+| [Arrays, Iteration and Objects](#arrays-iteration-and-objects) | Array methods, loop selection, object APIs, enumeration and property descriptors. |
+| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, factory and pure functions, rest/spread, generators and modules/tooling. |
+| [DOM and Browser Events](#dom-and-browser-events) | Selectors, event capturing, bubbling, propagation and delegation. |
+| [Execution and Async JavaScript](#execution-and-functions) | Scope, closures, functions, `this`, event loop, callbacks, Promises, Fetch API, async/await and Promise combinators. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
 | [Interview](#interview) | Answered questions from beginner to performance level. |
@@ -48,6 +52,141 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Null quirk** | `typeof null` returns `"object"`. |
 | **`typeof` function** | A function value returns `"function"`; arrays and ordinary objects return `"object"`. |
 | **Array detection** | `typeof []` is `"object"`; use `Array.isArray(value)`. |
+
+## Operators and Value Semantics
+
+### Operator quick reference
+
+| Category | Examples | Remember |
+|---|---|---|
+| Arithmetic | `+`, `-`, `*`, `/`, `%`, `**` | `+` can add or concatenate. |
+| Assignment | `=`, `+=`, `-=` | Assign/update a binding. |
+| Comparison | `==`, `===`, `!=`, `!==` | Prefer strict equality when coercion is not wanted. |
+| Logical | `&&`, `||`, `!` | Short-circuit and return operand values. |
+| Bitwise | `&`, `|`, `^`, `~`, `<<`, `>>`, `>>>` | Operate on 32-bit integer representations. |
+| Other | `typeof`, `delete`, `new`, `void`, `in`, `instanceof` | Type, property, construction and related operations. |
+
+### Short-circuiting
+
+```js
+false || 1 || 2; // 1
+true || 1;       // true
+0 && "hello";    // 0
+"yes" && 42;     // 42
+```
+
+- `A || B`: returns A when A is truthy; otherwise evaluates and returns B.
+- `A && B`: returns A when A is falsy; otherwise evaluates and returns B.
+- These operators return operands, not necessarily Boolean values.
+- `||` treats `0`, `false` and `""` as falsy; `??` falls back only for `null` and `undefined`.
+
+### Coercion and equality
+
+- **Implicit coercion:** JavaScript converts operands automatically in some operations.
+- `"5" + 2` → `"52"`; `"5" - 2` → `3`.
+- `5 == "5"` → `true`; `5 === "5"` → `false`.
+- Prefer `===` / `!==` for predictable type-sensitive comparisons.
+
+### Bitwise and unary reminders
+
+- **Bitwise operators:** `&` AND, `|` OR, `^` XOR, `~` NOT, `<<` left shift, `>>` signed right shift, `>>>` zero-fill right shift.
+- **`typeof`:** returns a type string.
+- **`delete`:** removes a configurable object property; it does not delete a variable binding.
+- **`new`:** creates an instance and invokes a constructor.
+- **`void expression`:** evaluates the expression and returns `undefined`.
+- **`eval()`:** executes a string as code; avoid it with untrusted input.
+
+### Pass-by-value
+
+JavaScript always passes arguments **by value**. When the value is an object, the copied value is a reference to the same object.
+
+- Reassigning a primitive parameter does not change the caller's variable.
+- Mutating an object through the copied reference changes the shared object.
+- Reassigning the local object parameter does not reassign the caller's variable.
+
+## Arrays, Iteration and Objects
+
+### Array methods
+
+| Method | Purpose | Mutates source? |
+|---|---|---:|
+| `push()` / `pop()` | Add/remove at end. | Yes |
+| `unshift()` / `shift()` | Add/remove at beginning. | Yes |
+| `splice()` | Insert/remove/replace by index. | Yes |
+| `slice()` | Shallow-copy a selected range. | No |
+| `concat()` | Combine into a new array. | No |
+| `join()` | Join items into a string. | No |
+| `map()` | Transform into a new array. | No |
+| `filter()` | Keep matching elements. | No |
+| `find()` | First matching element. | No |
+| `reduce()` | Accumulate to one value. | No (unless callback mutates) |
+| `forEach()` | Run side-effect callback; returns undefined. | No (unless callback mutates) |
+| `sort()` | Sort in place; default order is string-based. | Yes |
+
+Numeric sorting needs a comparator: `numbers.sort((a, b) => a - b)`.
+
+### Iteration choice
+
+| Construct | Iterates | Use |
+|---|---|---|
+| `for...in` | Enumerable property keys, including inherited enumerable keys. | Object keys with ownership checks. |
+| `for...of` | Values from an iterator. | Arrays, strings, Maps, Sets and other iterables. |
+| `Object.keys()` | Own enumerable string keys. | Object property names. |
+| `Object.values()` | Own enumerable string-keyed values. | Object values. |
+| `Object.entries()` | Own enumerable key/value pairs. | Both key and value. |
+
+Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operator also checks the prototype chain.
+
+### Object APIs and property flags
+
+- `Object.assign(target, source)` copies enumerable own properties; it is a **shallow copy**.
+- **writable:** value can be changed by ordinary assignment.
+- **enumerable:** participates in common enumeration operations.
+- **configurable:** can be deleted and descriptor attributes can generally be changed.
+- **Symbol:** unique primitive often used as a non-colliding property key.
+- **super:** in a derived class, accesses parent behaviour; a derived constructor calls `super(...args)` before using `this`.
+
+## Functions and Modern Syntax
+
+| Feature | Key idea |
+|---|---|
+| Function declaration | `function greet() {}` |
+| Function expression | `const greet = function () {}` |
+| Arrow function | `const greet = () => {}`; lexical `this`, not constructible. |
+| IIFE | Function expression invoked immediately to create a scope. |
+| Factory function | Ordinary function that returns a new object. |
+| Pure function | Same input gives same output; no observable side effects. |
+| Rest parameter | `(...args)` collects remaining arguments into an array. |
+| Spread syntax | `...iterable` expands values; array/object copies are shallow. |
+| Generator | `function*()` pauses/resumes with `yield`; returns an iterator. |
+
+### Rest vs spread
+
+- **Rest collects:** `function sum(...numbers) {}`.
+- **Spread expands:** `const merged = [...first, ...second]`.
+- Spread syntax creates shallow copies; nested references remain shared.
+
+### Tooling reminders
+
+- **ECMAScript:** specification for core JavaScript language features.
+- **ES2015 / ES6:** two names for the 2015 edition.
+- **Babel:** transforms source syntax/features according to configuration.
+- **TypeScript:** adds static type checking; type annotations are generally erased when emitting JavaScript.
+- **Webpack:** bundles modules and assets.
+- Modern browsers support many ES2015+ features; transpilation depends on target environments.
+
+## DOM and Browser Events
+
+| Concept | Remember |
+|---|---|
+| `querySelector()` | First matching element or null. |
+| `querySelectorAll()` | Static NodeList of matching elements. |
+| Capturing | Event travels from ancestors toward the target. |
+| Target | Event reaches its target element. |
+| Bubbling | Event travels from the target back toward ancestors when the event bubbles. |
+| `stopPropagation()` | Stops further propagation through the event path. |
+| `preventDefault()` | Prevents a cancelable default action; does not stop propagation. |
+| Event delegation | One parent listener handles events from descendant elements. |
 
 ## Execution and Functions
 
@@ -163,6 +302,17 @@ Output order: `hello` → `done` → `world`. The timer becomes eligible after a
 
 **Zero-delay example:** `setTimeout(() => console.log("world"), 0)` still runs after the current synchronous statements.
 
+### Promise combinators
+
+| Method | Resolves when | Rejects when |
+|---|---|---|
+| `Promise.all()` | All inputs fulfil; returns values in input order. | Any input rejects. |
+| `Promise.race()` | First input settles. | First settled input rejects. |
+| `Promise.allSettled()` | All inputs settle; returns outcome objects. | It does not reject because an input rejects. |
+| `Promise.any()` | First input fulfils. | All inputs reject; throws AggregateError. |
+
+The combinators do not automatically cancel other operations when the aggregate Promise settles.
+
 ### Promise and fetch flow
 
 ```js
@@ -226,19 +376,31 @@ The returned function retains access to the `count` binding even after `createCo
 
 ```text
 JavaScript
-├── Core: Engine → Parsing / AST → JIT → Optimization
-├── Types: var / let / const → Primitives → Arrays / Objects
-├── Execution: Stack / Heap → Contexts → Hoisting / TDZ
-└── Functions: Return → Callbacks → Higher-order → this
-    ├── Binding: default / implicit / call / apply / bind / new
-    ├── Constructors and classes
-    └── Scope: lexical / function / block
-└── Async: Event loop → tasks / microtasks → timers
-    ├── Callbacks → callback nesting
-    ├── Promises → fetch → response.json → error handling
-    ├── async / await → try / catch
-    └── Concurrency ≠ parallelism
-└── Closures: lexical environment → retained variables
+├── Language
+│   ├── ECMAScript editions / JavaScript
+│   ├── Babel / TypeScript / Webpack
+│   └── Console and debugging
+├── Foundations
+│   ├── Variables / scope / TDZ
+│   ├── Primitive and object values
+│   ├── Operators / coercion / short-circuit
+│   ├── Arrays / methods / iteration
+│   └── Objects / descriptors / Symbols
+├── Functions
+│   ├── Declarations / expressions / arrows / IIFE
+│   ├── First-class / higher-order / callbacks
+│   ├── Pure functions / factories / constructors
+│   ├── this / call / apply / bind / new
+│   └── Rest / spread / generators
+├── Browser
+│   ├── DOM selectors
+│   └── Capturing / target / bubbling / delegation
+└── Async
+    ├── Event loop / tasks / microtasks
+    ├── Callbacks
+    ├── Promises / chains / combinators
+    ├── Fetch / response parsing / CORS
+    └── async / await / error handling
 ```
 
 ## Flashcards
@@ -280,6 +442,49 @@ JavaScript
 | What happens when `let` is read before initialization? | A ReferenceError is thrown because the binding is in the temporal dead zone. |
 | Can a 1-second timer run while a 3-second synchronous loop is executing? | No. Its callback becomes eligible after 1 second but waits until the current synchronous task finishes. |
 | What is the order for `console.log('hello'); setTimeout(..., 0); console.log('done')`? | `hello`, `done`, then the timer callback. |
+| What is ECMAScript? | The standard that defines the core syntax and behaviour implemented by JavaScript engines. |
+| What is ES2015 also called? | ES6. |
+| Is Babel the same as Webpack? | No. Babel transforms code; Webpack bundles modules and assets. |
+| What does TypeScript add? | Static type-checking features and type annotations that are transformed into JavaScript. |
+| What does `console.table()` do? | Displays tabular data in a table-like console view. |
+| What is implicit type coercion? | Automatic conversion of operands/values by JavaScript during an operation. |
+| What does `"5" + 2` produce? | `"52"`, because + performs string concatenation in this case. |
+| What is short-circuit evaluation? | Logical operators stop evaluating once the final operand result is determined. |
+| Does `||` always return a Boolean? | No. It returns one of its operand values. |
+| What is the difference between slice and splice? | slice returns a shallow copy; splice mutates the array. |
+| Does map mutate the original array? | No; it returns a new array of callback results. |
+| What does forEach return? | undefined. |
+| Does sort mutate an array? | Yes. sort mutates the source array; use a comparator for numeric sorting. |
+| What does for...in iterate? | Enumerable property keys, including inherited enumerable keys. |
+| What does for...of iterate? | Values produced by an object's iterator. |
+| What does Object.entries() return? | An array of own enumerable [key, value] pairs. |
+| What does the in operator check? | Whether a property exists on the object or its prototype chain. |
+| What does Object.hasOwn() check? | Whether a property is an own property of the object. |
+| What does writable mean in a property descriptor? | Whether the property's value can be changed through ordinary assignment. |
+| What does enumerable mean? | Whether the property appears in common enumeration operations. |
+| What does configurable mean? | Whether the property can be deleted and its descriptor attributes can generally be changed. |
+| Is JavaScript pass-by-reference? | No. It passes values; for objects, the copied value is a reference to the same object. |
+| What is an IIFE? | A function expression invoked immediately after it is created. |
+| What is a factory function? | A function that creates and returns an object. |
+| What is a pure function? | Same inputs produce the same output, with no observable side effects. |
+| What does a rest parameter do? | Collects remaining function arguments into an array. |
+| What does spread syntax do? | Expands an iterable or object's enumerable properties in a supported context. |
+| Are spread copies deep copies? | No. Array/object spread makes shallow copies. |
+| What does a generator function use to pause? | `yield`; calls to next() resume execution. |
+| What does JSON.stringify() do? | Serializes supported JavaScript values into JSON text. |
+| What does JSON.parse() do? | Parses valid JSON text into a JavaScript value; invalid JSON throws SyntaxError. |
+| What are the four Promise combinators? | all, race, allSettled and any. |
+| What does Promise.all() do on one rejection? | The aggregate Promise rejects; other input operations are not automatically cancelled. |
+| What does Promise.race() return? | The outcome of the first input Promise to settle, whether fulfilled or rejected. |
+| What does Promise.any() return? | The first fulfilled result; rejects with AggregateError if all inputs reject. |
+| What does Promise.allSettled() return? | An array describing every input's fulfilled/rejected outcome. |
+| What does response.blob() return? | A Promise for a Blob representing the response body. |
+| What is CORS? | Browser-enforced cross-origin access control based on server response headers. |
+| What is the DOM? | A tree representation of an HTML document exposed through browser APIs. |
+| What is event capturing? | Propagation from ancestors toward the event target. |
+| What is event bubbling? | Propagation from the target back toward ancestors for bubbling events. |
+| What does preventDefault() do? | Prevents a cancelable default action; it does not stop event propagation. |
+| What does stopPropagation() do? | Stops further propagation through the event path. |
 | What is a call site? | The location where a function is invoked. |
 | What determines `this` for a regular function? | How the function is called. |
 | What does `call()` do? | Invokes a function immediately with a supplied `this`; arguments are passed individually. |
@@ -561,6 +766,56 @@ JavaScript
 
     `let` and `const` are block-scoped and cannot be accessed outside the block in which they are declared. `var` is function-scoped, so an inner block does not limit its visibility.
 
+### Language, arrays, objects and browser interview questions
+
+1. **What is the difference between ECMAScript and JavaScript?**
+
+   ECMAScript is the standard defining core language syntax and behaviour. JavaScript is the best-known implementation of that standard and also runs in host environments that expose APIs such as the browser DOM.
+
+2. **What is the difference between Babel and Webpack?**
+
+   Babel transforms JavaScript source based on configured language targets and plugins. Webpack builds a dependency graph and bundles modules and assets. They can be used together but perform different tasks.
+
+3. **What is implicit type coercion?**
+
+   It is automatic conversion performed by JavaScript during an operation. For example, `"5" + 2` produces the string `"52"`, while `"5" - 2` produces the number `3`.
+
+4. **What is the difference between slice() and splice()?**
+
+   `slice()` returns a shallow copy of the selected range without mutating the source array. `splice()` mutates the source array by removing, inserting or replacing elements and returns the removed elements.
+
+5. **What is the difference between map() and forEach()?**
+
+   `map()` returns a new array containing the callback results. `forEach()` runs a callback for each present element and returns `undefined`; it is typically used for side effects.
+
+6. **What is the difference between for...in and for...of?**
+
+   `for...in` iterates enumerable property keys. `for...of` iterates values supplied by an object's iterator. Use `for...of` for array values and `for...in` cautiously for object keys.
+
+7. **Is JavaScript pass-by-reference?**
+
+   JavaScript passes arguments by value. When the value is an object reference, the function receives a copy of that reference, so it can mutate the same object. Reassigning the local parameter does not reassign the caller's variable.
+
+8. **What makes a function pure?**
+
+   A pure function returns the same output for the same inputs and has no observable side effects. It does not mutate external state or its input objects.
+
+9. **What is the difference between rest and spread syntax?**
+
+   Rest collects remaining arguments into an array, while spread expands iterable values or object properties in a supported context. Array/object spread is shallow.
+
+10. **What is the difference between event capturing and bubbling?**
+
+    Capturing travels from the outer ancestors toward the target. Bubbling travels from the target back through ancestors for events that bubble. The target phase occurs between them.
+
+11. **What is the difference between stopPropagation() and preventDefault()?**
+
+    `stopPropagation()` stops further event propagation. `preventDefault()` prevents a cancelable browser default action, such as following a link; it does not stop propagation.
+
+12. **When would you use Promise.allSettled() instead of Promise.all()?**
+
+    Use `Promise.allSettled()` when every operation's outcome is needed, even if some fail. `Promise.all()` rejects when any input rejects and is appropriate when every result is required for success.
+
 ### Advanced
 
 1. **Why can an engine's optimized assumptions become invalid at runtime?**
@@ -606,7 +861,7 @@ No architecture-specific JavaScript design questions have been covered in the re
 ## Study and Interview Preparation
 
 - Use **JavaScript.info** to study one focused topic at a time.
-- Practise DOM traversal, attributes, event bubbling/capturing and event delegation.
+- Practise DOM traversal, selectors, event capturing/bubbling, propagation and event delegation.
 - Recreate examples and trace unfamiliar code instead of only reading answers.
 - Choose practice based on the target role: frontend, backend or full-stack.
 - Product-company interviews may emphasize **DSA**; some remote-role interviews may focus more on project decisions, implementation and trade-offs.
