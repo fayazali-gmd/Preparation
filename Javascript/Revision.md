@@ -2,14 +2,14 @@
 
 A quick brush-up of the concepts covered so far. Focus on the key ideas and practise explaining the **bold technical terms** in your own words.
 
-**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, lexical scope, hoisting, TDZ, functions, `this` binding, `call`/`apply`/`bind`, constructors, browser event loop, timers, microtasks, concurrency and parallelism.
+**Topics covered:** JavaScript engines, parsing and AST, JIT and optimization, variables and data types, arrays and objects, stack and heap, execution contexts, lexical scope, closures, hoisting, TDZ, `var`/`let`/`const`, functions, `this` binding, `call`/`apply`/`bind`, constructors, browser event loop, callbacks, Promises, `fetch()`, `async`/`await`, error propagation, timers, concurrency and parallelism.
 
 ## Table of Contents
 
 | Topic | Topics covered |
 |---|---|
 | [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | Execution contexts, lexical scope, hoisting, TDZ, functions, `this`, `call`/`apply`/`bind`, constructors, event loop, timers, concurrency and parallelism. |
+| [Execution and Functions](#execution-and-functions) | Execution contexts, lexical scope, closures, block scope, functions, binding, constructors, callbacks, Promises, `fetch()`, `async`/`await`, error handling and event-loop scheduling. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
 | [Interview](#interview) | Answered questions from beginner to performance level. |
@@ -96,6 +96,16 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Thread** | An execution path within a process; it has its own call stack. |
 | **Concurrency** | Multiple tasks make progress over an overlapping period, often by interleaving. |
 | **Parallelism** | Multiple tasks execute simultaneously, commonly on different cores. |
+| **Callback** | A function passed to another function to be invoked as follow-up work; it may be synchronous or asynchronous. |
+| **Promise** | Represents an eventual outcome: pending, fulfilled or rejected. |
+| **fetch()** | Returns a Promise; the first fulfillment handler receives a `Response` object. |
+| **response.json()** | Reads and parses the response body asynchronously and returns another Promise. |
+| **HTTP error status** | A 404 or another non-2xx status does not normally reject `fetch()`; check `response.ok` / `status`. |
+| **Promise chain** | `.then()` handles fulfillment, `.catch()` handles rejection and `.finally()` runs after settlement. |
+| **Error propagation** | A thrown error or rejection moves downstream until a rejection handler catches it. |
+| **async function** | Always returns a Promise. |
+| **await** | Pauses the current async function's continuation, not the JavaScript thread. |
+| **Closure** | A function retains access to the lexical environment it needs after the outer function has returned. |
 
 **Timer example:**
 
@@ -111,6 +121,65 @@ console.log("done");
 
 The delay is a minimum wait, not an exact execution time. A queued callback cannot interrupt synchronous JavaScript.
 
+### Promise and fetch flow
+
+```js
+fetch(url)
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => console.log(data))
+  .catch(error => console.error(error))
+  .finally(() => console.log("Request finished"));
+```
+
+Remember:
+- Promise states: **pending**, **fulfilled**, **rejected**.
+- `fetch()` resolves to a `Response`; `response.json()` returns another Promise.
+- A non-2xx status does not automatically reject `fetch()`; inspect `response.ok`.
+- A rejection travels downstream. A second callback to `.then(success, failure)` handles rejection of the preceding Promise, not an error thrown inside that same `success` callback.
+- A `.catch()` that returns normally recovers the chain; if it returns nothing, the next `.then()` receives `undefined`.
+
+### async / await
+
+```js
+async function fetchData(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+```
+
+- `async` always returns a Promise.
+- `await` pauses only the current async function's continuation.
+- Use `try/catch` for rejected Promises and thrown errors.
+- Top-level `await` is supported in JavaScript modules.
+
+### Closures and scope
+
+```js
+function createCounter() {
+  let count = 0;
+  return () => ++count;
+}
+
+const counter = createCounter();
+counter(); // 1
+counter(); // 2
+```
+
+The returned function retains access to the `count` binding even after `createCounter()` has returned. The function's execution context leaves the call stack; the lexical environment remains available because the closure refers to it.
+
+
+
 ## Mind Map
 
 ```text
@@ -123,7 +192,11 @@ JavaScript
     ├── Constructors and classes
     └── Scope: lexical / function / block
 └── Async: Event loop → tasks / microtasks → timers
+    ├── Callbacks → callback nesting
+    ├── Promises → fetch → response.json → error handling
+    ├── async / await → try / catch
     └── Concurrency ≠ parallelism
+└── Closures: lexical environment → retained variables
 ```
 
 ## Flashcards
@@ -159,6 +232,19 @@ JavaScript
 | What is concurrency? | Multiple tasks make progress over an overlapping period, often interleaved. |
 | What is parallelism? | Multiple tasks execute simultaneously. |
 | Does asynchronous mean parallel? | No. Async I/O can allow concurrency without parallel JavaScript execution. |
+| What are the three Promise states? | Pending, fulfilled and rejected. |
+| What does `fetch(url)` return? | A Promise that fulfills with a `Response` when the request completes. |
+| What does `response.json()` return? | A Promise for the parsed response body. |
+| Does a 404 response automatically reject `fetch()`? | No. Check `response.ok` or `response.status`. |
+| What is callback hell? | Deeply nested callbacks that make asynchronous control flow hard to read and maintain. |
+| What does `.finally()` do? | Runs after the Promise chain settles, whether fulfilled or rejected. |
+| Does the second argument to `.then()` catch an error thrown in its success callback? | No. That error rejects the Promise returned by that `.then()`; handle it downstream. |
+| What does an async function always return? | A Promise. |
+| What does await pause? | The continuation of the current async function, not the entire JavaScript thread. |
+| What is a closure? | A function together with access to the lexical environment it needs. |
+| Can a closure access a variable after its outer function returns? | Yes, while the closure keeps that lexical binding reachable. |
+| What happens to a local variable inside a block declared with let? | It is not accessible outside that block. |
+| Is var block-scoped? | No. var is function-scoped (or top-level scoped in a script). |
 
 ## Interview
 
@@ -294,6 +380,44 @@ JavaScript
 
     No. Asynchronous I/O lets the JavaScript thread do other work while an operation is pending. The JavaScript code on a single main thread still executes one piece at a time unless parallel execution mechanisms are used.
 
+### More asynchronous and scope questions
+
+19. **What are the three states of a Promise?**
+
+    A Promise can be **pending** while the operation is incomplete, **fulfilled** when it succeeds, or **rejected** when it fails.
+
+20. **What does fetch() return, and what does the first then() receive?**
+
+    `fetch()` immediately returns a Promise. When it fulfills, the first `.then()` receives a **Response object**. Calling `response.json()` returns another Promise for the parsed response body.
+
+21. **Does fetch() reject when the server responds with 404?**
+
+    Not normally. A 404 is an HTTP response, so the fetch Promise usually fulfills with a Response. Check `response.ok` or `response.status` and throw an error when the application needs non-2xx statuses to enter its error path.
+
+22. **What is the difference between the second callback of then() and catch()?**
+
+    The second callback of `.then(success, failure)` handles rejection of the Promise that `.then()` is attached to. It does not handle an error thrown inside that same `success` callback. That thrown error rejects the Promise returned by `.then()` and can be caught farther downstream.
+
+23. **What happens after a catch() handles a rejection?**
+
+    If the catch handler completes normally, the chain becomes fulfilled again and later `.then()` handlers can run. If the handler returns no value, the next handler receives `undefined`. If it throws or returns a rejected Promise, the chain remains rejected.
+
+24. **Does await block the JavaScript thread?**
+
+    No. It suspends the continuation of the current async function until the awaited Promise settles. Other eligible JavaScript work can continue.
+
+25. **What is a closure, and why can it access a variable after an outer function returns?**
+
+    A closure is a function together with access to its lexical environment. The outer function's call frame can leave the call stack, but the referenced lexical binding remains available while the closure keeps it reachable.
+
+26. **How do the call stack and lexical environment differ?**
+
+    The call stack tracks active function calls. Lexical environments hold variable bindings and links to outer environments for name lookup. A closure can keep an environment reachable after the corresponding function call has returned.
+
+27. **How do let, const and var differ in block scope?**
+
+    `let` and `const` are block-scoped and cannot be accessed outside the block in which they are declared. `var` is function-scoped, so an inner block does not limit its visibility.
+
 ### Advanced
 
 1. **Why can an engine's optimized assumptions become invalid at runtime?**
@@ -334,3 +458,13 @@ No architecture-specific JavaScript design questions have been covered in the re
 
    Deep or unbounded **recursion** repeatedly creates function calls and grows the **call stack**, which can cause a stack overflow. A long-running `while` loop generally keeps executing in the same call context, so it can consume CPU time without necessarily growing the call stack.
 
+
+
+## Study and Interview Preparation
+
+- Use **JavaScript.info** to study one focused topic at a time.
+- Practise DOM traversal, attributes, event bubbling/capturing and event delegation.
+- Recreate examples and trace unfamiliar code instead of only reading answers.
+- Choose practice based on the target role: frontend, backend or full-stack.
+- Product-company interviews may emphasize **DSA**; some remote-role interviews may focus more on project decisions, implementation and trade-offs.
+- Use AI to clarify concepts, then practise explaining them independently.
