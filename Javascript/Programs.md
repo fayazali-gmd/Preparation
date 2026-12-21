@@ -39,6 +39,12 @@ This file records coding problems asked during interview preparation.
 - [Implement Array.prototype.map](#implement-arrayprototypemap)
 - [Implement Array.prototype.filter](#implement-arrayprototypefilter)
 - [Implement Array.prototype.reduce](#implement-arrayprototypereduce)
+- [Polyfill Array.prototype.includes](#polyfill-arrayprototypeincludes)
+
+### Async and browser event patterns
+- [Debounce input handling](#debounce-input-handling)
+- [Throttle scroll handling](#throttle-scroll-handling)
+- [Sequence async tasks with callbacks, Promises and async/await](#sequence-async-tasks-with-callbacks-promises-and-asyncawait)
 
 ### Objects, browser and application tasks
 - [Build purchase summaries](#build-purchase-summaries)
@@ -1667,6 +1673,290 @@ console.log(myReduce([], (acc, value) => acc + value, 0)); // 0
 - Without an initial value, the first present array element becomes the accumulator and is not passed to the callback.
 - Sparse holes are skipped.
 - arguments.length is used instead of checking whether initialValue !== undefined, because callers can explicitly pass undefined.
+
+---
+
+## Polyfill Array.prototype.includes
+
+**Problem:** Add a fallback for Array.prototype.includes() when the target runtime does not support it.
+
+A polyfill should approximate the standard method's important semantics: it compares using **SameValueZero** (so NaN matches NaN), accepts a starting index, handles negative indexes, and treats sparse holes as undefined values.
+
+\`\`\`js
+if (!Array.prototype.includes) {
+  Object.defineProperty(Array.prototype, "includes", {
+    configurable: true,
+    writable: true,
+    value: function (searchElement, fromIndex) {
+      "use strict";
+
+      if (this == null) {
+        throw new TypeError("Array.prototype.includes called on null or undefined");
+      }
+
+      const object = Object(this);
+      const rawLength = Number(object.length);
+      const length = rawLength !== rawLength || rawLength <= 0
+        ? 0
+        : Math.min(Math.floor(rawLength), 9007199254740991);
+
+      if (length === 0) return false;
+
+      const numericFrom = Number(fromIndex) || 0;
+      let index = numericFrom >= 0
+        ? Math.floor(numericFrom)
+        : Math.max(length + Math.ceil(numericFrom), 0);
+
+      while (index < length) {
+        const value = object[index];
+
+        // SameValueZero: strict equality, with NaN equal to NaN.
+        if (
+          value === searchElement ||
+          (value !== value && searchElement !== searchElement)
+        ) {
+          return true;
+        }
+
+        index++;
+      }
+
+      return false;
+    }
+  });
+}
+
+console.log([1, 2, 3].includes(2)); // true
+console.log([1, 2, 3].includes(4)); // false
+console.log([NaN].includes(NaN)); // true
+console.log(["a", "b", "c"].includes("a", -3)); // true
+\`\`\`
+
+**How it works:**
+
+1. Feature detection ensures the native implementation is not overwritten.
+2. Object(this) allows the method to work on array-like receivers as well as arrays.
+3. The starting index is normalized; negative values count backward from the end.
+4. The loop compares with SameValueZero semantics.
+5. Unlike indexOf(), includes() treats a sparse hole as undefined and can match NaN.
+
+**Important:** This is an educational compatibility implementation. Production polyfills should be taken from a maintained compatibility library and tested against the exact ECMAScript specification and target browsers.
+
+---
+
+## Debounce input handling
+
+**Problem:** Delay a search/logging function until the user has stopped typing for a configured interval.
+
+\`\`\`js
+function debounce(callback, delay) {
+  let timerId;
+
+  function debounced(...args) {
+    const context = this;
+
+    clearTimeout(timerId);
+
+    timerId = setTimeout(() => {
+      callback.apply(context, args);
+    }, delay);
+  }
+
+  debounced.cancel = function () {
+    clearTimeout(timerId);
+    timerId = undefined;
+  };
+
+  return debounced;
+}
+
+const printInput = text => {
+  console.log("Searching for:", text);
+};
+
+const debouncedSearch = debounce(printInput, 500);
+
+// Browser usage:
+// const input = document.getElementById("search");
+// input.addEventListener("input", event => {
+//   debouncedSearch(event.target.value);
+// });
+\`\`\`
+
+**How it works:**
+
+1. The returned function closes over timerId.
+2. Each new call clears the previous timeout.
+3. A new timeout is scheduled.
+4. Only when no later call resets the timer for the full delay does the callback execute.
+5. apply() preserves the original this value and forwards all arguments.
+
+**Complexity:** O(1) work per call, excluding the callback itself; O(1) timer state.
+
+**Use cases:** search suggestions, autosave after typing pauses, validation after input settles, and resize work after resizing stops.
+
+**Key point:** This is trailing-edge debounce. It runs after the final call, not immediately on the first call.
+
+---
+
+## Throttle scroll handling
+
+**Problem:** Limit how frequently a callback runs during frequent events such as scrolling. This implementation supports a leading call and a trailing call with the latest arguments.
+
+\`\`\`js
+function throttle(callback, wait) {
+  let lastExecution = 0;
+  let timerId = null;
+  let lastArgs;
+  let lastThis;
+
+  function invoke(time) {
+    lastExecution = time;
+    timerId = null;
+
+    callback.apply(lastThis, lastArgs);
+
+    lastArgs = undefined;
+    lastThis = undefined;
+  }
+
+  return function (...args) {
+    const now = Date.now();
+    const remaining = wait - (now - lastExecution);
+
+    if (lastExecution === 0 || remaining <= 0) {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+
+      lastExecution = now;
+      callback.apply(this, args);
+
+      lastArgs = undefined;
+      lastThis = undefined;
+      return;
+    }
+
+    lastArgs = args;
+    lastThis = this;
+
+    if (timerId === null) {
+      timerId = setTimeout(() => {
+        invoke(Date.now());
+      }, remaining);
+    }
+  };
+}
+
+const handleScroll = throttle(() => {
+  console.log("Scroll position:", window.scrollY);
+}, 200);
+
+// Browser usage:
+// window.addEventListener("scroll", handleScroll);
+\`\`\`
+
+**How it works:**
+
+1. The first call executes immediately (leading edge).
+2. Calls inside the wait interval do not execute immediately.
+3. The most recent arguments and this value are retained.
+4. One trailing timeout runs the callback at the end of the remaining interval.
+5. Additional calls do not create multiple pending timers.
+
+**Complexity:** O(1) scheduling work per event, excluding the callback; O(1) state.
+
+**Note:** Throttle implementations differ. Some are leading-only, some trailing-only, and some support both. State which behaviour you implemented during an interview.
+
+---
+
+## Sequence async tasks with callbacks, Promises and async/await
+
+**Problem:** Animate three items sequentially, waiting for one operation to finish before starting the next.
+
+### Callback approach — nested asynchronous callbacks
+
+\`\`\`js
+function animate(fruit) {
+  console.log("animating", fruit);
+}
+
+function animateAllWithCallbacks() {
+  setTimeout(() => {
+    animate("apple");
+
+    setTimeout(() => {
+      animate("banana");
+
+      setTimeout(() => {
+        animate("kiwi");
+      }, 1000);
+
+    }, 1000);
+
+  }, 1000);
+}
+
+animateAllWithCallbacks();
+\`\`\`
+
+Each step is nested inside the previous callback. As the number of steps grows, the nesting can become difficult to read and maintain. This is commonly called **callback hell**.
+
+### Promise approach — chain dependent operations
+
+\`\`\`js
+function animateOne(fruit) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      try {
+        animate(fruit);
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    }, 1000);
+  });
+}
+
+function animateAllWithPromises(fruits) {
+  return fruits.reduce(
+    (chain, fruit) => chain.then(() => animateOne(fruit)),
+    Promise.resolve()
+  );
+}
+
+animateAllWithPromises(["apple", "banana", "kiwi"])
+  .then(() => console.log("All animations complete"))
+  .catch(error => console.error("Animation failed:", error));
+\`\`\`
+
+Each Promise represents one asynchronous step. Returning the next Promise from then() makes the chain wait for that step before continuing.
+
+### async/await approach — sequential syntax
+
+\`\`\`js
+async function animateAllWithAsyncAwait(fruits) {
+  for (const fruit of fruits) {
+    await animateOne(fruit);
+  }
+
+  console.log("All animations complete");
+}
+
+animateAllWithAsyncAwait(["apple", "banana", "kiwi"])
+  .catch(error => console.error("Animation failed:", error));
+\`\`\`
+
+**Important:** The loop is sequential because each iteration awaits its Promise before starting the next. Removing await or creating all Promises before awaiting them would change the concurrency behaviour.
+
+**Interview comparison:**
+
+| Approach | Main idea | Trade-off |
+|---|---|---|
+| Callback | Pass the next operation as a function. | Nested control flow can become hard to maintain. |
+| Promise | Return a Promise and chain dependent steps. | Explicit chaining and error propagation. |
+| async/await | Await each Promise in a sequential flow. | Readable syntax; errors still need handling with try/catch or a downstream catch. |
 
 ## Infinite sum with currying
 
