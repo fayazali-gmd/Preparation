@@ -16,23 +16,23 @@ This file records coding problems asked during interview preparation.
 
 Given an array of names, return the correct likes message based on the number of people who liked a post.
 
-\`\`\`js
+```js
 function likes(names) {
   switch (names.length) {
     case 0:
       return "no one likes this";
 
     case 1:
-      return \`\${names[0]} likes this\`;
+      return `${names[0]} likes this`;
 
     case 2:
-      return \`\${names[0]} and \${names[1]} like this\`;
+      return `${names[0]} and ${names[1]} like this`;
 
     case 3:
-      return \`\${names[0]}, \${names[1]} and \${names[2]} like this\`;
+      return `${names[0]}, ${names[1]} and ${names[2]} like this`;
 
     default:
-      return \`\${names[0]}, \${names[1]} and \${names.length - 2} others like this\`;
+      return `${names[0]}, ${names[1]} and ${names.length - 2} others like this`;
   }
 }
 
@@ -41,7 +41,7 @@ console.log(likes(["Peter"])); // "Peter likes this"
 console.log(likes(["Jacob", "Alex"])); // "Jacob and Alex like this"
 console.log(likes(["Max", "John", "Mark"])); // "Max, John and Mark like this"
 console.log(likes(["Alex", "Jacob", "Mark", "Max"])); // "Alex, Jacob and 2 others like this"
-\`\`\`
+```
 
 **How it works:**
 
@@ -69,7 +69,7 @@ console.log(likes(["Alex", "Jacob", "Mark", "Max"])); // "Alex, Jacob and 2 othe
 
 A pangram is a sentence that contains every letter of the English alphabet at least once. Detect whether a given string is a pangram. Ignore letter case, numbers and punctuation.
 
-\`\`\`js
+```js
 function isPangram(string) {
   return new Set(
     [...string.toLowerCase()].filter(
@@ -80,7 +80,7 @@ function isPangram(string) {
 
 console.log(isPangram("The quick brown fox jumps over the lazy dog")); // true
 console.log(isPangram("Hello world")); // false
-\`\`\`
+```
 
 **How it works:**
 
@@ -94,7 +94,7 @@ console.log(isPangram("Hello world")); // false
 
 A Set automatically removes duplicates. For example:
 
-\`\`\`js
+```js
 const letters = new Set();
 
 letters.add("a");
@@ -103,7 +103,7 @@ letters.add("b");
 
 console.log(letters.size); // 2
 // The Set contains only "a" and "b".
-\`\`\`
+```
 
 **Complexity analysis:**
 
@@ -124,18 +124,18 @@ console.log(letters.size); // 2
 
 Flatten the following nested array without using built-in functions. Use modern JavaScript syntax.
 
-\`\`\`js
+```js
 const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
 
 console.log(flattenArray(input));
 
 // Expected Output:
 // [1, 2, 3, 4, 5, 6, 7, 8]
-\`\`\`
+```
 
 ### Solution — recursion with modern ES syntax
 
-\`\`\`js
+```js
 const flattenArray = (input) => {
   const result = [];
 
@@ -159,7 +159,7 @@ const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
 
 console.log(flattenArray(input));
 // [1, 2, 3, 4, 5, 6, 7, 8]
-\`\`\`
+```
 
 **Built-in array helpers avoided:** flat(), flatMap(), concat(), reduce(), map() and push(). The solution uses indexed iteration and assigns directly at result[result.length].
 
@@ -169,7 +169,7 @@ console.log(flattenArray(input));
 
 This is the recursive approach included in the uploaded notes. Each recursive call returns a flattened sub-array, which is then copied into the current result.
 
-\`\`\`js
+```js
 const flattenArray = (arr) => {
   const result = [];
 
@@ -192,7 +192,7 @@ const input = [1, [2, [3, 4], 5], [6, [7, 8]]];
 
 console.log(flattenArray(input));
 // [1, 2, 3, 4, 5, 6, 7, 8]
-\`\`\`
+```
 
 ### How to explain it to the interviewer
 
