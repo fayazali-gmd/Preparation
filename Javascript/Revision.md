@@ -11,7 +11,7 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, tooling, variables, primitive types, operators, coercion, arrays, objects and memory. |
 | [Operators and Value Semantics](#operators-and-value-semantics) | Logical short-circuiting, bitwise operators, coercion, eval risks and pass-by-value. |
 | [Arrays, Iteration and Objects](#arrays-iteration-and-objects) | Array methods, loop selection, object APIs, enumeration and property descriptors. |
-| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, factory and pure functions, rest/spread, generators and modules/tooling. |
+| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, closures, currying, strict mode, rest/spread, generators, debounce, throttle and polyfills. |
 | [DOM and Browser Events](#dom-and-browser-events) | Selection, live/static collections, DOM updates, event target, propagation and delegation. |
 | [Execution and Async JavaScript](#execution-and-functions) | Scope, closures, functions, `this`, event loop, callbacks, Promises, Fetch API, async/await and Promise combinators. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
@@ -178,6 +178,22 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 - **TypeScript:** adds static type checking; type annotations are generally erased when emitting JavaScript.
 - **Webpack:** bundles modules and assets.
 - Modern browsers support many ES2015+ features; transpilation depends on target environments.
+
+### Strict mode, polyfills and event-rate control
+
+| Concept | Remember |
+|---|---|
+| **Strict mode** | Enables stricter rules; undeclared assignment throws ReferenceError. |
+| **Strict-mode this** | Standalone ordinary function call has this = undefined. |
+| **Automatic strict mode** | ES modules and class bodies are strict automatically. |
+| **Polyfill** | Fallback implementation for an API missing in the target runtime. |
+| **Feature detection** | Check whether the API exists before installing a fallback. |
+| **Debounce** | Run after calls have stopped for the configured quiet period. |
+| **Throttle** | Limit how often a function can execute during repeated events. |
+| **Debounce use case** | Search input after typing pauses. |
+| **Throttle use case** | Scroll/resize updates at a controlled rate. |
+
+**Memory cue:** Debounce waits for silence; throttle enforces a rate limit.
 
 ## DOM and Browser Events
 
@@ -563,6 +579,17 @@ JavaScript
 | What does method overriding mean? | A derived class supplies its own implementation of an inherited method. |
 | What is the difference between a Promise and an Observable? | A Promise represents one eventual outcome; an Observable can emit multiple values over time and uses subscriptions. |
 
+| What does strict mode do? | Enables stricter language rules and turns some silent mistakes into errors. |
+| How do you enable strict mode in a classic script? | Put "use strict" at the beginning of the script or function body. |
+| Which JavaScript constructs are strict automatically? | ES modules and class bodies. |
+| What happens when an undeclared variable is assigned in strict mode? | A ReferenceError is thrown. |
+| What is a polyfill? | A fallback implementation that provides an API when the target runtime does not support it natively. |
+| What is feature detection? | Checking for a capability/API at runtime before using it or installing a fallback. |
+| What is debouncing? | Delaying execution until a configured quiet period has passed since the most recent call. |
+| What is throttling? | Limiting how frequently a function can execute over time. |
+| When should you use debounce instead of throttle? | When you want one action after repeated activity stops, such as a search after typing pauses. |
+| When should you use throttle instead of debounce? | When periodic updates should continue during ongoing activity, such as scroll handling. |
+
 ## Interview
 
 ### Beginner
@@ -879,6 +906,20 @@ JavaScript
 6. **How do class inheritance and method overriding work?**
 
    A derived class uses extends to inherit from a base class. Its constructor calls super(...args) before accessing this. It can override an inherited method by defining a method with the same name; super.methodName() can call the base implementation.
+
+### Advanced runtime and browser-performance questions
+
+1. **What is strict mode in JavaScript?**
+
+   Strict mode enables stricter language semantics and catches certain mistakes that might otherwise be silent. For example, assigning to an undeclared identifier throws a **ReferenceError**. ES modules and class bodies are strict automatically.
+
+2. **What is a polyfill, and how should you install one?**
+
+   A **polyfill** is a fallback implementation for an API missing in a target runtime. Use **feature detection** to check whether the method exists first. If prototype extension is necessary, define the property carefully and avoid making it enumerable.
+
+3. **What is the difference between debouncing and throttling?**
+
+   **Debouncing** runs a function after calls have stopped for a configured quiet interval. **Throttling** limits how often it can run during continuous activity. Debounce is useful for search-as-you-type; throttle is useful for scroll and resize updates.
 
 ### Advanced
 
