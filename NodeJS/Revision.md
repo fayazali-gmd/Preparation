@@ -237,8 +237,9 @@ Remember:
 | Method / code | Typical meaning |
 |---|---|
 | GET | Retrieve; safe (should not change resource state). |
+| HEAD | GET-style response headers without the body; safe and idempotent. |
 | POST | Create/submit; not generally idempotent. |
-| PUT | Replace at a known URI; idempotent. |
+| PUT | Set/replace the target representation; may create if absent; idempotent but not safe. |
 | DELETE | Delete; idempotent by intended effect. |
 | PATCH | Partially modify a resource; not guaranteed to be idempotent. |
 | OPTIONS | Discover supported communication options; commonly used for CORS preflight. |
@@ -422,6 +423,10 @@ Node.js
 | PATCH | No | Depends | Depends on the patch operation. |
 
 **Key distinction:** Safe means intended not to change resource state. Idempotent means repeating the same request has the same intended effect. A request can be state-changing and still be idempotent.
+
+**PUT example:** A PUT that changes `/items/1` from `XYZ` to `ZZZ` is state-changing. Repeating it leaves the same target representation; it does not create another copy.
+
+**Status accuracy:** Do not return `200 OK` when an operation failed. Use a status that describes the outcome, such as `404 Not Found` when the requested route or resource is absent.
 
 PATCH examples:
 - Set a field to a fixed value → typically idempotent.
@@ -702,6 +707,12 @@ The manifest declares ranges; the lockfile records the resolved versions. Test u
 12. **What is the purpose of an internal npm registry?**
 
     An organization can proxy/cache packages and control which versions are approved. It helps with dependency governance but does not, by itself, guarantee that a package is secure.
+
+### Additional API design question
+
+**Why should an API avoid returning 200 OK when an operation fails?**
+
+The HTTP status is the outcome signal for the client. Returning 200 for a failed operation can make the frontend, monitoring tools or API consumers treat the request as successful. Return an appropriate status, such as 400 for invalid input or 404 for a missing resource, and include a useful response body where appropriate.
 
 ### REST API and Express interview questions
 
