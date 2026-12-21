@@ -116,6 +116,25 @@ let age: number = 30;
 
 **Key takeaway:** ECMAScript defines the language; a JavaScript engine executes it; browser/runtime APIs extend the environment; Babel transforms code, TypeScript adds static checking, and Webpack bundles modules.
 
+#### Polyfills and feature detection
+
+A **polyfill** is a fallback implementation that provides an API when the runtime does not support it natively. Use **feature detection** to check whether the capability already exists before adding a fallback:
+
+\`\`\`js
+if (!Array.prototype.includes) {
+  // Install a compatible fallback for older environments.
+}
+\`\`\`
+
+Good practices:
+
+- Prefer feature detection over checking a browser name or version.
+- Match the behaviour of the standard API as closely as practical, including edge cases.
+- Avoid modifying built-in prototypes in application code unless compatibility requirements justify it.
+- If extending a built-in prototype is required, define the property deliberately and avoid making it enumerable.
+
+The PDF shows an indexOf-based Array.prototype.contains helper. That is a custom/legacy-style method, not a standards polyfill for Array.prototype.includes; indexOf also does not find NaN.
+
 ### Language Basics
 
 #### Variables, declarations and assignment
@@ -171,6 +190,40 @@ A `const` declaration must receive an initial value. Unlike `let`, this is inval
 ```
 
 With `const`, an object or array binding cannot be reassigned, but its contents can still be mutated unless separately protected. `const` makes the binding non-reassignable; it does not automatically make the referenced object immutable.
+
+#### Strict mode
+
+**Strict mode** enables a stricter set of JavaScript rules that help expose mistakes instead of allowing some problematic behaviour to happen silently. It was introduced in ECMAScript 5.
+
+Enable it with a directive at the beginning of a script or function body:
+
+\`\`\`js
+"use strict";
+
+function updateScore() {
+  // Assigning to an undeclared identifier throws ReferenceError.
+  score = 100;
+}
+\`\`\`
+
+Strict mode also changes the default this value for a standalone ordinary function call:
+
+\`\`\`js
+"use strict";
+
+function showThis() {
+  return this;
+}
+
+console.log(showThis()); // undefined
+\`\`\`
+
+Key points:
+
+- A directive such as "use strict" must appear in the directive prologue, before ordinary statements in its script or function body.
+- ES modules and class bodies are strict automatically; they do not need the directive.
+- Strict mode turns certain silent mistakes into errors, including assignment to an undeclared identifier.
+- It also removes some legacy language behaviours and imposes stricter rules on function parameters and other constructs.
 
 #### JavaScript data types
 
@@ -2100,6 +2153,21 @@ container.addEventListener("click", event => {
 This is useful for event delegation, where one listener on a parent handles events from multiple descendants. Use event.target.matches(selector) or event.target.closest(selector) to identify the relevant descendant.
 
 **Event delegation:** Instead of adding a separate listener to every child, attach one listener to a common parent and inspect `event.target` or use `closest()`. This can simplify dynamic lists and reduce the number of listeners.
+
+### Debouncing and throttling
+
+Both techniques control how frequently an event-driven function is allowed to run. They are useful for high-frequency events such as text input, scrolling and resizing.
+
+| Technique | Behaviour | Common use |
+|---|---|---|
+| **Debouncing** | Waits until calls stop for a specified quiet interval, then runs once. Each new call resets the timer. | Search suggestions after the user pauses typing. |
+| **Throttling** | Limits execution to at most once per time window; an implementation may also run a trailing call with the latest arguments. | Scroll/resize handling and progress updates. |
+
+**Debounce timeline:** calls arrive repeatedly; every call resets the timer; the function runs only after the final call has been followed by the full delay.
+
+**Throttle timeline:** calls may continue arriving; the function is rate-limited so it cannot run on every event.
+
+Choose debounce when the final value matters after activity settles. Choose throttle when periodic updates are useful during continuous activity.
 
 ## Learning and Interview Preparation
 
