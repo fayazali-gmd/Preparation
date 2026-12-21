@@ -8,10 +8,10 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, tooling, variables, primitive types, operators, coercion, arrays, objects and memory. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, ES6 syntax, variables, strings, operators, coercion, arrays, destructuring, objects and memory. |
 | [Operators and Value Semantics](#operators-and-value-semantics) | Logical short-circuiting, bitwise operators, coercion, eval risks and pass-by-value. |
 | [Arrays, Iteration and Objects](#arrays-iteration-and-objects) | Array methods, loop selection, object APIs, enumeration and property descriptors. |
-| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, closures, currying, strict mode, rest/spread, generators, modules/tooling, debounce, throttle and polyfills. |
+| [Functions and Modern Syntax](#functions-and-modern-syntax) | Arrow functions, default parameters, destructuring, IIFE, closures, currying, strict mode, rest/spread, generators and polyfills. |
 | [DOM and Browser Events](#dom-and-browser-events) | Selection, live/static collections, DOM updates, event target, propagation and delegation. |
 | [Execution and Async JavaScript](#execution-and-functions) | Scope, closures, functions, `this`, event loop, callbacks, Promises, Fetch API, async/await and Promise combinators. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
@@ -169,6 +169,26 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 - **Rest collects:** `function sum(...numbers) {}`.
 - **Spread expands:** `const merged = [...first, ...second]`.
 - Spread syntax creates shallow copies; nested references remain shared.
+
+### ES6 syntax quick reference
+
+| Feature | Recall |
+|---|---|
+| Arrow function | \`const sum = (a, b) => a + b\`; lexical \`this\`. |
+| Default parameter | \`function print(value = 5) {}\`; default applies to omitted/\`undefined\`, not \`null\`. |
+| Template literal | Backticks support interpolation \`\${name}\` and multiline text. |
+| Exponentiation | \`2 ** 8\` is \`256\`; equivalent to \`Math.pow(2, 8)\`. |
+| String \`includes()\` | Case-sensitive substring check. |
+| String \`startsWith()\` | Case-sensitive prefix check. |
+| String \`repeat()\` | Returns repeated text; count must be non-negative. |
+| Array destructuring | Assigns array elements by position. |
+| Object destructuring | Extracts properties by name; supports aliases and nested patterns. |
+| Object property shorthand | \`const obj = { a, b }\` uses variable names as keys. |
+| Method shorthand | \`const obj = { run() {} }\`; method \`this\` depends on call site. |
+| \`Object.assign()\` | Copies into its first argument; shallow and mutates the target. |
+| \`Object.entries()\` | Returns own enumerable string-keyed \`[key, value]\` pairs. |
+| Object spread | \`{ ...old, value: next }\` makes a shallow top-level copy; later values win. |
+| Promise \`finally()\` | Runs after either settlement; normally preserves the original result/reason. |
 
 ### Tooling reminders
 
@@ -589,6 +609,19 @@ JavaScript
 | What is throttling? | Limiting how frequently a function can execute over time. |
 | When should you use debounce instead of throttle? | When you want one action after repeated activity stops, such as a search after typing pauses. |
 | When should you use throttle instead of debounce? | When periodic updates should continue during ongoing activity, such as scroll handling. |
+
+| What does a default parameter use when the caller passes null? | It uses null; defaults apply when the argument is omitted or undefined. |
+| What does \`2 ** 8\` return? | 256. It is equivalent to \`Math.pow(2, 8)\`. |
+| What does \`"apple".includes("pl")\` return? | true; includes performs a case-sensitive substring check. |
+| What does \`"apple".startsWith("ap")\` return? | true; startsWith checks a case-sensitive prefix. |
+| What does \`"ab".repeat(3)\` return? | "ababab". |
+| How does array destructuring choose values? | By position in the array. |
+| How does object destructuring choose values? | By property name; patterns can rename or extract nested properties. |
+| What does \`const obj = { a, b }\` mean? | Property shorthand; equivalent to \`{ a: a, b: b }\`. |
+| Does Object.assign() mutate its source objects? | It mutates its first argument (the target), not the source objects. |
+| What does Object.entries(obj) return? | An array of own enumerable string-keyed [key, value] pairs. |
+| Is object spread a deep copy? | No. It creates a shallow copy; nested references remain shared. |
+| What does Promise.finally() receive as an argument? | It does not receive the fulfilment value or rejection reason; it is intended for cleanup. |
 
 ## Interview
 
