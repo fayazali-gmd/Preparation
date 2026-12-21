@@ -68,6 +68,7 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Global scope** | Top-level bindings are available from the script's global scope (module scope differs from classic scripts). |
 | **Function scope** | A `var` declared inside a function is local to that function. |
 | **Block scope / TDZ** | `let` and `const` are block-scoped; accessing them before initialization throws ReferenceError. |
+| **`var` inside a block** | `var` is not block-scoped; it is visible throughout its containing function. |
 | **Outer-binding assignment** | An assignment without a local declaration can update an existing outer binding. |
 | **Execution phases** | Declaration/binding setup happens before statements execute; assignments take effect when reached. |
 | **Parsing** | Analyzes source syntax and builds an internal representation such as an AST; it is distinct from environment setup. |
@@ -107,13 +108,19 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Zero-delay timer** | `setTimeout(callback, 0)` runs after current synchronous work; it is not immediate. |
 | **Task** | Timer callbacks and many host callbacks are scheduled as tasks. |
 | **Microtask** | Promise handlers run as microtasks; pending microtasks are processed after the current task before the next task is selected. |
+| **Event-loop order** | Finish current synchronous task; drain microtasks; then select the next eligible task. |
+| **Microtask priority** | Microtasks run at the microtask checkpoint before the next task is selected. |
 | **Asynchronous** | Lets the program make progress while an operation is pending; it does not automatically mean parallel. |
 | **Process** | A running program. |
 | **Thread** | An execution path within a process; it has its own call stack. |
 | **Concurrency** | Multiple tasks make progress over an overlapping period, often by interleaving. |
 | **Parallelism** | Multiple tasks execute simultaneously, commonly on different cores. |
 | **Callback** | A function passed to another function to be invoked as follow-up work; it may be synchronous or asynchronous. |
+| **Inversion of control** | The caller supplies a callback; the receiving function decides when to invoke it. |
 | **Promise** | Represents an eventual outcome: pending, fulfilled or rejected. |
+| **Promise chain** | Every `.then()` returns a new Promise; fulfillment/rejection flows to later handlers. |
+| **Promise recovery** | A `.catch()` that returns normally fulfills the chain; throwing/rejecting keeps it rejected. |
+| **`finally()`** | Runs after settlement and normally preserves the previous value or error. |
 | **fetch()** | Returns a Promise; the first fulfillment handler receives a `Response` object. |
 | **response.json()** | Reads and parses the response body asynchronously and returns another Promise. |
 | **HTTP error status** | A 404 or another non-2xx status does not normally reject `fetch()`; check `response.ok` / `status`. |
@@ -121,7 +128,10 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Error propagation** | A thrown error or rejection moves downstream until a rejection handler catches it. |
 | **async function** | Always returns a Promise. |
 | **await** | Pauses the current async function's continuation, not the JavaScript thread. |
+| **Returning an Error from catch** | Converts the async function's result to a fulfilled Promise containing that Error; `throw error` preserves rejection. |
 | **Closure** | A function retains access to the lexical environment it needs after the outer function has returned. |
+| **`return bar`** | Returns the function reference; caller can invoke it later. |
+| **`return bar()`** | Invokes `bar` immediately and returns its result. |
 
 **Timer example:**
 
@@ -284,6 +294,18 @@ JavaScript
 | What is concurrency? | Multiple tasks make progress over an overlapping period, often interleaved. |
 | What is parallelism? | Multiple tasks execute simultaneously. |
 | Does asynchronous mean parallel? | No. Async I/O can allow concurrency without parallel JavaScript execution. |
+| What happens when the call stack is still executing synchronous JavaScript? | Queued callbacks wait; another JavaScript callback does not interrupt the current task. |
+| What happens after the current task completes? | The microtask queue is drained before the event loop selects the next task. |
+| Are microtasks and tasks stored in one universal queue? | No. Browsers have task sources/queues and scheduling rules; Promise reactions are microtasks. |
+| What does a callback demonstrate about control flow? | Inversion of control: the receiving function decides when to invoke the supplied callback. |
+| What does a Promise represent? | A placeholder for the eventual result of an asynchronous operation. |
+| Does every `.then()` return the same Promise? | No. Every `.then()` call returns a new Promise. |
+| What happens when a fulfillment handler throws? | Its returned Promise becomes rejected and the error moves downstream to a rejection handler. |
+| Does the second argument to `.then()` catch an error thrown inside its success handler? | No. It handles rejection of the preceding Promise; the thrown error is handled farther downstream. |
+| What happens when `.catch()` returns normally? | It recovers the chain and the next fulfillment handler can run with the returned value. |
+| What does `finally()` normally preserve? | The previous fulfillment value or rejection reason. |
+| What is the difference between `return bar` and `return bar()`? | The first returns the function; the second calls it immediately and returns its result. |
+| What does `return error` in an async catch do? | It fulfills the returned Promise with the Error object; `throw error` preserves rejection. |
 | What are the three Promise states? | Pending, fulfilled and rejected. |
 | What does `fetch(url)` return? | A Promise that fulfills with a `Response` when the request completes. |
 | What does `response.json()` return? | A Promise for the parsed response body. |
@@ -466,6 +488,40 @@ JavaScript
 5. **What happens when a 1-second timer is scheduled before a 3-second busy loop?**
 
    The timer becomes eligible after roughly 1 second, but the busy loop occupies the JavaScript thread for roughly 3 seconds. The loop finishes first, and only then can the timer callback run.
+
+### Event loop, callbacks and Promise interview questions
+
+1. **What happens when the call stack is not empty?**
+
+   The current synchronous JavaScript task continues. Timer and event callbacks cannot interrupt it. Once the task finishes, the runtime reaches a microtask checkpoint before selecting the next task.
+
+2. **What is the execution order between microtasks and tasks?**
+
+   After the current synchronous task finishes, pending microtasks are drained. The event loop then selects the next eligible task, such as a timer callback. "Microtasks have higher priority" is a useful shorthand, but browsers have multiple task sources and scheduling rules.
+
+3. **What is inversion of control in callback-based code?**
+
+   The caller passes a callback to another function, and the receiving function decides when to invoke it. This makes the caller's follow-up logic dependent on the callback contract.
+
+4. **What is a Promise?**
+
+   A Promise is an object representing the eventual fulfillment or rejection of an asynchronous operation. It begins pending and eventually becomes fulfilled or rejected.
+
+5. **How does error propagation work in a Promise chain?**
+
+   Each `.then()` returns a new Promise. If a handler throws or returns a rejected Promise, the next fulfillment handler is skipped and the rejection moves downstream until a rejection handler handles it.
+
+6. **What is the difference between the second argument of then() and catch()?**
+
+   `.then(success, failure)` handles rejection of the Promise it is attached to. It does not catch an error thrown inside that same `success` handler. A downstream `.catch()` can catch that error.
+
+7. **What does returning an Error object from an async catch block do?**
+
+   It handles the rejection and fulfills the async function's returned Promise with the Error object as its value. To preserve the rejected state and let the caller handle it, rethrow with `throw error`.
+
+8. **What is the difference between return bar and return bar() in a closure example?**
+
+   `return bar` returns the nested function reference so it can run later. `return bar()` invokes the nested function immediately and returns its result.
 
 ### More asynchronous and scope questions
 
