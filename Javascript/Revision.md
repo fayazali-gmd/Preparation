@@ -11,7 +11,7 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, tooling, variables, primitive types, operators, coercion, arrays, objects and memory. |
 | [Operators and Value Semantics](#operators-and-value-semantics) | Logical short-circuiting, bitwise operators, coercion, eval risks and pass-by-value. |
 | [Arrays, Iteration and Objects](#arrays-iteration-and-objects) | Array methods, loop selection, object APIs, enumeration and property descriptors. |
-| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, closures, currying, strict mode, rest/spread, generators, debounce, throttle and polyfills. |
+| [Functions and Modern Syntax](#functions-and-modern-syntax) | IIFE, closures, currying, strict mode, rest/spread, generators, modules/tooling, debounce, throttle and polyfills. |
 | [DOM and Browser Events](#dom-and-browser-events) | Selection, live/static collections, DOM updates, event target, propagation and delegation. |
 | [Execution and Async JavaScript](#execution-and-functions) | Scope, closures, functions, `this`, event loop, callbacks, Promises, Fetch API, async/await and Promise combinators. |
 | [Mind Map](#mind-map) | One-screen overview of all covered topics. |
