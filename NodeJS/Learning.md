@@ -10,11 +10,14 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 | [Servers, Processes and Scaling](#servers-processes-and-scaling) | Client–server model, server hardware, event-loop blocking, libuv thread pool, processes, clustering, load balancing and OS scheduling. |
 | [Operating Systems and Hardware](#operating-systems-and-hardware) | Process scheduling, threads, context switching, CPU cores, benchmarking and hardware performance. |
 | [HTTP Servers, URLs and Ports](#http-servers-urls-and-ports) | Node HTTP server, request routing, port numbers, localhost, loopback and local server testing. |
+| [HTTP, TCP, HTTPS and UDP](#http-tcp-https-and-udp) | Application vs transport protocols, TCP handshake and reliable byte streams, TLS and UDP trade-offs. |
 | [Node.js System Modules and File I/O](#nodejs-system-modules-and-file-io) | HTTP, filesystem, crypto, OS and process APIs, Buffers, encodings, paths and streams. |
 | [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
 | [REST APIs and Resource Design](#rest-apis-and-resource-design) | API and REST concepts, client–server flow, HTTP request/response structure, methods, resource URLs, versioning, Express parameters, API styles and status-code handling. |
 | [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 | [Node.js Ecosystem and Modules](#nodejs-ecosystem-and-modules) | Frameworks and Express, npm, package.json, CommonJS modules and suitable Node.js workloads. |
+| [Dependencies, Lockfiles and Versioning](#dependencies-lockfiles-and-versioning) | Runtime and development dependencies, Nodemon, package-lock.json, transitive dependencies, integrity and semantic versioning. |
+| [Private Package Registries](#private-package-registries) | npm registry configuration, .npmrc, Nexus and dependency approval workflows. |
 
 ---
 
@@ -467,6 +470,54 @@ stream.on("error", err => {
 
 **Key takeaway:** Reading bytes and interpreting them as text are separate steps. Use an encoding when you need a string, understand where relative paths are resolved, and consider streams for large files.
 
+
+## HTTP, TCP, HTTPS and UDP
+
+### HTTP is an application-layer protocol
+
+**HTTP (Hypertext Transfer Protocol)** defines how clients and servers exchange requests and responses. It describes the application-level interaction; it does not itself provide the underlying network transport.
+
+**TCP (Transmission Control Protocol)** is a transport-layer protocol commonly used to carry HTTP traffic.
+
+### TCP three-way handshake
+
+Before exchanging data over a TCP connection, the endpoints establish the connection through a three-way handshake:
+
+```text
+Client                         Server
+  | -------- SYN -------------> |
+  | <----- SYN-ACK ------------ |
+  | -------- ACK -------------> |
+```
+
+1. The client sends **SYN** to request a connection.
+2. The server replies with **SYN-ACK**, acknowledging the request and indicating readiness.
+3. The client sends **ACK** to acknowledge the server's response.
+
+### TCP reliability and ordered delivery
+
+TCP provides a **reliable, ordered byte stream** between endpoints:
+- It detects missing data and retransmits it.
+- It presents the received bytes to the application in order.
+- Retransmissions and connection management can add delay.
+- The stream is bytes, not application-level messages. One HTTP request or response does not necessarily correspond to one network packet.
+
+### HTTPS and TLS
+
+**HTTPS** is HTTP protected by **TLS (Transport Layer Security)**. TLS encrypts HTTP data in transit and helps protect it against network observers and tampering.
+
+> **Remember:** HTTPS adds transport security to HTTP; it does not change the basic request–response model.
+
+### UDP and its trade-offs
+
+**UDP (User Datagram Protocol)** does not provide TCP's built-in guarantees of reliable, ordered delivery. If a UDP datagram is lost, UDP itself does not retransmit it; an application can decide how to respond.
+
+For time-sensitive media—such as voice/video calls, screen sharing or live streams—receiving newer data promptly may matter more than recovering every lost piece of older data. Some loss can be preferable to waiting for retransmission.
+
+For information that must arrive completely and in order, TCP's reliability is often useful. The choice depends on the application; not every real-time or chat feature necessarily uses UDP.
+
+**Key takeaway:** TCP prioritizes reliable, ordered delivery; UDP leaves more recovery decisions to the application, which can be useful when minimizing delay matters.
+
 ## HTTP Status Codes
 
 HTTP status codes are three-digit responses sent by a server to describe the result of an HTTP request. The first digit gives the broad category:
@@ -511,6 +562,8 @@ HTTP status codes are three-digit responses sent by a server to describe the res
 
 **API** stands for **Application Programming Interface**. It defines how one piece of software can interact with another through an agreed set of operations, inputs and outputs.
 
+The term **API** is broader than web services. Browser features such as `setTimeout()` and `document.getElementById()` are also APIs: they expose capabilities that other code can call.
+
 For a web API, a client sends a predefined request to a server. The server validates and processes that request, performs the required work, and returns a response.
 
 An API acts as a contract between the client and the application. The client does not need to know the server's internal implementation; it needs to know the supported endpoints, methods, request format and response format.
@@ -525,7 +578,7 @@ For example:
 - A **resource** might be a user, course, car or task.
 - A resource is identified by a URL.
 - HTTP methods describe the operation to perform on that resource.
-- The server returns a representation of the resource, commonly JSON, and sometimes XML or other supported formats.
+- The server returns a **representation** of the resource. JSON is common, but responses can also contain XML, images, videos or other media. The `Content-Type` response header identifies the representation format.
 
 ### Core REST ideas
 
@@ -535,6 +588,8 @@ The session highlights these important principles:
 |---|---|
 | **Client–server architecture** | The client handles the user-facing application; the server owns data and business operations. They communicate through requests and responses. |
 | **Statelessness** | Each request contains the information needed to understand and process it. The server does not rely on conversation state from a previous request to interpret the current one. |
+
+**Statelessness does not mean the server stores no data.** The server can persist application data such as user records, orders or comments. It means the server does not depend on a history of the client's previous requests to interpret the current request. Information needed to identify the client or process a request—such as an authentication token or resource ID—must be provided with that request.
 | **Uniform interface** | Resources are exposed and accessed through consistent conventions, such as resource URLs, HTTP methods and representations. |
 | **Resource-oriented design** | Model the API around things (nouns), such as `/users` and `/courses`, rather than action names. |
 
@@ -616,6 +671,7 @@ HTTP methods are applied to resources. Common methods used in REST APIs include:
 | Method | Typical purpose | Example |
 |---|---|---|
 | **GET** | Retrieve a resource or collection; should not change server state. | `GET /users` |
+| **HEAD** | Like GET, but returns headers without the response body. | `HEAD /users` |
 | **POST** | Submit data, commonly to create a resource or trigger a processing operation. | `POST /users` |
 | **PUT** | Replace a resource at a known URI, or create it there when the API supports that behaviour. | `PUT /users/10` |
 | **DELETE** | Delete the identified resource. | `DELETE /users/10` |
@@ -626,12 +682,56 @@ Important method semantics:
 - **GET is safe:** It is intended for retrieval, not for changing resource state.
 - **PUT is idempotent:** Repeating the same replacement request has the same intended effect as performing it once.
 - **DELETE is idempotent by semantics:** Repeating the request does not further change the intended final state, even though the response code may differ.
+- **PUT is not safe:** It changes or creates the target resource even though repeating the same PUT has the same intended effect.
+- **DELETE is not safe:** It changes server state even though it is idempotent.
+- **HEAD is safe and idempotent:** It returns the headers that a corresponding GET would return, without the body.
+- **OPTIONS is safe and idempotent:** It asks about the communication options supported by a target resource or server.
+- **POST is not idempotent by default:** Repeating a POST may create duplicate resources or trigger the same operation again.
+- **PATCH idempotency depends on the patch:** Setting a field to a fixed value can be idempotent; incrementing a counter is not.
+
 - **POST is not generally idempotent:** Repeating a create request may create multiple resources unless the API implements deduplication or an idempotency mechanism.
 - **PATCH is not guaranteed to be idempotent:** Whether repeating a patch has the same effect depends on the patch operation and API design.
 - **Cacheable:** Some HTTP responses can be stored and reused under applicable caching rules; this is separate from whether a method is safe or idempotent.
 - **OPTIONS** asks about communication options for a target resource or server. One common use is a **CORS preflight** request; it is not simply an availability check.
 
 Do not use GET to activate, deactivate, create or delete something. State-changing operations should use an appropriate method such as POST, PUT or DELETE.
+
+
+
+### Safety, idempotency and retry protection
+
+**Safety** and **idempotency** describe different HTTP method properties:
+
+- A **safe** method is intended to retrieve or describe information, not change application state.
+- An **idempotent** method has the same intended effect on server state whether it is performed once or repeated.
+
+A request can change data and still be idempotent. For example, a PUT that sets `/items/1` to have the name `"ZZZ"` changes state, but repeating the same PUT leaves the name as `"ZZZ"`. A second DELETE may return a different status because the resource is already gone, but the intended final state remains unchanged.
+
+| Method | Safe? | Idempotent? | Why |
+|---|---:|---:|---|
+| GET | Yes | Yes | Retrieves a representation without intending to change resource state. |
+| HEAD | Yes | Yes | Retrieves the headers corresponding to GET without the body. |
+| OPTIONS | Yes | Yes | Describes available communication options. |
+| PUT | No | Yes | Replaces the target representation with the supplied representation. |
+| DELETE | No | Yes | Repeated deletion does not further change the intended final state. |
+| POST | No | Usually no | Repeating a create request can create multiple resources. |
+| PATCH | No | Depends | The effect depends on the particular patch operation. |
+
+For PATCH:
+- Setting `gender` to a fixed value such as `"female"` is typically idempotent.
+- Incrementing a view count by one is not idempotent; repeating the patch increments it again.
+
+### Duplicate requests and idempotency keys
+
+Retries are especially important for payments, purchases, subscriptions and other operations that create records or trigger charges. A client may not receive the response and cannot know whether the original request succeeded.
+
+An **idempotency key** is a unique identifier sent with a request so the server can recognize retries of the same intended operation and avoid performing it more than once. The server needs to store and validate the key and associate it with the operation's result; merely sending a key does not provide protection unless the server implements this logic.
+
+Idempotency does not mean rejecting every future request of the same type. It means recognizing retries of the same logical operation.
+
+### Resource IDs
+
+A **resource ID** identifies a whole resource or record, such as a database row with a unique ID. PUT and DELETE commonly use a resource ID to specify which record should be changed or removed. It is not simply a JSON key–value pair.
 
 ### Resource and endpoint naming
 
@@ -684,6 +784,26 @@ scheme   host      port   base path        ver resource id
 - **Identifier:** A specific resource ID such as `123`.
 
 Versioning helps evolve an API while allowing existing clients to continue using a compatible version.
+
+### URL path and query string
+
+A **URL (Uniform Resource Locator)** identifies how to locate a resource. Common components include:
+- **Scheme/protocol:** `http` or `https`.
+- **Host:** A domain or host name, such as `localhost` or `example.com`.
+- **Port:** The port used to connect to the service.
+- **Path:** The resource route, such as `/v1/courses`.
+- **Query string:** Optional key–value criteria beginning after `?`.
+
+Example:
+
+```text
+/users?gender=male
+```
+
+Here, `/users` is the path and `gender=male` is a query parameter. The path stays the same while the full URL changes for different filter values.
+
+A **path parameter** identifies a particular resource within the route, such as `/users/42`; a **query parameter** commonly filters or searches a collection, such as `/users?gender=male`.
+
 
 ### Express request parameters
 
@@ -776,6 +896,86 @@ app.listen(3000);
 ```
 
 **Key takeaway:** Design REST APIs around resources, use HTTP methods according to their semantics, keep endpoint naming consistent, and return status codes that accurately describe the result.
+
+### Routes, endpoints and responses
+
+A **route** matches an HTTP method and a path, then runs a handler. A route is also called an **endpoint** or **API endpoint**. An endpoint is therefore identified by its method and path together.
+
+```js
+const express = require("express");
+const app = express();
+
+const port = 8089;
+
+app.get("/", (req, res) => {
+  res.send("Hello World Express");
+});
+
+app.listen(port, () => {
+  console.log(`Express is running at port ${port}`);
+});
+```
+
+- `app.get("/", ...)` handles GET requests to `/`.
+- Route handlers receive request and response objects.
+- Express provides method-specific routes such as `app.get()`, `app.post()`, `app.put()` and `app.delete()`.
+- A GET route does not automatically handle POST or DELETE requests.
+
+If no route matches, Express returns **404 Not Found** by default. A **405 Method Not Allowed** can be used when the path is known but the requested method is not supported; Express does not automatically turn every method mismatch into 405, so an application may need to implement that behaviour deliberately.
+
+To run a project whose start script is configured, use `npm run start`. If the script runs `node index.js`, the file can also be started directly with `node index.js`.
+
+### JSON request and response bodies
+
+An HTTP body is text or bytes, not a JavaScript object directly. To send an object as JSON, serialize it with **`JSON.stringify()`**. The **`Content-Type`** header tells the receiver how to interpret the body.
+
+```js
+fetch(url, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(payload)
+});
+```
+
+In a Node.js HTTP server, `response.end()` expects a string or supported byte data, not a plain JavaScript object:
+
+```js
+res.setHeader("Content-Type", "application/json");
+res.end(JSON.stringify(payload));
+```
+
+Express provides `res.json(payload)` for this common task. It serializes the payload, sets the JSON content type and sends the response:
+
+```js
+res.json(payload);
+```
+
+> **Remember:** The payload is the data; a header is metadata describing that data.
+
+### Query parameters and collection filtering
+
+**Query parameters** are key–value pairs in the URL's query string, which begins after `?`. They are useful for searching or filtering a collection without changing the endpoint path.
+
+```text
+/users?gender=male
+```
+
+In Express, the query is available through `req.query`:
+
+```js
+const searchedGender = req.query.gender;
+
+const filteredUsers = users.filter(
+  user => user.gender === searchedGender
+);
+```
+
+A filter with no matches returns an empty collection. “Get all” is not a separate HTTP method: GET is the method, while “get all” describes one possible use of it.
+
+A **path parameter** identifies a resource in the route itself, such as `/users/42`; a query parameter often filters the collection, such as `/users?gender=male`.
+
 
 ---
 
@@ -891,6 +1091,151 @@ console.log(math.add(2, 3)); // 5
 - `module.exports` exposes values or functions from the current CommonJS module.
 - `require("./math")` loads the local module.
 - The returned object is assigned to `math`, so the exported function can be called as `math.add()`.
+
+#### CommonJS and ECMAScript modules (ESM)
+
+Node.js supports two module systems:
+
+- **CommonJS:** Uses `require(...)` and `module.exports`.
+- **ECMAScript modules (ESM):** Uses `import` and `export`.
+
+ESM example:
+
+```js
+// math.js
+export const add = (a, b) => a + b;
+
+// app.js
+import { add } from "./math.js";
+
+console.log(add(2, 3));
+```
+
+For `.js` files, a project can identify itself as an ES-module project by setting `"type": "module"` in `package.json`. CommonJS projects can use `require()` and `module.exports`. Follow the module system configured for the project rather than mixing syntax without understanding the configuration.
+
+
+
+
+## Dependencies, Lockfiles and Versioning
+
+### Initialize a project and install packages
+
+Use npm to initialize a Node.js project:
+
+```bash
+npm init
+```
+
+This interactively asks for project details such as the name, version, description, entry point and author, then creates `package.json`.
+
+Install Express using either command:
+
+```bash
+npm install express
+npm i express
+```
+
+Both commands install Express and its dependencies into `node_modules`, and record Express as a project dependency by default.
+
+### Runtime and development dependencies
+
+- **Dependencies** are packages needed by the application at runtime.
+- **Development dependencies** are packages used for development tasks such as testing, linting, building or automatic restarts.
+
+**Nodemon** watches files and restarts the Node.js process when it detects a change. It is a development convenience, not a runtime requirement or hot module replacement (HMR).
+
+Install it as a development dependency:
+
+```bash
+npm install --save-dev nodemon
+```
+
+Add a script to `package.json`:
+
+```json
+{
+  "scripts": {
+    "start": "nodemon index.js"
+  }
+}
+```
+
+Run the script with:
+
+```bash
+npm run start
+```
+
+If the start script is configured to run `node index.js`, you can also start the application directly:
+
+```bash
+node index.js
+```
+
+Nodemon restarts the process after file changes; it is not HMR, which updates modules without simply restarting the whole process.
+
+### package.json and package-lock.json
+
+- **`package.json`** stores project metadata, scripts and direct dependency declarations, including requested version ranges.
+- **`package-lock.json`** records the specific dependency tree resolved for an install, including **transitive dependencies**—packages required by the packages selected directly.
+
+The lockfile can include resolved package versions, dependency relationships, integrity values, license information and funding links. It helps make installs reproducible, but it does not make every dependency upgrade safe or compatible.
+
+An **integrity** value is a checksum used to check whether downloaded package contents match the expected content. It can help detect corruption or unexpected content changes relative to the lockfile, but it does **not** prove that a package is trustworthy or free of malicious code.
+
+The license describes permissions and conditions for using the software. A funding URL lets users support package maintainers. The lockfile should not be treated as an ordinary hand-edited list; dependency changes should follow the package-management workflow and be tested.
+
+### Semantic versioning
+
+A version such as `5.3.1` follows this convention:
+
+```text
+MAJOR.MINOR.PATCH
+```
+
+- **Major** (`5`): may contain incompatible or breaking changes.
+- **Minor** (`3`): adds functionality intended to remain backward compatible.
+- **Patch** (`1`): contains backward-compatible bug fixes.
+
+**Backward compatibility** means existing clients and payloads continue to work after a change. Adding a new optional field may be compatible; making a previously optional field required can break existing clients.
+
+A feature may be **deprecated** to signal that it could be removed later. Deprecation is not the same as immediate removal. Removing supported behaviour is generally a breaking change.
+
+### Dependency version ranges
+
+For a version such as `5.3.1`:
+
+| Specifier | Typical range |
+|---|---|
+| `^5.3.1` | `>=5.3.1` and `<6.0.0` |
+| `~5.3.1` | `>=5.3.1` and `<5.4.0` |
+| `5.3.1` | Exactly `5.3.1` |
+
+- The **caret (`^`)** generally permits compatible updates before the next major version.
+- The **tilde (`~`)** generally permits patch updates within the same minor version.
+- A bare version requests that exact version in the manifest.
+
+The `package.json` may declare a range, while `package-lock.json` records the exact resolved versions used by the install.
+
+### Dependency trees and updates
+
+A project may depend directly on Express, while Express depends on other packages. Those **transitive dependencies** affect whether the project installs, runs and remains secure.
+
+Updating one package can cause compatibility problems if a newer version does not work with the version of its parent package. Test dependency changes against the wider dependency tree instead of considering one package in isolation. A newer release may contain a bug fix or security fix, but “newest” does not automatically mean “compatible”.
+
+**Key takeaway:** Use the package manifest to declare dependencies and ranges, the lockfile to keep installs reproducible, and tests to validate changes across the dependency tree.
+
+## Private Package Registries
+
+The public npm registry provides a large ecosystem of packages. Some organizations configure an **internal registry** or repository manager, such as **Nexus**. An internal registry may proxy or cache public packages while allowing the organization to control which packages or versions are available.
+
+A registry is commonly configured in an **`.npmrc`** file. In a corporate setup, its `registry` setting points npm to the organization's registry instead of directly to the public npm registry. If the configured registry is unavailable or does not contain the requested package, installation can fail.
+
+Organizations may require teams to request packages through an internal process. Security or platform teams can review packages and decide which versions are approved, particularly where teams cannot fetch dependencies directly from the public internet.
+
+**An internal registry supports governance, but does not guarantee every dependency is safe.** Follow the organization's approval process and validate dependency changes. Do not change someone else's registry configuration casually; first verify that the configured registry is trusted and reachable.
+
+**Key takeaway:** Registry choice is also about who reviews, approves and supplies the dependencies your project installs.
 
 ### When is Node.js a good choice?
 
