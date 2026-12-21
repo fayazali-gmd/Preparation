@@ -350,13 +350,17 @@ For nested functions, start variable lookup in the innermost environment and fol
 The `typeof` operator returns the type of a value. Remember these behaviours:
 
 ```js
-typeof "hello";   // "string"
-typeof 42;        // "number"
-typeof true;      // "boolean"
-typeof undefined; // "undefined"
-typeof null;      // "object" (historical JavaScript quirk)
-typeof [];        // "object"
+typeof "hello";       // "string"
+typeof 42;            // "number"
+typeof true;          // "boolean"
+typeof undefined;     // "undefined"
+typeof null;          // "object" (historical JavaScript quirk)
+typeof [];            // "object"
+typeof ({ name: "John" }); // "object"
+typeof function () {}; // "function"
 ```
+
+**Remember:** `typeof` reports arrays and ordinary objects as `"object"`. Functions are callable objects but `typeof function () {}` returns `"function"`. Use `Array.isArray(value)` when you specifically need to identify an array.
 
 Use `Array.isArray(value)` to check whether a value is an array:
 
@@ -657,7 +661,13 @@ A synchronous blocking operation holds up the JavaScript thread while it waits. 
 
 ### Hoisting and temporal dead zone
 
-Hoisting describes how declarations are handled during environment setup. It does **not** mean source code is literally moved to the top.
+A useful teaching model separates code processing into **parsing**, **environment setup (declaration instantiation)** and **execution**. These are related but not the same operation:
+
+1. **Parsing:** The engine analyzes the source syntax and builds an internal representation such as an Abstract Syntax Tree (AST).
+2. **Environment setup:** Before executing the statements in a scope, JavaScript establishes the relevant bindings. For example, `var` bindings are initialized to `undefined`, and function declarations are made available.
+3. **Execution:** Statements run in order. Assignments and function calls take effect when execution reaches them.
+
+Hoisting describes how declarations are handled during environment setup. It does **not** mean source code is literally moved to the top, and it is not accurate to say that parsing itself is simply the memory-allocation phase.
 
 - A `var` binding is initialized to `undefined` during setup. Its assignment happens when execution reaches the assignment.
 - Function declarations are available during setup.
@@ -675,6 +685,21 @@ function sayHello() {
 // console.log(score); // ReferenceError: TDZ
 let score = 100;
 ```
+
+Another way to see the difference between a declaration and its later assignment:
+
+```js
+var a;
+console.log(a); // undefined
+
+a = 10;
+console.log(a); // 10
+
+a = 13;
+console.log(a); // 13
+```
+
+The `var a` binding is available before the assignment is reached. The value changes only when the assignment statements execute.
 
 ```mermaid
 flowchart TD
@@ -709,7 +734,89 @@ function add(a, b) {
 const total = add(2, 3); // 5
 ```
 
+An arrow function follows the same return-value rule. If it reaches the end of a block body without `return`, the result is `undefined`. With an explicit `return`, it returns that value:
+
+```js
+const sayHello = (name) => {
+  console.log("Hello", name);
+  return 1;
+};
+
+const result = sayHello("John"); // logs: Hello John
+console.log(result);              // 1
+```
+
+With a concise arrow body, the expression is returned implicitly:
+
+```js
+const double = value => value * 2;
+console.log(double(5)); // 10
+```
+
+**Important:** A block-bodied arrow function (`=> { ... }`) needs an explicit `return` when you want to return a value. A concise expression body returns that expression automatically.
+
 **First-class functions:** functions can be assigned to variables, passed as arguments and returned from other functions.
+
+These are the three capabilities demonstrated below:
+
+**1. Assign a function to a variable**
+
+```js
+function foo() {
+  return 1;
+}
+
+const functionReference = foo; // Stores the function reference
+const result = functionReference(); // Invokes it
+console.log(result); // 1
+```
+
+**2. Pass functions as arguments**
+
+```js
+function sum(a, b) {
+  return a + b;
+}
+
+function multiply(a, b) {
+  return a * b;
+}
+
+function applyOperation(operation, a, b) {
+  return operation(a, b);
+}
+
+console.log(applyOperation(sum, 10, 20));      // 30
+console.log(applyOperation(multiply, 10, 20)); // 200
+```
+
+A function that accepts another function as an argument is a **higher-order function**. Here, `sum` and `multiply` are passed as values; they are not invoked until `operation(a, b)` runs.
+
+**3. Return a function from another function**
+
+```js
+function foo() {
+  function bar() {
+    return "bar is nice";
+  }
+
+  return bar;
+}
+
+const returnedFunction = foo(); // Receives the function bar
+console.log(returnedFunction()); // "bar is nice"
+```
+
+The outer function returns the function itself. The returned function is invoked separately with `returnedFunction()`.
+
+**Function reference vs invocation / call site**
+
+```js
+const reference = foo; // Function reference; no invocation here
+const value = foo();   // Function invocation; this expression is a call site
+```
+
+A **call site** is the location where the function is actually invoked. Passing a function reference does not invoke it by itself.
 
 - `foo` refers to the function.
 - `foo()` invokes the function.
@@ -731,6 +838,8 @@ processUser(greet);
 #### The `this` keyword and binding
 
 A **call site** is the place where a function is invoked. For an ordinary function, **`this` is determined by how the function is invoked**, not by where it was defined or stored. Analyze each invocation separately.
+
+For example, `person.sayHello()` is a method call site. The function reference is invoked through the `person` object, so that object supplies the implicit `this` value. Merely reading or copying `person.sayHello` does not invoke it.
 
 ##### Implicit binding
 
