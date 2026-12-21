@@ -35,6 +35,11 @@ This file records coding problems asked during interview preparation.
 - [Sum values without an explicit loop](#sum-values-without-an-explicit-loop)
 - [Infinite sum with currying](#infinite-sum-with-currying)
 
+### Functions and polyfills
+- [Implement Array.prototype.map](#implement-arrayprototypemap)
+- [Implement Array.prototype.filter](#implement-arrayprototypefilter)
+- [Implement Array.prototype.reduce](#implement-arrayprototypereduce)
+
 ### Objects, browser and application tasks
 - [Build purchase summaries](#build-purchase-summaries)
 - [Shallow copy vs deep copy](#shallow-copy-vs-deep-copy)
@@ -1460,6 +1465,205 @@ For a plain JavaScript implementation, attach one click handler to the list cont
 **Interview points:** event delegation, event bubbling, immutable state updates, referential equality, memoization, stable keys, DOM node updates, XSS-safe text insertion. For very large lists, mention list virtualization so only visible rows are rendered.
 
 ---
+
+---
+
+## Implement Array.prototype.map
+
+**Problem:** Implement the behaviour of map() for arrays without calling the built-in map() method.
+
+**Expected behaviour:** Return a new array containing the callback result for each present element. Preserve the source array and preserve empty slots in sparse arrays.
+
+\`\`\`js
+function myMap(array, callback, thisArg) {
+  if (!Array.isArray(array)) {
+    throw new TypeError("Expected an array");
+  }
+
+  if (typeof callback !== "function") {
+    throw new TypeError("Callback must be a function");
+  }
+
+  const result = new Array(array.length);
+
+  for (let index = 0; index < array.length; index++) {
+    // map skips holes in sparse arrays.
+    if (index in array) {
+      result[index] = callback.call(
+        thisArg,
+        array[index],
+        index,
+        array
+      );
+    }
+  }
+
+  return result;
+}
+
+const numbers = [1, 2, 3, 4];
+const doubled = myMap(numbers, value => value * 2);
+
+console.log(doubled); // [2, 4, 6, 8]
+console.log(numbers); // [1, 2, 3, 4]
+
+const sparse = [1, , 3];
+const mappedSparse = myMap(sparse, value => value * 2);
+console.log(mappedSparse); // [2, empty, 6]
+\`\`\`
+
+**How it works:**
+
+1. Validate the array and callback.
+2. Allocate a result array with the same length.
+3. Visit each index and check whether the property exists using index in array.
+4. Invoke the callback with the value, index and original array; use thisArg as the callback's this.
+5. Store each callback result at the same index.
+
+**Complexity:** O(n) time and O(n) output space.
+
+**Important:** An empty array is valid input and returns an empty array. Sparse-array holes are skipped rather than converted into explicit undefined values.
+
+---
+
+## Implement Array.prototype.filter
+
+**Problem:** Implement filter() without calling the built-in method. Keep an element only when the callback returns a truthy value.
+
+\`\`\`js
+function myFilter(array, callback, thisArg) {
+  if (!Array.isArray(array)) {
+    throw new TypeError("Expected an array");
+  }
+
+  if (typeof callback !== "function") {
+    throw new TypeError("Callback must be a function");
+  }
+
+  const result = [];
+
+  for (let index = 0; index < array.length; index++) {
+    // filter also skips holes in sparse arrays.
+    if (
+      index in array &&
+      callback.call(thisArg, array[index], index, array)
+    ) {
+      result.push(array[index]);
+    }
+  }
+
+  return result;
+}
+
+const numbers = [1, 2, 3, 4, 5];
+const evens = myFilter(numbers, value => value % 2 === 0);
+
+console.log(evens); // [2, 4]
+console.log(numbers); // [1, 2, 3, 4, 5]
+
+const sparse = [1, , 2, 3];
+console.log(myFilter(sparse, value => value > 1)); // [2, 3]
+\`\`\`
+
+**How it works:**
+
+1. Validate the array and callback.
+2. Iterate through existing array indexes.
+3. Call the predicate with the value, index and original array.
+4. Append the original element to the result when the predicate is truthy.
+5. Return a new array; the source array is not changed by this implementation.
+
+**Complexity:** O(n) time and O(k) output space, where k is the number of elements that pass the predicate.
+
+**Key difference from map:** map transforms every present element while preserving its index positions; filter selects original elements and returns a compact array.
+
+---
+
+## Implement Array.prototype.reduce
+
+**Problem:** Implement reduce() without calling the built-in method. Support both an explicitly supplied initial value and the no-initial-value form.
+
+\`\`\`js
+function myReduce(array, callback, initialValue) {
+  if (!Array.isArray(array)) {
+    throw new TypeError("Expected an array");
+  }
+
+  if (typeof callback !== "function") {
+    throw new TypeError("Callback must be a function");
+  }
+
+  const hasInitialValue = arguments.length >= 3;
+  let accumulator = initialValue;
+  let index = 0;
+
+  if (!hasInitialValue) {
+    // Find the first present element; sparse holes are skipped.
+    while (index < array.length && !(index in array)) {
+      index++;
+    }
+
+    if (index >= array.length) {
+      throw new TypeError(
+        "Reduce of empty array with no initial value"
+      );
+    }
+
+    accumulator = array[index];
+    index++;
+  }
+
+  for (; index < array.length; index++) {
+    if (index in array) {
+      accumulator = callback(
+        accumulator,
+        array[index],
+        index,
+        array
+      );
+    }
+  }
+
+  return accumulator;
+}
+
+const numbers = [1, 2, 3, 4];
+
+const total = myReduce(
+  numbers,
+  (accumulator, current) => accumulator + current,
+  0
+);
+
+console.log(total); // 10
+
+const product = myReduce(
+  numbers,
+  (accumulator, current) => accumulator * current
+);
+
+console.log(product); // 24
+
+console.log(myReduce([], (acc, value) => acc + value, 0)); // 0
+// myReduce([], (acc, value) => acc + value) throws TypeError.
+\`\`\`
+
+**How it works:**
+
+1. Validate the input array and reducer callback.
+2. Determine whether an initial value was actually supplied using arguments.length. An explicit undefined still counts as a supplied initial value.
+3. If there is no initial value, find the first present array element and use it as the accumulator.
+4. If the array has no present elements and no initial value, throw a TypeError.
+5. Process each remaining present element and replace the accumulator with the callback result.
+
+**Complexity:** O(n) time and O(1) auxiliary space, excluding the accumulator value created by the callback.
+
+**Important interview details:**
+
+- reduce() does not return an array by default; the callback determines the accumulator's type.
+- Without an initial value, the first present array element becomes the accumulator and is not passed to the callback.
+- Sparse holes are skipped.
+- arguments.length is used instead of checking whether initialValue !== undefined, because callers can explicitly pass undefined.
 
 ## Infinite sum with currying
 
