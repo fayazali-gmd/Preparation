@@ -76,69 +76,145 @@ flowchart TD
 
 #### Variables, declarations and assignment
 
-A **declaration** introduces a name. An **assignment** gives that name a value.
+A **variable** is a named binding used to access a value. A **declaration** introduces the name; an **assignment** gives the name a value. Declaration and assignment can happen in one statement or separately.
 
-- `var` is function-scoped (or global-scoped when declared at the top level of a script).
-- `let` is block-scoped and can be reassigned.
+- `var` is function-scoped (or global-scoped when declared at the top level of a script). It can be reassigned and redeclared within the same scope.
+- `let` is block-scoped. It can be reassigned, but cannot be redeclared in the same scope.
 - `const` is block-scoped, must be initialized when declared, and its binding cannot be reassigned.
 
+**Declaration and later assignment:**
+
 ```js
-let age = 35;
-age = 36;
+let name;           // Declaration
+name = "John";      // Assignment
 
-const greeting = "Hello";
-// greeting = "Hi"; // TypeError: cannot reassign a const binding
-
-var city = "Hyderabad";
+console.log(name);  // John
 ```
 
-With `const`, an object or array binding cannot be reassigned, but its contents can still be mutated unless separately protected.
+**Reassignment with `let`:**
+
+```js
+let nameOfUnicorn = "Sparkle";
+console.log(nameOfUnicorn); // Sparkle
+
+nameOfUnicorn = "Rainbow";
+console.log(nameOfUnicorn); // Rainbow
+```
+
+**Declaration with `var`:**
+
+```js
+var a = 10;
+console.log(a); // 10
+
+a = 20;         // Reassignment is allowed
+console.log(a); // 20
+```
+
+**Constant binding with `const`:**
+
+```js
+const greeting = "Hello";
+console.log(greeting); // Hello
+
+// greeting = "Hi"; // TypeError: Assignment to constant variable
+```
+
+A `const` declaration must receive an initial value. Unlike `let`, this is invalid:
+
+```js
+// const greeting; // SyntaxError: const declarations must be initialized
+```
+
+With `const`, an object or array binding cannot be reassigned, but its contents can still be mutated unless separately protected. `const` makes the binding non-reassignable; it does not automatically make the referenced object immutable.
 
 #### JavaScript data types
 
-JavaScript is **dynamically typed**: types belong to values, and a variable can hold values of different types over time.
+JavaScript is **dynamically typed**: types belong to values, and a variable can hold values of different types over time. A variable is not permanently restricted to the type of the value it first receives.
 
-The seven primitive types are:
+The seven **primitive types** are:
 
-- String
-- Number
-- Boolean
-- Undefined
-- Null
-- BigInt
-- Symbol
+| Primitive type | Example |
+|---|---|
+| **String** | `"John"` |
+| **Number** | `20` |
+| **Boolean** | `true` |
+| **Undefined** | `undefined` |
+| **Null** | `null` |
+| **BigInt** | `123n` |
+| **Symbol** | `Symbol("id")` |
 
-Objects are non-primitive values. Ordinary objects, arrays and functions are examples of object values.
+**Non-primitive values** are objects. Ordinary objects, arrays and functions are object values; functions are callable objects.
 
 ```js
-let value = 10;
-value = "JavaScript";
+const name = "John";       // String
+const lastName = "Doe";    // String
+const age = 20;            // Number
+const shouldBeAlive = true; // Boolean
 
-const person = { name: "Fayaz", age: 36 };
-const fruits = ["apple", "banana", "mango"];
-const mixed = [1, "hello", true];
+const largeNumber = 123n;  // BigInt
+const uniqueId = Symbol("id"); // Symbol
 
-let notAssigned;
-const emptyValue = null;
+const person = {
+  name: "John",
+  age: 20,
+  shouldBeAlive: true
+};
+
+const fruits = ["apple", "banana", "cherry"];
 ```
 
-`undefined` commonly means a value has not been assigned or supplied. `null` represents an intentional absence of value.
+**Undefined vs null:**
+
+A declared variable that has not been assigned a value reads as `undefined`. This does not mean every possible variable name automatically exists: reading an undeclared name causes a `ReferenceError`.
+
+```js
+let myName;
+console.log(myName); // undefined
+
+let myAge = 20;
+console.log(myAge); // 20
+
+myAge = null;        // Intentional absence of a value
+console.log(myAge); // null
+```
+
+- **`undefined`:** The binding exists, but no value has been assigned (or a value is absent).
+- **`null`:** A value explicitly assigned to represent intentional absence.
+
+The classification of values as primitive or non-primitive is separate from the **stack and heap** memory model. Stack/heap is a useful conceptual model, not a rule that every primitive must physically live on the stack and every object must physically live on the heap. See [Memory: stack and heap](#memory-stack-and-heap).
 
 #### Arrays and objects
 
-Arrays are ordered collections and can contain mixed types. In application code, consistent element types usually make data easier to reason about. TypeScript can enforce element types.
-
-Objects store data in properties, usually as key-value pairs.
+An **object** stores data in properties, usually as key-value pairs. An **array** is an ordered collection accessed by numeric indexes. Both are object values in JavaScript.
 
 ```js
 const person = {
-  name: "Fayaz",
-  age: 36
+  name: "John",
+  age: 20,
+  shouldBeAlive: true
 };
 
-const fruits = ["apple", "banana", "mango"];
-const mixed = [1, "hello", true];
+const fruits = ["apple", "banana", "cherry"];
 ```
+
+JavaScript arrays can contain values of different types, including nested arrays and objects. This is valid JavaScript, not a syntax error:
+
+```js
+const mixedValues = [
+  1,
+  2,
+  "hello",
+  null,
+  undefined,
+  true,
+  false,
+  [1, 2, 3],
+  { name: "John", age: 20 }
+];
+```
+
+A mixed array can be useful for demonstrating JavaScript's flexibility, but in application code, a consistent element shape usually makes data easier to reason about. TypeScript can help enforce expected element types.
 
 ### Memory and Scope
 
