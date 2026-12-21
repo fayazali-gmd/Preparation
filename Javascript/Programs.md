@@ -4,9 +4,43 @@ This file records coding problems asked during interview preparation.
 
 ## Table of Contents
 
+### Existing problems
 - [Likes](#likes)
 - [Pangram](#pangram)
-- [Flatten a nested array](#flatten-a-nested-array)
+- [Flatten a nested array — recursion](#flatten-a-nested-array)
+- [Flatten a nested array — iterative stack](#iterative-flatten-using-a-stack)
+
+### Output and runtime puzzles
+- [JavaScript output puzzles](#javascript-output-puzzles)
+- [Timers, var and let closures](#timers-var-and-let-closures)
+- [Event loop output order](#event-loop-output-order)
+- [Promise and async/await output order](#promise-and-asyncawait-output-order)
+
+### Arrays, strings and collections
+- [Generate all contiguous subarrays](#generate-all-contiguous-subarrays)
+- [Count character frequency](#count-character-frequency)
+- [Extract numbers from a nested array](#extract-numbers-from-a-nested-array)
+- [Check whether two strings are anagrams](#check-whether-two-strings-are-anagrams)
+- [Insert an item with splice](#insert-an-item-with-splice)
+- [slice vs splice](#slice-vs-splice)
+- [Reverse a string](#reverse-a-string)
+- [Find the maximum number](#find-the-maximum-number)
+- [Slice and concatenate arrays](#slice-and-concatenate-arrays)
+- [Merge arrays and ignore placeholder zeroes](#merge-arrays-and-ignore-placeholder-zeroes)
+- [Remove duplicate objects by ID](#remove-duplicate-objects-by-id)
+- [Reverse each word without reverse](#reverse-each-word-without-reverse)
+- [Remove duplicate characters](#remove-duplicate-characters)
+- [Merge sorted arrays in place](#merge-sorted-arrays-in-place)
+- [Find the first repeating character](#find-the-first-repeating-character)
+- [Sum values without an explicit loop](#sum-values-without-an-explicit-loop)
+- [Infinite sum with currying](#infinite-sum-with-currying)
+
+### Objects, browser and application tasks
+- [Build purchase summaries](#build-purchase-summaries)
+- [Shallow copy vs deep copy](#shallow-copy-vs-deep-copy)
+- [Align five divs without Flexbox or Grid](#align-five-divs-without-flexbox-or-grid)
+- [Implement a stopwatch](#implement-a-stopwatch)
+- [Build an optimized To-do list](#build-an-optimized-to-do-list)
 
 ---
 
@@ -210,3 +244,1255 @@ console.log(flattenArray(input));
 ### Technical terms to stress
 
 **Recursion**, **depth-first traversal (DFS)**, **base case**, **nested array**, **call stack**, **time complexity**, **auxiliary space**.
+
+
+---
+
+## JavaScript output puzzles
+
+These short expressions test operator behavior, type coercion, equality and execution context.
+
+### Chained relational comparisons
+
+**Problem:** Predict the output.
+
+```js
+console.log(3 > 2 > 1); // false
+console.log(3 > 2 && 2 > 1); // true
+```
+
+**Explanation:**
+
+1. Relational operators are evaluated left to right: first, 3 > 2 produces true.
+2. The second comparison is therefore true > 1.
+3. In the numeric comparison, true converts to 1. The expression becomes 1 > 1, which is false.
+4. Use two comparisons joined with && when you mean to check a descending chain.
+
+### String concatenation followed by numeric coercion
+
+```js
+console.log(("10" + "1") - 1 === 100); // true
+console.log("5" - 3); // 2
+console.log("5" + 3); // "53"
+console.log(true + true); // 2
+```
+
+**Explanation:** The plus operator concatenates when string operands are involved. The minus operator performs numeric conversion. Booleans convert to 1 or 0 in numeric contexts.
+
+### Array and object coercion
+
+```js
+console.log([] + []); // ""
+console.log({} + []); // "[object Object]"
+```
+
+Both operands are converted to primitive values for the addition operation. Arrays commonly stringify by joining their elements, so an empty array becomes an empty string. A plain object normally stringifies to "[object Object]".
+
+**Parsing caveat:** At the start of a statement, bare {} can be parsed as a block rather than an object literal. In that particular statement context, {} + [] can behave like unary plus applied to an empty array and produce 0. Inside console.log(...), the braces are parsed as an object literal, producing the string shown above.
+
+### Floating-point precision and NaN
+
+```js
+console.log(0.1 + 0.2 === 0.3); // false
+console.log(NaN === NaN); // false
+console.log(Number.isNaN(NaN)); // true
+console.log(Object.is(NaN, NaN)); // true
+```
+
+**Explanation:**
+
+- JavaScript Number uses IEEE 754 binary floating-point representation. Many decimal fractions cannot be represented exactly, so 0.1 + 0.2 produces a nearby value rather than exactly 0.3.
+- Compare floating-point values using an application-appropriate tolerance, or use integer minor units for currency calculations.
+- NaN is unequal to every value, including itself. Use Number.isNaN() to test specifically for NaN.
+
+### Hoisting and the temporal dead zone
+
+```js
+a = 10;
+var a;
+console.log(a); // 10 in a non-strict classic script
+```
+
+A var declaration is hoisted and initialized to undefined, while the assignment remains where it appears. In a non-strict classic script, assigning to an undeclared name can also create a global property. That implicit-global behavior is not allowed in strict mode or ES modules.
+
+```js
+a = 10;
+let a;
+console.log(a);
+```
+
+This throws a ReferenceError: the lexical binding for a exists from the start of its scope, but it is uninitialized until the let declaration is evaluated. The assignment occurs inside the temporal dead zone. It is not a redeclaration SyntaxError.
+
+**Interview terms:** left-to-right evaluation, coercion, primitive conversion, IEEE 754, NaN, hoisting, lexical binding, temporal dead zone.
+
+---
+
+## Timers, var and let closures
+
+**Problem:** Explain why the two loops log different values.
+
+### With var
+
+```js
+function createTimers() {
+  for (var i = 0; i < 5; i++) {
+    setTimeout(() => {
+      console.log(i);
+    }, 1000);
+  }
+}
+
+createTimers();
+// After the timers become runnable:
+// 5
+// 5
+// 5
+// 5
+// 5
+```
+
+### With let
+
+```js
+function createTimers() {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      console.log(i);
+    }, 1000);
+  }
+}
+
+createTimers();
+// After the timers become runnable:
+// 0
+// 1
+// 2
+// 3
+// 4
+```
+
+**Explanation:**
+
+- var is function-scoped. All callbacks close over the same i binding. By the time callbacks run, the loop has finished and i is 5.
+- let is block-scoped and creates a distinct per-iteration binding for the loop variable. Each callback retains the value from its own iteration.
+- setTimeout schedules callbacks; it does not run them immediately. The delay is a minimum scheduling threshold, not a promise of exact execution time.
+
+**Technical terms:** lexical environment, closure, function scope, block scope, per-iteration binding, task queue.
+
+---
+
+## Generate all contiguous subarrays
+
+**Problem:** Given [1, 2, 3, 4], generate every non-empty contiguous subarray in original order.
+
+**Expected output:**
+
+```js
+[
+  [1], [1, 2], [1, 2, 3], [1, 2, 3, 4],
+  [2], [2, 3], [2, 3, 4],
+  [3], [3, 4],
+  [4]
+]
+```
+
+**Solution:**
+
+```js
+function getSubarrays(arr) {
+  const result = [];
+
+  for (let start = 0; start < arr.length; start++) {
+    for (let end = start; end < arr.length; end++) {
+      result.push(arr.slice(start, end + 1));
+    }
+  }
+
+  return result;
+}
+
+console.log(getSubarrays([1, 2, 3, 4]));
+```
+
+**How it works:** The outer loop chooses a starting index. The inner loop extends the ending index from that start. slice() copies the range and excludes its second index, so end + 1 includes the current end element.
+
+**Complexity:**
+
+- Number of subarrays: n(n + 1) / 2, which is O(n²).
+- Total time and total output space are O(n³) in the general case, because the result contains O(n²) subarrays with O(n) total copied elements in the largest ranges.
+- Auxiliary space excluding the returned result is O(1), ignoring each temporary slice.
+
+---
+
+## Count character frequency
+
+**Problem:** Count every non-space character in a string and return a JSON-formatted result.
+
+**Input:** "this is super"
+
+**Expected counts:** t: 1, h: 1, i: 2, s: 2, u: 1, p: 1, e: 1, r: 1.
+
+**Solution:**
+
+```js
+function countCharacters(str) {
+  const charCount = Object.create(null);
+
+  for (const char of str) {
+    if (char === " ") continue;
+
+    charCount[char] = (charCount[char] ?? 0) + 1;
+  }
+
+  return JSON.stringify(charCount, null, 2);
+}
+
+console.log(countCharacters("this is super"));
+```
+
+**How it works:** for...of iterates Unicode code points. Object.create(null) creates a dictionary without Object.prototype, avoiding inherited property-name collisions. Nullish coalescing supplies zero for a character not yet counted.
+
+**Complexity:** O(n) time and O(u) space, where n is the input length and u is the number of distinct non-space characters.
+
+---
+
+## Extract numbers from a nested array
+
+**Problem:** Flatten nested arrays and keep only values whose type is number.
+
+```js
+const input = [1, 2, 3, "5", {}, null, ["6", 7, ["9", 10]]];
+
+const output = input
+  .flat(Infinity)
+  .filter(item => typeof item === "number");
+
+console.log(output); // [1, 2, 3, 7, 10]
+```
+
+**Explanation:**
+
+- flat(Infinity) flattens nested arrays at every depth.
+- filter() keeps values whose typeof result is "number".
+- Strings containing digits are still strings and are excluded. null and objects are also excluded.
+
+**Important edge case:** typeof NaN is also "number". Add Number.isFinite(item) to the predicate when NaN and Infinity must be excluded.
+
+**Complexity:** O(n) time and O(n) additional space for the flattened result, where n is the total number of elements across all nested arrays.
+
+---
+
+## Check whether two strings are anagrams
+
+**Problem:** Determine whether two strings contain the same letters with the same frequencies, regardless of letter case and whitespace.
+
+**Solution — normalized sorting:**
+
+```js
+function areAnagrams(str1, str2) {
+  const normalize = value =>
+    value.toLowerCase().replace(/\s/g, "").split("").sort().join("");
+
+  return normalize(str1) === normalize(str2);
+}
+
+console.log(areAnagrams("AVCBTY", "YAVBTC")); // true
+console.log(areAnagrams("listen", "silent")); // true
+console.log(areAnagrams("hello", "world")); // false
+```
+
+**How it works:** Normalize both strings, sort their characters, and compare the resulting strings. Sorting makes order irrelevant while retaining repeated characters, so character frequencies must match.
+
+**Complexity:** O(n log n) time for sorting and O(n) space for the normalized character arrays/strings.
+
+**Interviewer note:** This version ignores whitespace and case but does not remove punctuation or normalize accented characters. Add those rules explicitly if the problem requires them.
+
+---
+
+## Insert an item with splice
+
+**Problem:** Insert 4.5 between 4 and 5 without manually rebuilding the array.
+
+```js
+const numbers = [1, 2, 3, 4, 5];
+
+numbers.splice(4, 0, 4.5);
+
+console.log(numbers); // [1, 2, 3, 4, 4.5, 5]
+```
+
+**Syntax:** array.splice(startIndex, deleteCount, itemToAdd)
+
+- startIndex is the insertion/removal position.
+- deleteCount is the number of elements to remove. Use 0 for insertion only.
+- itemToAdd is the value to insert.
+
+**Complexity:** O(n) in the general case because following elements may need to be shifted. splice() mutates the original array.
+
+---
+
+## slice vs splice
+
+Both methods work with array positions, but their behavior is different.
+
+```js
+const original = [1, 2, 3, 4, 5];
+
+const copied = original.slice(3);
+console.log(copied);   // [4, 5]
+console.log(original); // [1, 2, 3, 4, 5]
+
+const removed = original.splice(3, 2);
+console.log(removed);  // [4, 5]
+console.log(original); // [1, 2, 3]
+```
+
+- slice(start, end) returns a shallow copy and does not mutate the source array. The end index is exclusive.
+- splice(start, deleteCount, ...items) changes the source array and returns the removed elements.
+
+**Interview terms:** non-mutating, mutating, shallow copy, exclusive end index.
+
+---
+
+## Build purchase summaries
+
+**Problem:** For each user, calculate the total purchase amount and return a readable summary.
+
+```js
+const users = [
+  {
+    id: 1,
+    name: "Alice",
+    age: 30,
+    purchases: [
+      { item: "Book", price: 9.99 },
+      { item: "Pen", price: 1.5 }
+    ]
+  },
+  {
+    id: 2,
+    name: "Bob",
+    age: 25,
+    purchases: [
+      { item: "Notebook", price: 5.25 },
+      { item: "Pencil", price: 0.99 },
+      { item: "Bag", price: 20 }
+    ]
+  }
+];
+
+const summaries = users.map(({ name, age, purchases = [] }) => {
+  const total = purchases
+    .reduce((sum, { price }) => sum + (price ?? 0), 0)
+    .toFixed(2);
+
+  return name + " (" + age + " years old) spent a total of $" + total;
+});
+
+console.log(summaries);
+// [
+//   "Alice (30 years old) spent a total of $11.49",
+//   "Bob (25 years old) spent a total of $26.24"
+// ]
+```
+
+**Features demonstrated:**
+
+- Destructuring extracts name, age and purchases.
+- A default value handles a missing purchases property.
+- map() creates one summary per user.
+- reduce() aggregates purchase prices.
+- Nullish coalescing treats a missing/null price as zero.
+- toFixed(2) formats the displayed total to two decimal places.
+
+**Complexity:** O(p) time across all p purchase records, plus O(u) output storage for u users.
+
+**Production note:** toFixed() formats a floating-point result; it is not a robust money arithmetic system. For financial calculations, use integer minor units or a decimal arithmetic library.
+
+---
+
+## Reverse a string
+
+**Problem:** Reverse "hello" to produce "olleh".
+
+**Solution — concise built-in approach:**
+
+```js
+function reverseString(str) {
+  return Array.from(str).reverse().join("");
+}
+
+console.log(reverseString("hello")); // "olleh"
+```
+
+Array.from() iterates code points, avoiding the common surrogate-pair split caused by str.split(""). This still does not preserve every user-perceived grapheme cluster, such as a letter combined with a separate accent mark.
+
+**Complexity:** O(n) time and O(n) space.
+
+---
+
+## Find the maximum number
+
+**Problem:** Return the largest value from an array.
+
+**Concise solution:**
+
+```js
+function findMax(numbers) {
+  if (numbers.length === 0) {
+    throw new Error("Cannot find a maximum of an empty array");
+  }
+
+  return Math.max(...numbers);
+}
+
+console.log(findMax([3, 7, 2, 9])); // 9
+```
+
+**How it works:** Spread syntax passes array elements as individual arguments to Math.max().
+
+**Complexity:** O(n) time. The spread operation creates an argument list; extremely large arrays can exceed the engine's argument-count limit.
+
+**Large-array alternative:**
+
+```js
+function findMax(numbers) {
+  if (numbers.length === 0) {
+    throw new Error("Cannot find a maximum of an empty array");
+  }
+
+  return numbers.reduce((max, value) => value > max ? value : max);
+}
+```
+
+---
+
+## Slice and concatenate arrays
+
+**Problem:** Extract elements from start (inclusive) to end (exclusive), then append another array.
+
+```js
+function sliceAndConcat(originalArray, start, end, additionalArray) {
+  const slicedArray = originalArray.slice(start, end);
+  return slicedArray.concat(additionalArray);
+}
+
+const result = sliceAndConcat(
+  [1, 2, 3, 4, 5, 6, 7],
+  2,
+  5,
+  [8, 9, 10]
+);
+
+console.log(result); // [3, 4, 5, 8, 9, 10]
+```
+
+slice() creates a shallow copy of the selected range; concat() returns a new combined array. Neither method mutates the original arrays.
+
+**Complexity:** O(k + m) time and space, where k is the selected range length and m is the length of the additional array.
+
+---
+
+## Merge arrays and ignore placeholder zeroes
+
+**Problem:** Combine two arrays, remove zero placeholders, and sort the remaining numeric values.
+
+```js
+const nums1 = [1, 2, 3, 0, 0, 0, 0];
+const nums2 = [2, 5, 6, 7];
+
+const combined = nums1
+  .concat(nums2)
+  .filter(value => value !== 0)
+  .sort((a, b) => a - b);
+
+console.log(combined); // [1, 2, 2, 3, 5, 6, 7]
+```
+
+**Important:** Concatenating and filtering alone does not sort the result. The numeric comparator (a, b) => a - b is needed because the default sort compares values as strings.
+
+**Complexity:** O(n log n) time due to sorting and O(n) additional space.
+
+**Assumption:** Zero is a placeholder, not a valid data value. If zero is valid input, use explicit valid-element counts or a different placeholder representation.
+
+---
+
+## Remove duplicate objects by ID
+
+**Problem:** Keep the last object for each id, then sort the remaining objects by id.
+
+```js
+const inputArray = [
+  { id: 3, name: "Alice" },
+  { id: 1, name: "Bob" },
+  { id: 2, name: "Charlie" },
+  { id: 1, name: "David" },
+  { id: 3, name: "Eva" }
+];
+
+const byId = new Map(
+  inputArray.map(item => [item.id, item])
+);
+
+const result = [...byId.values()]
+  .sort((a, b) => a.id - b.id);
+
+console.log(result);
+// [
+//   { id: 1, name: "David" },
+//   { id: 2, name: "Charlie" },
+//   { id: 3, name: "Eva" }
+// ]
+```
+
+**How it works:** Map keys are unique. Setting a key again replaces its value, so the last object for each id is retained. Map preserves key insertion order, but the final sort establishes ascending id order.
+
+**To keep the first occurrence instead:** Only insert when the Map does not already contain the id.
+
+**Complexity:** O(n) expected time to build the Map plus O(u log u) to sort u unique objects; O(u) space.
+
+---
+
+## Reverse each word without reverse
+
+**Problem:** Reverse every word in a sentence, but do not use the built-in reverse() method.
+
+**Input:** "one two three four five"
+
+**Expected output:** "eno owt eerht ruof evif"
+
+```js
+function reverseWords(sentence) {
+  const words = sentence.split(" ");
+
+  const reversedWords = words.map(word => {
+    let reversedWord = "";
+
+    for (let i = word.length - 1; i >= 0; i--) {
+      reversedWord += word[i];
+    }
+
+    return reversedWord;
+  });
+
+  return reversedWords.join(" ");
+}
+
+const input = "one two three four five";
+console.log(reverseWords(input)); // "eno owt eerht ruof evif"
+```
+
+**How it works:** Split the sentence into words, traverse each word backward using an index, and join the transformed words with spaces. The built-in reverse() is not used.
+
+**Complexity:** O(n) time and O(n) space across all characters.
+
+**Note:** This indexed implementation reverses UTF-16 code units. Use Array.from(word) and iterate its code points when the input may contain supplementary Unicode characters.
+
+---
+
+## Remove duplicate characters
+
+**Problem:** Remove repeated characters while preserving the first occurrence and original order.
+
+**Input:** "aabcdafd"
+
+**Expected output:** "abcdf"
+
+```js
+function removeDuplicateChars(str) {
+  const seen = new Set();
+  let result = "";
+
+  for (const char of str) {
+    if (!seen.has(char)) {
+      seen.add(char);
+      result += char;
+    }
+  }
+
+  return result;
+}
+
+console.log(removeDuplicateChars("aabcdafd")); // "abcdf"
+```
+
+**How it works:** Set tracks characters already encountered. The output is appended only the first time each character appears. Set preserves insertion order, although this solution uses it only for membership checks.
+
+**Complexity:** O(n) expected time and O(u) space, where u is the number of unique characters.
+
+---
+
+## Merge sorted arrays in place
+
+**Problem:** Given two sorted arrays, merge the second into the first. The first array has enough trailing capacity to hold all values. Do not allocate a third result array.
+
+```js
+function merge(num1, m, num2, n) {
+  let i = m - 1;
+  let j = n - 1;
+  let k = m + n - 1;
+
+  while (i >= 0 && j >= 0) {
+    if (num1[i] > num2[j]) {
+      num1[k] = num1[i];
+      i--;
+    } else {
+      num1[k] = num2[j];
+      j--;
+    }
+
+    k--;
+  }
+
+  while (j >= 0) {
+    num1[k] = num2[j];
+    j--;
+    k--;
+  }
+}
+
+const nums1 = [1, 2, 3, 0, 0, 0];
+const nums2 = [2, 5, 6];
+
+merge(nums1, 3, nums2, 3);
+console.log(nums1); // [1, 2, 2, 3, 5, 6]
+```
+
+**How it works:**
+
+1. i points to the last valid element in num1.
+2. j points to the last element in num2.
+3. k points to the final available position in num1.
+4. Compare from right to left and write the larger value at k. This avoids overwriting values in num1 that have not yet been processed.
+5. If num2 still has values, copy them. Remaining values in num1 are already correctly positioned.
+
+**Complexity:** O(m + n) time and O(1) auxiliary space. The merge mutates num1.
+
+---
+
+## Iterative flatten using a stack
+
+**Problem:** Flatten a nested array without Array.flat() and without recursion.
+
+**Input:** [1, 2, 3, [4, 5, 6, [7, 8, [10, 11]]], 9]
+
+**Expected output:** [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 9]
+
+```js
+function flattenIterative(arr) {
+  const result = [];
+  const stack = [...arr];
+
+  while (stack.length > 0) {
+    const value = stack.pop();
+
+    if (Array.isArray(value)) {
+      // Push from right to left so the stack processes left to right.
+      for (let i = value.length - 1; i >= 0; i--) {
+        stack.push(value[i]);
+      }
+    } else {
+      result.push(value);
+    }
+  }
+
+  return result;
+}
+
+console.log(flattenIterative([1, 2, 3, [4, 5, 6, [7, 8, [10, 11]]], 9]));
+// [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 9]
+```
+
+**How it works:** A stack is last-in, first-out. When an array is popped, its elements are pushed in reverse order so that the leftmost element is processed next. This preserves the original traversal order without recursion or a final reverse().
+
+**Complexity:** O(n) time and O(n) worst-case auxiliary space, where n is the total number of values.
+
+**Why use this approach?** It avoids consuming the JavaScript call stack at deep nesting levels. It also avoids spreading a large nested array into push(), which can exceed argument limits.
+
+---
+
+## Align five divs without Flexbox or Grid
+
+**Problem:** Display five div elements in one horizontal row without Flexbox, Grid, margin or padding. Use display: inline-block.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .container {
+      font-size: 0; /* Removes whitespace gaps between inline-block elements. */
+    }
+
+    .box {
+      display: inline-block;
+      width: 100px;
+      height: 100px;
+      background: steelblue;
+      color: white;
+      font-size: 16px;
+      text-align: center;
+      line-height: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box">1</div>
+    <div class="box">2</div>
+    <div class="box">3</div>
+    <div class="box">4</div>
+    <div class="box">5</div>
+  </div>
+</body>
+</html>
+```
+
+**Explanation:** inline-block elements flow horizontally like inline content while still accepting width and height. HTML whitespace between them can create visible gaps; setting the parent's font-size to zero removes those text-space gaps, and the child's font-size restores readable text.
+
+**Trade-off:** inline-block participates in inline formatting and can wrap when there is insufficient width. Flexbox or Grid is generally preferable in production layouts, but this solution meets the stated constraint.
+
+---
+
+## Sum values without an explicit loop
+
+**Problem:** Calculate the sum of all numeric elements without writing a for or while loop.
+
+**Solution — reduce():**
+
+```js
+function sum(arr) {
+  return arr.reduce((total, num) => total + num, 0);
+}
+
+console.log(sum([1, 2, 3, 4, 5])); // 15
+console.log(sum([])); // 0
+```
+
+**Alternative — recursion with an index:**
+
+```js
+function sumRecursive(arr, index = 0) {
+  if (index >= arr.length) return 0;
+
+  return arr[index] + sumRecursive(arr, index + 1);
+}
+
+console.log(sumRecursive([1, 2, 3, 4, 5])); // 15
+```
+
+**Complexity:**
+
+- reduce(): O(n) time and O(1) auxiliary space for this accumulator operation.
+- Recursive version: O(n) time and O(n) call-stack space.
+
+**Interview point:** reduce() is a declarative aggregation method. Recursion demonstrates a base case and progress toward that base case, but very large arrays can cause call-stack exhaustion.
+
+---
+
+## Shallow copy vs deep copy
+
+**Problem:** Demonstrate why changing a nested property in a shallow copy also changes the original object, and show how to create an independent deep copy.
+
+### Shallow copy
+
+```js
+const original = { a: 1, b: { c: 2 } };
+const shallow = { ...original };
+
+shallow.b.c = 10;
+
+console.log(original.b.c); // 10
+```
+
+The spread syntax creates a new outer object, but the nested object at b is still the same referenced object.
+
+### Deep copy
+
+```js
+const original = { a: 1, b: { c: 2 } };
+const deep = structuredClone(original);
+
+deep.b.c = 10;
+
+console.log(original.b.c); // 2
+console.log(deep.b.c); // 10
+```
+
+structuredClone() recursively clones supported data types and preserves independent nested object structures.
+
+**JSON alternative and its limitations:**
+
+```js
+const deep = JSON.parse(JSON.stringify(original));
+```
+
+The JSON technique works only for JSON-compatible data. It does not preserve values such as undefined, functions, symbols, Map or Set; Date values become strings, and circular references and BigInt cause errors. structuredClone() supports more built-in data types, but it cannot clone every possible JavaScript value (for example, functions).
+
+**Interview terms:** reference identity, shallow copy, deep copy, nested references, structured cloning, serialization.
+
+---
+
+## Event loop output order
+
+**Problem:** Predict the output.
+
+```js
+console.log("1");
+
+setTimeout(() => {
+  console.log("2");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("3");
+});
+
+console.log("4");
+```
+
+**Output:**
+
+```text
+1
+4
+3
+2
+```
+
+**Execution sequence:**
+
+1. Synchronous statements run first, so 1 is printed.
+2. setTimeout schedules a timer task.
+3. Promise.then queues a microtask.
+4. The remaining synchronous statement prints 4.
+5. After the current task completes, the microtask queue is drained, so 3 is printed.
+6. The timer callback runs in a later task, printing 2.
+
+**Interview terms:** call stack, current task, microtask queue, timer task, event loop.
+
+---
+
+## Promise and async/await output order
+
+**Problem:** Predict the output when a Promise callback, an async function and a timer are scheduled together.
+
+```js
+console.log("A");
+
+setTimeout(() => console.log("B"), 0);
+
+Promise.resolve().then(() => console.log("C"));
+
+(async function () {
+  console.log("D");
+  await null;
+  console.log("E");
+})();
+
+console.log("F");
+```
+
+**Output:**
+
+```text
+A
+D
+F
+C
+E
+B
+```
+
+**Step-by-step execution:**
+
+1. A prints synchronously.
+2. The timer callback is scheduled as a later task.
+3. The Promise callback is queued as a microtask.
+4. The async function starts immediately, so D prints. At await null, its continuation is queued as a microtask.
+5. F prints synchronously.
+6. Microtasks run in queue order: C was queued before the async continuation E.
+7. The timer task runs afterward and prints B.
+
+**Key point:** await pauses only the current async function. It does not block the JavaScript thread or stop unrelated synchronous code.
+
+---
+
+## Find the first repeating character
+
+**Problem:** Return the first character whose second occurrence is encountered while scanning from left to right.
+
+**Input:** "success"
+
+**Expected output:** "c"
+
+```js
+function firstRepeatingChar(str) {
+  const seen = new Set();
+
+  for (const char of str) {
+    if (seen.has(char)) {
+      return char;
+    }
+
+    seen.add(char);
+  }
+
+  return null;
+}
+
+console.log(firstRepeatingChar("success")); // "c"
+console.log(firstRepeatingChar("abc")); // null
+```
+
+**How it works:** Add each character to a Set. If the character is already present, it is the first repeat encountered during the scan.
+
+**Complexity:** O(n) expected time and O(u) space, where u is the number of distinct characters.
+
+---
+
+## Implement a stopwatch
+
+**Problem:** Implement start, stop and reset operations, with a live elapsed-time display.
+
+```js
+class Stopwatch {
+  constructor(onTick = console.log) {
+    this.startTime = 0;
+    this.elapsed = 0;
+    this.timer = null;
+    this.onTick = onTick;
+  }
+
+  start() {
+    if (this.timer !== null) return;
+
+    this.startTime = Date.now() - this.elapsed;
+
+    this.timer = setInterval(() => {
+      this.elapsed = Date.now() - this.startTime;
+      this.onTick((this.elapsed / 1000).toFixed(2) + "s");
+    }, 100);
+  }
+
+  stop() {
+    if (this.timer === null) return;
+
+    clearInterval(this.timer);
+    this.timer = null;
+    this.elapsed = Date.now() - this.startTime;
+  }
+
+  reset() {
+    this.stop();
+    this.elapsed = 0;
+    this.startTime = 0;
+    this.onTick("0.00s");
+  }
+}
+
+const stopwatch = new Stopwatch(value => console.log(value));
+
+stopwatch.start();
+setTimeout(() => stopwatch.stop(), 3000);
+setTimeout(() => stopwatch.reset(), 4000);
+```
+
+**How it works:**
+
+- start() records the start timestamp and starts an interval. Calling start() repeatedly does not create multiple intervals.
+- stop() clears the interval and stores the elapsed duration.
+- reset() stops the timer and sets the elapsed duration to zero.
+- The elapsed value is calculated from timestamps rather than incrementing a counter, so delayed interval callbacks do not accumulate timing drift.
+
+**Complexity:** O(1) work per timer tick and O(1) state.
+
+**Production note:** Date.now() is wall-clock time and can be adjusted by the system clock. For measuring durations in production browser code, performance.now() is monotonic and is usually preferable.
+
+---
+
+## Build an optimized To-do list
+
+**Problem:** Build a To-do list with add, toggle and remove operations. In React, reduce unnecessary child re-renders; in vanilla JavaScript, use event delegation and update only the affected DOM.
+
+### React solution — reducer and memoized rows
+
+```jsx
+import React, {
+  memo,
+  useCallback,
+  useMemo,
+  useReducer,
+  useState
+} from "react";
+
+const TodoItem = memo(function TodoItem({
+  id,
+  text,
+  done,
+  onToggle,
+  onRemove
+}) {
+  return (
+    <li>
+      <label>
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={() => onToggle(id)}
+        />
+        <span style={{
+          textDecoration: done ? "line-through" : "none"
+        }}>
+          {text}
+        </span>
+      </label>
+      <button onClick={() => onRemove(id)}>Remove</button>
+    </li>
+  );
+});
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "add": {
+      const text = action.text.trim();
+      if (!text) return state;
+
+      const id = state.nextId;
+
+      return {
+        nextId: id + 1,
+        items: [...state.items, { id, text, done: false }]
+      };
+    }
+
+    case "toggle":
+      return {
+        ...state,
+        items: state.items.map(item =>
+          item.id === action.id
+            ? { ...item, done: !item.done }
+            : item
+        )
+      };
+
+    case "remove":
+      return {
+        ...state,
+        items: state.items.filter(item => item.id !== action.id)
+      };
+
+    default:
+      return state;
+  }
+}
+
+export default function TodoApp() {
+  const [state, dispatch] = useReducer(reducer, {
+    nextId: 1,
+    items: []
+  });
+  const [text, setText] = useState("");
+
+  const onAdd = useCallback(() => {
+    dispatch({ type: "add", text });
+    setText("");
+  }, [text]);
+
+  const onToggle = useCallback(
+    id => dispatch({ type: "toggle", id }),
+    []
+  );
+
+  const onRemove = useCallback(
+    id => dispatch({ type: "remove", id }),
+    []
+  );
+
+  const counts = useMemo(() => {
+    const total = state.items.length;
+    const done = state.items.reduce(
+      (count, item) => count + (item.done ? 1 : 0),
+      0
+    );
+
+    return { total, done, left: total - done };
+  }, [state.items]);
+
+  return (
+    <div>
+      <h3>
+        Todo ({counts.done}/{counts.total}) • Left: {counts.left}
+      </h3>
+
+      <input
+        value={text}
+        onChange={event => setText(event.target.value)}
+        onKeyDown={event => {
+          if (event.key === "Enter") onAdd();
+        }}
+        placeholder="Add task"
+      />
+      <button onClick={onAdd}>Add</button>
+
+      <ul>
+        {state.items.map(({ id, text, done }) => (
+          <TodoItem
+            key={id}
+            id={id}
+            text={text}
+            done={done}
+            onToggle={onToggle}
+            onRemove={onRemove}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+**Why this can reduce re-renders:**
+
+- useReducer centralizes state transitions and keeps updates immutable.
+- React.memo can skip rendering a row when its props are shallowly equal.
+- useCallback keeps toggle/remove handler references stable across renders.
+- useMemo caches the derived counts until the items array changes.
+- Stable keys let React match list items across updates.
+
+**Important:** Memoization is an optimization, not a guarantee that a component never renders. A row still re-renders when its own props change. Profile before adding more memoization.
+
+### Vanilla JavaScript — event delegation
+
+For a plain JavaScript implementation, attach one click handler to the list container rather than attaching separate handlers to every row. Use textContent to insert user-provided task text safely; do not interpolate untrusted input into innerHTML.
+
+```html
+<div>
+  <h3 id="stats">Todo (0/0) • Left: 0</h3>
+  <input id="input" placeholder="Add task" />
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+</div>
+
+<script>
+(() => {
+  let nextId = 1;
+  const items = [];
+
+  const input = document.getElementById("input");
+  const addButton = document.getElementById("add");
+  const list = document.getElementById("list");
+  const stats = document.getElementById("stats");
+
+  function renderStats() {
+    const total = items.length;
+    const done = items.filter(item => item.done).length;
+
+    stats.textContent =
+      "Todo (" + done + "/" + total + ") • Left: " + (total - done);
+  }
+
+  function addItem(value) {
+    const text = value.trim();
+    if (!text) return;
+
+    const item = { id: nextId++, text, done: false };
+    items.push(item);
+
+    const li = document.createElement("li");
+    li.dataset.id = String(item.id);
+
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    const span = document.createElement("span");
+    span.textContent = text;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.dataset.remove = "true";
+    removeButton.textContent = "Remove";
+
+    label.append(checkbox, span);
+    li.append(label, removeButton);
+    list.append(li);
+
+    renderStats();
+  }
+
+  list.addEventListener("click", event => {
+    const li = event.target.closest("li");
+    if (!li || !list.contains(li)) return;
+
+    const id = Number(li.dataset.id);
+    const item = items.find(value => value.id === id);
+    if (!item) return;
+
+    if (event.target.matches('input[type="checkbox"]')) {
+      item.done = event.target.checked;
+      li.querySelector("span").style.textDecoration =
+        item.done ? "line-through" : "none";
+      renderStats();
+    } else if (event.target.matches("button[data-remove]")) {
+      const index = items.findIndex(value => value.id === id);
+      items.splice(index, 1);
+      li.remove();
+      renderStats();
+    }
+  });
+
+  addButton.addEventListener("click", () => {
+    addItem(input.value);
+    input.value = "";
+    input.focus();
+  });
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") addButton.click();
+  });
+
+  renderStats();
+})();
+</script>
+```
+
+**Interview points:** event delegation, event bubbling, immutable state updates, referential equality, memoization, stable keys, DOM node updates, XSS-safe text insertion. For very large lists, mention list virtualization so only visible rows are rendered.
+
+---
+
+## Infinite sum with currying
+
+**Problem:** Support chained calls and return the accumulated total when an empty call is made.
+
+```js
+function sum(initial = 0) {
+  let total = initial;
+
+  function inner(next) {
+    if (next === undefined) {
+      return total;
+    }
+
+    total += next;
+    return inner;
+  }
+
+  return inner;
+}
+
+console.log(sum(10)(20)(30)()); // 60
+console.log(sum(10)(20)(30)(40)(50)(60)()); // 210
+console.log(sum(0)(5)(-2)()); // 3
+```
+
+**How it works:**
+
+1. sum() creates the total variable in its lexical environment.
+2. It returns inner, which closes over total.
+3. Each call with a number updates the accumulated value and returns the same function, enabling chaining.
+4. An empty call passes undefined, which acts as the termination signal and returns the total.
+
+**Complexity:** O(k) time across k supplied numbers and O(1) auxiliary state, excluding the chain of function calls.
+
+**Technical terms:** currying, closure, lexical environment, function returning a function, termination condition.
