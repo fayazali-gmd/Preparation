@@ -7,7 +7,7 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 | Topic | Topics covered |
 |---|---|
 | [JavaScript Foundations](#javascript-foundations) | Engines, parsing, AST, JIT, hot code, optimization, variables, data types, arrays, objects, stack and heap. |
-| [Execution and Functions](#execution-and-functions) | `typeof`, execution contexts, lexical scope, hoisting, TDZ, functions, `this` binding, `call`/`apply`/`bind`, constructors, classes, browser event loop, timers, microtasks, concurrency and parallelism. |
+| [Execution and Functions](#execution-and-functions) | `typeof`, execution contexts, lexical scope, closures, hoisting, TDZ, `var`/`let`/`const`, functions, `this` binding, constructors, classes, event loop, callbacks, Promises, `fetch()`, `async`/`await`, concurrency and parallelism. |
 
 ---
 
@@ -210,6 +210,62 @@ If no binding exists anywhere, assigning to that name throws a `ReferenceError` 
 
 **Key takeaway:** Scope controls which bindings a function can read or update. A missing binding is not the same as a binding whose value is `undefined`.
 
+#### Block scope: `let`, `const` and `var`
+
+A block is code enclosed in curly braces `{}`. Variables declared with **`let`** and **`const`** are limited to the block where they are declared. **`var`** is function-scoped, so an `if` block does not limit its visibility.
+
+```js
+function scopeDemo() {
+  if (true) {
+    let blockLet = 10;
+    const blockConst = 20;
+    var functionVar = 30;
+  }
+
+  console.log(functionVar); // 30
+  // console.log(blockLet);  // ReferenceError
+  // console.log(blockConst); // ReferenceError
+}
+
+scopeDemo();
+```
+
+The key distinction is scope, not reassignment: `let` can be reassigned, `const` cannot be rebound, and both are block-scoped.
+
+#### Closures and lexical environments
+
+**Lexical scope** is determined by where code is written. A function can access variables in its own scope and, through the environment chain, in its enclosing scopes.
+
+A **closure** is a function together with the lexical environment it can access. If an outer function returns an inner function that refers to an outer variable, the inner function can keep using that variable after the outer function has returned. The outer function does not need to remain on the call stack.
+
+```js
+function createCounter() {
+  let count = 0;
+
+  return function increment() {
+    count += 1;
+    return count;
+  };
+}
+
+const counter = createCounter();
+
+console.log(counter()); // 1
+console.log(counter()); // 2
+```
+
+Here, `increment` retains access to the `count` binding from `createCounter`. Each call updates the same retained binding.
+
+**Call stack vs lexical environment:**
+- The **call stack** tracks which functions are actively executing.
+- **Lexical environments** hold bindings and link to enclosing environments for variable lookup.
+- A function's execution can return and leave the call stack while a closure keeps the environment it needs available.
+
+For nested functions, start variable lookup in the innermost environment and follow the lexical chain outward. A variable declared inside a nested function is not automatically visible in its parent.
+
+**Key takeaway:** Closures preserve access to the lexical environments a function needs; the call stack alone does not determine variable accessibility.
+
+
 
 ## Execution and Functions
 
@@ -270,6 +326,199 @@ How to read the diagram:
 5. The event loop coordinates when queued JavaScript work can run after the current execution finishes.
 
 **Terminology note:** The diagram calls the Promise queue a "Priority Queue"; the more precise browser term is the **microtask queue**. The "Callback Queue" is a simplified label for tasks. Browsers have multiple task queues and scheduling rules, so this picture is a learning aid rather than a complete specification of browser scheduling.
+
+### Callbacks
+
+A **callback** is a function passed to another function so the receiving function can call it—often after completing some work. "Callback" describes how the function is used; it is not a special kind of function.
+
+```js
+function printResult(result) {
+  console.log(result);
+}
+
+function calculateSum(a, b, callback) {
+  const result = a + b;
+  callback(result);
+}
+
+calculateSum(2, 3, printResult); // 5
+```
+
+Here, `printResult` is the callback. The receiving function performs the calculation and invokes the supplied callback with the result. A callback can be synchronous or asynchronous; the term itself does not guarantee asynchronous execution.
+
+Callbacks can sequence dependent tasks. Deeply nested callbacks can form a **callback pyramid** (often called callback hell), making control flow harder to read and maintain.
+
+**Key takeaway:** A callback hands follow-up work to a function, but deeply nested callback chains can become difficult to maintain.
+
+### Promises and `fetch()`
+
+A **Promise** represents the eventual outcome of an operation. It can be in one of three states:
+
+- **Pending:** The operation has not finished.
+- **Fulfilled:** It finished successfully and produced a value.
+- **Rejected:** It failed.
+
+Calling `fetch()` gives you a promise for a future result—not the result itself. `fetch()` starts the request and immediately returns a Promise; it does not make the rest of the program wait for the network response.
+
+```js
+console.log("A");
+
+fetch(url).then((response) => {
+  console.log(response);
+});
+
+console.log("B");
+```
+
+The broad order is:
+1. `"A"` is logged.
+2. `fetch()` starts the request and returns a Promise.
+3. `"B"` is logged without waiting for the network.
+4. Once the request completes, the registered Promise handler can run.
+
+The first fulfillment handler receives a **`Response` object**, not the parsed data. Calling `response.json()` reads and parses the response body asynchronously and returns another Promise:
+
+```js
+fetch(url)
+  .then(response => response.json())
+  .then(data => {
+    // Use the parsed data here.
+  })
+  .catch(error => {
+    // Handle a rejection here.
+  })
+  .finally(() => {
+    // Runs after the chain settles.
+  });
+```
+
+**Important:** A non-2xx HTTP status, such as 404, usually does not by itself reject the Promise returned by `fetch()`. Network failures can reject it. Check the response status separately when it matters:
+
+```js
+fetch(url)
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    return response.json();
+  })
+  .then(data => console.log(data))
+  .catch(error => console.error(error));
+```
+
+Promise handlers are scheduled as **microtasks** when their Promise settles. The browser handles the network request through its host APIs; the `.then()` callback itself runs later through the JavaScript event loop.
+
+**Key takeaway:** `fetch()` gives you a Promise immediately. Its first handler receives a `Response`; parsing the body is a separate asynchronous step.
+
+### Promise chains and error handling
+
+Use:
+- **`.then()`** to handle a fulfilled result.
+- **`.catch()`** to handle a rejection.
+- **`.finally()`** for work that should happen after the Promise settles either way.
+
+A chain connects asynchronous steps: each step's result determines what happens next.
+
+A rejection travels **downstream** until it reaches a rejection handler. A rejection handler can be supplied as the second argument to `.then()`, or written as `.catch()`.
+
+```js
+promise.then(
+  value => {
+    // Handle success.
+    return value;
+  },
+  error => {
+    // Handle rejection of the promise this then follows.
+    console.error(error);
+  }
+);
+```
+
+The second callback to `.then()` handles rejection of the Promise that `.then()` is attached to. It does **not** handle an error thrown by the fulfillment callback in that same `.then()`. An error thrown there rejects the Promise returned by `.then()`, so it must be handled farther down the chain:
+
+```js
+fetch(url)
+  .then(response => {
+    throw new Error("Error while processing the response");
+  }, error => {
+    // Handles rejection from fetch(url),
+    // not an error thrown by the fulfillment callback above.
+    console.error("Request failed:", error);
+  })
+  .catch(error => {
+    // Can handle the error thrown by the fulfillment callback.
+    console.error("Later chain error:", error);
+  });
+```
+
+A `.catch()` handles a rejection that reaches it from earlier in the chain. If the catch handler completes normally, the chain becomes fulfilled again and later fulfillment handlers can run. If the catch handler returns no value, a later `.then()` receives `undefined`; if it throws or returns a rejected Promise, the chain remains rejected.
+
+A catch at the end can handle many earlier failures. Separate handlers can make responsibilities clearer, such as distinguishing request failures from later processing errors.
+
+**Key takeaway:** Rejections and thrown errors move forward through the chain until handled. After a catch, the chain continues according to what the catch returns or throws.
+
+### `async` / `await`
+
+**`async` / `await`** is syntax for working with Promises in a more sequential style.
+
+An `async` function **always returns a Promise**, even when it returns an ordinary value. Calling it without `await` gives you that Promise, not its eventual result:
+
+```js
+async function fetchData() {
+  // Eventually returns data.
+}
+
+console.log("A");
+const result = fetchData();
+console.log(result); // A Promise
+console.log("B");
+```
+
+`await` pauses the **async function containing it** until the awaited Promise settles. It does not block the JavaScript thread or stop unrelated code from running.
+
+```js
+async function run() {
+  console.log("A");
+  const result = await fetchData();
+  console.log(result);
+  console.log("B");
+}
+```
+
+Within `run`, the resolved value is logged before `"B"`. Meanwhile, code outside `run` can continue while the Promise is pending.
+
+A fetch flow can be written like this:
+
+```js
+async function fetchData(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+async function run() {
+  try {
+    const result = await fetchData(url);
+    console.log(result);
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+Use `try` / `catch` when you need to handle errors in async code. Inside a try block, `return await somePromise` lets the local catch handle that Promise's rejection before it leaves the function.
+
+A useful mental model is that code after an `await` behaves like a continuation attached to the awaited Promise. This helps when reading and debugging Promise-based code; it does not mean JavaScript literally rewrites every async function into `.then()` calls.
+
+`await` is valid inside an `async` function. **Top-level `await`** is also supported in JavaScript modules; it delays that module's continuation while the Promise settles, but does not block the JavaScript thread.
+
+**Key takeaway:** `await` pauses one async function's continuation—not the whole program—and the async function itself still returns a Promise.
+
 
 #### Timers schedule callbacks; they do not pause the script
 
@@ -541,3 +790,35 @@ obj["what's up"] = "hey";
 Common object and collection creation forms include `{}` or `new Object()`, array literals `[]` or `new Array()`, `new Map()`, and `new Set()`. These forms do not all represent class declarations.
 
 **Key takeaway:** `new` creates an instance and supplies it as the constructor's `this`; ordinary method calls and explicit binding can supply different contexts to methods later.
+
+
+## Learning and Interview Preparation
+
+### Study and practice
+
+**JavaScript.info** is a resource for studying JavaScript. Choose specific topics rather than trying to cover everything at once. Areas worth practising include:
+
+- The DOM and traversing it.
+- Attributes.
+- Event bubbling and capturing.
+- Event delegation.
+
+Reading is only part of learning: recreate examples and make your own. Practise tracing unfamiliar code and asking what changes under different conditions; this builds the habit of reasoning through behaviour and consequences.
+
+### Preparing for interviews
+
+A practical preparation loop is:
+
+1. Decide which area you are targeting: frontend, backend or full-stack.
+2. Look up interview questions for companies and roles you are interested in.
+3. Use those questions to identify topics to learn or practise.
+4. Work through examples yourself, rather than only reading answers.
+5. Use AI to clarify unfamiliar concepts, then make sure you can explain them independently.
+
+LeetCode's discussion and interview-related sections were mentioned as places to find questions.
+
+Interview styles vary. Large multinational companies such as Google and Amazon may emphasize **data structures and algorithms (DSA)**. Some remote-job interviews may focus more on project work: what you built, how you approached it, and what limitations or trade-offs you see. Prepare for the styles used by the companies and roles you are targeting.
+
+A related next area to explore is **Node.js**, including its event loop and how application parts such as controllers, services, models and middleware fit together in a small project.
+
+**Key takeaway:** Let target roles and interview questions guide your study, and practise explaining code and project decisions in your own words.
