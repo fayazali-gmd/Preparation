@@ -46,6 +46,8 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Primitive types** | `string`, `number`, `boolean`, `undefined`, `null`, `bigint`, `symbol`. |
 | **Array check** | Use `Array.isArray(value)`; `typeof []` returns `"object"`. |
 | **Null quirk** | `typeof null` returns `"object"`. |
+| **`typeof` function** | A function value returns `"function"`; arrays and ordinary objects return `"object"`. |
+| **Array detection** | `typeof []` is `"object"`; use `Array.isArray(value)`. |
 
 ## Execution and Functions
 
@@ -64,6 +66,8 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Variable lookup** | Search current scope, then outward through enclosing scopes. |
 | **Missing binding** | Reading an undeclared/unavailable name throws ReferenceError; an existing binding holding undefined reads as undefined. |
 | **Execution phases** | Declaration/binding setup happens before statements execute; assignments take effect when reached. |
+| **Parsing** | Analyzes source syntax and builds an internal representation such as an AST; it is distinct from environment setup. |
+| **Environment setup** | Establishes bindings; `var` starts as `undefined`, function declarations are available, and `let`/`const` remain uninitialized until evaluated. |
 
 ### Functions
 
@@ -74,6 +78,8 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Return value** | A function without explicit `return` returns `undefined`. |
 | **Side effect** | `console.log()` produces output; it is not the function's return value. |
 | **First-class functions** | Can be assigned, passed and returned. |
+| **Higher-order function** | Accepts a function as an argument or returns a function. |
+| **Arrow function return** | A concise body returns its expression; a block body needs an explicit `return`. |
 | **Higher-order functions** | Accept or return functions. |
 | **Callback** | A function passed to another function to be invoked by it. |
 | **Call site** | The location where a function is invoked. |
@@ -227,6 +233,15 @@ JavaScript
 | What is the TDZ? | The period before a `let` or `const` binding is initialized. |
 | What does a function return without explicit return? | `undefined`. |
 | Is `console.log()` a return value? | No. It is a side effect. |
+| What does `typeof function () {}` return? | `"function"`. |
+| What does `typeof []` return? | `"object"`; use `Array.isArray()` to check arrays. |
+| Does parsing simply mean allocating memory for variables? | No. Parsing analyzes syntax; binding setup/declaration instantiation and execution are distinct conceptual stages. |
+| What is available before a `var` assignment executes? | The binding exists and is initialized to `undefined`; the assignment takes effect when execution reaches it. |
+| What is the difference between `foo` and `foo()`? | `foo` is a function reference; `foo()` invokes it and evaluates to its return value. |
+| What does a block-bodied arrow function return without `return`? | `undefined`. |
+| What does a concise arrow body return? | Its expression is returned implicitly. |
+| What are the three first-class function capabilities? | Assign functions to variables, pass them as arguments and return them from functions. |
+| What makes a function higher-order? | It accepts a function as an argument or returns a function. |
 | What is a call site? | The location where a function is invoked. |
 | What determines `this` for a regular function? | How the function is called. |
 | What does `call()` do? | Invokes a function immediately with a supplied `this`; arguments are passed individually. |
@@ -295,6 +310,19 @@ JavaScript
 8. **What happens when a function has no explicit return?**
 
    JavaScript implicitly returns **`undefined`** when the function completes without executing a `return` statement.
+
+9. **What is the difference between a function reference and a function call?**
+
+   `foo` refers to the function object; it does not invoke it. `foo()` invokes the function and evaluates to its return value. The invocation expression is a **call site**.
+
+10. **What are first-class and higher-order functions?**
+
+    JavaScript functions are **first-class values**: they can be assigned to variables, passed as arguments and returned from other functions. A **higher-order function** accepts a function or returns a function.
+
+11. **How does an arrow function return a value?**
+
+    A concise expression body returns its expression implicitly, such as `value => value * 2`. A block body uses braces and needs an explicit `return`; otherwise it returns `undefined`.
+
 
 9. **What is the output of this code, and why does it work with `const`?**
 
