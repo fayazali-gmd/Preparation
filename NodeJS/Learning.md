@@ -8,6 +8,7 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 |---|---|
 | [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | What Node.js is, V8, backend JavaScript, event-driven architecture, non-blocking I/O, event loop, callbacks, Promises and async/await. |
 | [HTTP Status Codes](#http-status-codes) | The 1xx–5xx response classes and common API status codes. |
+| [REST APIs and Resource Design](#rest-apis-and-resource-design) | API and REST concepts, client–server flow, HTTP request/response structure, methods, resource URLs, versioning, Express parameters, API styles and status-code handling. |
 | [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 | [Node.js Ecosystem and Modules](#nodejs-ecosystem-and-modules) | Frameworks and Express, npm, package.json, CommonJS modules and suitable Node.js workloads. |
 
@@ -192,6 +193,270 @@ HTTP status codes are three-digit responses sent by a server to describe the res
 | **504** | Gateway Timeout | Gateway or proxy did not receive a timely upstream response. |
 
 **Easy way to remember:** 2xx means success, 3xx means redirect or use another representation, 4xx generally points to the request or client context, and 5xx points to a server-side failure. A status code alone does not always identify the root cause; check the response body and server logs when debugging APIs.
+
+
+## REST APIs and Resource Design
+
+### What is an API?
+
+**API** stands for **Application Programming Interface**. It defines how one piece of software can interact with another through an agreed set of operations, inputs and outputs.
+
+For a web API, a client sends a predefined request to a server. The server validates and processes that request, performs the required work, and returns a response.
+
+An API acts as a contract between the client and the application. The client does not need to know the server's internal implementation; it needs to know the supported endpoints, methods, request format and response format.
+
+### What is REST?
+
+**REST** stands for **Representational State Transfer**.
+
+REST is an **architectural style**, not a framework or a programming language. A REST-style API exposes resources and uses HTTP methods to operate on those resources.
+
+For example:
+- A **resource** might be a user, course, car or task.
+- A resource is identified by a URL.
+- HTTP methods describe the operation to perform on that resource.
+- The server returns a representation of the resource, commonly JSON, and sometimes XML or other supported formats.
+
+### Core REST ideas
+
+The session highlights these important principles:
+
+| Principle | Meaning |
+|---|---|
+| **Client–server architecture** | The client handles the user-facing application; the server owns data and business operations. They communicate through requests and responses. |
+| **Statelessness** | Each request contains the information needed to understand and process it. The server does not rely on conversation state from a previous request to interpret the current one. |
+| **Uniform interface** | Resources are exposed and accessed through consistent conventions, such as resource URLs, HTTP methods and representations. |
+| **Resource-oriented design** | Model the API around things (nouns), such as `/users` and `/courses`, rather than action names. |
+
+These are the principles emphasized in this session. REST has additional architectural constraints, including cacheability and a layered system.
+
+### Client–server request/response flow
+
+A REST client sends an HTTP request to a REST server. The server processes it and returns an HTTP response, often with a JSON representation.
+
+```text
+Client
+  |
+  | HTTP request
+  | Method + URL + Headers + optional Body
+  v
+REST API Server
+  |
+  | Process request / access resources
+  |
+  | HTTP response
+  | Status + Headers + optional Body
+  v
+Client
+```
+
+The client and server are separate components. Either can evolve independently as long as they continue to honour the API contract.
+
+### HTTP request structure
+
+A typical HTTP/1.1 request contains:
+
+1. **Request line:** HTTP method, request target (path/query) and protocol version.
+2. **Headers:** Metadata such as accepted content types, authorization and content type.
+3. **Blank line:** Separates headers from the optional message body.
+4. **Body:** Data sent with requests such as POST or PUT; GET requests normally do not need a body.
+
+Example shape:
+
+```http
+POST /api/v1/users HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{
+  "name": "John",
+  "email": "john@example.com"
+}
+```
+
+### HTTP response structure
+
+A typical HTTP/1.1 response contains:
+
+1. **Status line:** Protocol version, status code and reason phrase.
+2. **Headers:** Metadata such as content type, cache policy and content length.
+3. **Blank line:** Separates headers from the optional message body.
+4. **Body:** The returned resource representation or an error payload, when one is appropriate.
+
+Example:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": 101,
+  "name": "John",
+  "email": "john@example.com"
+}
+```
+
+The status code communicates the outcome; the body carries the returned data or additional details.
+
+### HTTP methods (verbs)
+
+HTTP methods are applied to resources. Common methods used in REST APIs include:
+
+| Method | Typical purpose | Example |
+|---|---|---|
+| **GET** | Retrieve a resource or collection; should not change server state. | `GET /users` |
+| **POST** | Submit data, commonly to create a resource or trigger a processing operation. | `POST /users` |
+| **PUT** | Replace a resource at a known URI, or create it there when the API supports that behaviour. | `PUT /users/10` |
+| **DELETE** | Delete the identified resource. | `DELETE /users/10` |
+
+Important method semantics:
+- **GET is safe:** It is intended for retrieval, not for changing resource state.
+- **PUT is idempotent:** Repeating the same replacement request has the same intended effect as performing it once.
+- **DELETE is idempotent by semantics:** Repeating the request does not further change the intended final state, even though the response code may differ.
+- **POST is not generally idempotent:** Repeating a create request may create multiple resources unless the API implements deduplication or an idempotency mechanism.
+
+Do not use GET to activate, deactivate, create or delete something. State-changing operations should use an appropriate method such as POST, PUT or DELETE.
+
+### Resource and endpoint naming
+
+Prefer **nouns, not verbs**, in resource paths. The HTTP method already communicates the operation.
+
+| Purpose | Method | Avoid | Prefer |
+|---|---|---|---|
+| Retrieve users | GET | `/getAllUsers` | `/users` |
+| Create a user | POST | `/createUser` | `/users` |
+| Delete user 10 | DELETE | `/deleteUser` | `/users/10` |
+| Get user 11's balance | GET | `/getUserBalance` | `/users/11/balance` |
+
+Use consistent **plural resource names**:
+- Prefer `/users` over `/user`.
+- Prefer `/cars` over `/car`.
+
+Use **sub-resources** to represent relationships:
+
+```http
+GET /cars/711/drivers
+GET /cars/711/drivers/4
+```
+
+The first endpoint retrieves the drivers associated with car 711. The second retrieves driver 4 within that car's context.
+
+Use query parameters for filtering, sorting or searching a collection, not as hidden commands to change state. For example, `GET /users?role=admin` can filter users; it should not update a user's role.
+
+### Endpoint structure and versioning
+
+A REST endpoint can be understood as a combination of protocol, host, port, application/base path, version, resource and optional identifier.
+
+Example:
+
+```text
+http://localhost:9999/restfulservices/v1/users/123
+|----| |---------| |--| |----------------| |-| |---| |---|
+scheme   host      port   base path        ver resource id
+```
+
+- **Protocol/scheme:** `http` or `https`.
+- **Host:** Domain name or host address, such as `localhost`.
+- **Port:** The listener port, such as `9999`.
+- **Base path/application context:** A prefix used by the application, such as `/restfulservices`.
+- **Version:** An API version such as `v1`.
+- **Resource:** A noun such as `users`.
+- **Identifier:** A specific resource ID such as `123`.
+
+Versioning helps evolve an API while allowing existing clients to continue using a compatible version.
+
+### Express request parameters
+
+In Express, values from the URL can be read from different request properties:
+
+| Property | Source | Example |
+|---|---|---|
+| `req.params` | Named parameters in the route path | `GET /users/:id` → `req.params.id` |
+| `req.query` | Query string after `?` | `GET /users?role=admin` → `req.query.role` |
+| `req.body` | Request message body | JSON sent with POST or PUT; requires body-parsing middleware such as `express.json()` |
+
+Example:
+
+```js
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+app.get("/users/:id", (req, res) => {
+  res.json({
+    userId: req.params.id,
+    roleFilter: req.query.role
+  });
+});
+
+app.post("/users", (req, res) => {
+  res.status(201).json(req.body);
+});
+
+app.listen(3000);
+```
+
+For `GET /users/42?role=admin`, `req.params.id` is `"42"` and `req.query.role` is `"admin"`.
+
+### API architectural styles
+
+REST is one way to design an API. Other common styles solve similar communication problems using different models:
+
+| Style | Organising idea | Typical characteristics |
+|---|---|---|
+| **REST** | Resources and representations | Uses resource URLs and HTTP methods; commonly JSON, but not limited to JSON. |
+| **SOAP** | Structured message exchange | XML-based protocol with a formal envelope and defined messaging conventions. |
+| **RPC** | Remote procedure/function calls | Client invokes named operations or procedures on a remote system. |
+| **GraphQL** | Schema and typed queries | Client requests the fields it needs through a schema-driven API, commonly via one endpoint. |
+
+Choose an API style based on the integration requirements, tooling, ecosystem and interaction model—not simply because one style is newer.
+
+### HTTP status codes and API error handling
+
+Use a status code that matches the outcome of the request:
+- **200 OK:** A successful request with a response representation.
+- **201 Created:** A resource was created.
+- **204 No Content:** The request succeeded and no response body is returned.
+- **400 Bad Request:** The request is invalid.
+- **401 Unauthorized:** Authentication is missing or invalid.
+- **403 Forbidden:** The caller is authenticated or identified but not allowed to perform the operation.
+- **404 Not Found:** The requested resource does not exist.
+- **500 Internal Server Error:** An unexpected server-side failure occurred.
+
+Do not return **200 OK** for an operation that failed just because the body contains an error message. The HTTP status should communicate failure accurately.
+
+A **500 response can legitimately contain a JSON error body** with a safe error code or message. The anti-pattern is a mismatch—for example, returning a success-shaped payload while using a server-error status, or returning 200 for a failed operation. Do not expose stack traces or sensitive implementation details to clients.
+
+### Express as a REST API framework
+
+**Express** provides a lightweight way to create HTTP servers and define REST endpoints on top of Node.js.
+
+- The Node.js `http` module can create a server directly, but you handle method/path checks, response headers, status codes and routing yourself.
+- Express provides route declarations such as `app.get()`, `app.post()`, `app.put()` and `app.delete()`, plus middleware support.
+- Express still runs on Node.js; it does not replace the Node.js runtime.
+
+For example:
+
+```js
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+app.get("/courses", (req, res) => {
+  res.status(200).json([]);
+});
+
+app.post("/courses", (req, res) => {
+  res.status(201).json(req.body);
+});
+
+app.listen(3000);
+```
+
+**Key takeaway:** Design REST APIs around resources, use HTTP methods according to their semantics, keep endpoint naming consistent, and return status codes that accurately describe the result.
 
 ---
 
