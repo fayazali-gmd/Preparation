@@ -2,13 +2,16 @@
 
 A quick brush-up of Node.js concepts. Focus especially on the **bold technical terms** and practise explaining them in your own words.
 
-**Topics covered:** Node.js runtime, V8, event-driven architecture, non-blocking I/O, callbacks, Promises, Express, npm, REST APIs, HTTP methods, resource URLs, request parameters, status codes and API design conventions.
+**Topics covered:** JavaScript runtimes, Node.js modules, event-driven architecture, non-blocking I/O, processes and scaling, OS and hardware basics, HTTP servers, ports, filesystem and Buffers, REST APIs, HTTP method semantics, Express and status codes.
 
 ## Table of Contents
 
 | Topic | Topics covered |
 |---|---|
 | [Node.js Runtime and Async I/O](#nodejs-runtime-and-async-io) | Runtime vs language/framework/server, V8, event-driven architecture, non-blocking I/O, event loop and asynchronous patterns. |
+| [Runtime, Processes and Scaling](#runtime-processes-and-scaling) | JavaScript runtime vs engine, Node system APIs, event-loop blocking, libuv, processes, clustering and load balancing. |
+| [HTTP Server and Networking](#http-server-and-networking) | Core HTTP server, ports, localhost, URL routing and local testing. |
+| [OS and Filesystem APIs](#os-and-filesystem-apis) | OS/process metrics, filesystem paths, Buffer, UTF-8 and streams. |
 | [REST APIs and Express](#rest-apis-and-express) | REST principles, HTTP methods, endpoints, request parameters, status codes, API styles and error handling. |
 | [Mind Map](#mind-map) | One-screen overview of Node.js execution and async patterns. |
 | [Flashcards](#flashcards) | Quick question-and-answer recall. |
@@ -49,6 +52,152 @@ Remember the flow:
 
 #
 
+
+## Runtime, Processes and Scaling
+
+### Quick Revision
+
+| Concept | Remember |
+|---|---|
+| **JavaScript language** | Defines syntax and language behaviour; it does not itself provide browser or server APIs. |
+| **V8** | JavaScript engine used by Chrome and Node.js. |
+| **Node.js / Bun** | JavaScript runtimes. Performance depends on workload and setup. |
+| **Express / NestJS** | Frameworks commonly used to build Node.js applications. |
+| **Host API** | Runtime/browser capability exposed to JavaScript, such as DOM, filesystem or HTTP APIs. |
+| **Server** | A computer or software system that provides a service to clients. |
+| **NIC** | Network interface card that provides network connectivity. |
+| **Process** | Running program with its own memory/resource context. |
+| **Thread** | Execution path within a process; has its own call stack. |
+| **Event-loop blocking** | Synchronous CPU-heavy JavaScript prevents that process from handling other JS callbacks. |
+| **libuv** | Library used by Node.js for event-loop and OS integration. |
+| **libuv thread pool** | Default size is 4; used by selected async operations, not one thread per request. |
+| **Cluster / PM2** | Ways to run/manage multiple Node.js processes. |
+| **Load balancer** | Distributes incoming requests across processes or servers. |
+| **IPC** | Communication between separate processes. |
+| **Context switch** | OS switches execution from one process/thread to another; has overhead. |
+
+**Scaling reminder:** A Node process handles I/O concurrency well, but long synchronous CPU work blocks its event loop. Multiple processes can use more cores, but they have separate memory.
+
+### Mind Map: Node Runtime and Scaling
+
+```text
+Node.js
+├── Runtime
+│   ├── V8 engine
+│   ├── Host APIs / built-in modules
+│   └── Frameworks: Express / NestJS
+├── Process
+│   ├── Main JS thread + event loop
+│   ├── Async I/O
+│   ├── CPU-heavy sync work blocks callbacks
+│   └── libuv thread pool (default 4)
+└── Scaling
+    ├── Multiple processes: cluster / PM2
+    ├── Load balancer
+    └── IPC or external shared data
+```
+
+## HTTP Server and Networking
+
+### Quick Revision
+
+| Concept | Remember |
+|---|---|
+| **HTTP module** | Built-in Node.js module for creating HTTP servers. |
+| **createServer()** | Registers a handler for incoming requests. |
+| **request.method** | HTTP method, such as GET or POST. |
+| **request.url** | Requested path and possibly query string. |
+| **response.statusCode** | Sets the response status code. |
+| **response.end()** | Completes the response. |
+| **Port** | Logical identifier directing traffic to a service on a host. |
+| **Port range** | 0–65,535. |
+| **localhost** | Hostname resolving to a loopback address on the same machine. |
+| **127.0.0.1** | IPv4 loopback address. |
+| **HTTPS** | HTTP protected by TLS; commonly uses port 443. |
+
+Example:
+
+```js
+const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+  if (req.method === "GET" && req.url === "/") {
+    res.statusCode = 200;
+    res.end("Home");
+    return;
+  }
+
+  res.statusCode = 404;
+  res.end("Not Found");
+});
+
+server.listen(8089, "127.0.0.1");
+```
+
+### Common ports
+
+| Port | Common association |
+|---:|---|
+| 80 | HTTP |
+| 443 | HTTPS |
+| 53 | DNS |
+| 20 / 21 | Traditional FTP |
+
+These are common associations, not proof that a service is listening on that port.
+
+## OS and Filesystem APIs
+
+### Built-in module reminder
+
+| Module | Use |
+|---|---|
+| `node:http` | HTTP server and communication |
+| `node:fs` | File and directory operations |
+| `node:crypto` | Hashing, secure random values and cryptographic operations |
+| `node:os` | System information such as memory, platform and uptime |
+| `node:process` | Current process ID, working directory and process memory |
+
+### Useful OS/process APIs
+
+```js
+const os = require("node:os");
+const process = require("node:process");
+
+os.totalmem();             // Total system memory (bytes)
+os.freemem();              // Free system memory (bytes)
+os.uptime();               // System uptime (seconds)
+os.availableParallelism(); // Estimated available parallelism
+
+process.pid;               // Current process ID
+process.cwd();              // Current working directory
+process.memoryUsage();      // Memory metrics for this Node.js process
+```
+
+**Do not mix them up:** `os.totalmem()` is system memory; `process.memoryUsage()` reports the current process.
+
+### Files, Buffers and encodings
+
+- `fs.readFile(path, "utf8", callback)` returns decoded text as a string.
+- `fs.readFile(path, callback)` without an encoding returns a **Buffer** of raw bytes.
+- A relative file path is resolved from `process.cwd()`.
+- `readFile()` buffers the whole file; use `createReadStream()` for large files when streaming is more memory-efficient.
+
+```js
+const fs = require("node:fs");
+
+fs.readFile("./hello.txt", "utf8", (err, text) => {
+  if (err) return console.error(err);
+  console.log(text);
+});
+
+fs.readFile("./hello.txt", (err, buffer) => {
+  if (err) return console.error(err);
+  console.log(Buffer.isBuffer(buffer)); // true
+  console.log(buffer.toString("utf8"));
+});
+```
+
+
 ## REST APIs and Express
 
 ### Quick Revision
@@ -88,6 +237,11 @@ Remember:
 | POST | Create/submit; not generally idempotent. |
 | PUT | Replace at a known URI; idempotent. |
 | DELETE | Delete; idempotent by intended effect. |
+| PATCH | Partially modify a resource; not guaranteed to be idempotent. |
+| OPTIONS | Discover supported communication options; commonly used for CORS preflight. |
+| **Safe** | Intended not to change server state; GET is safe. |
+| **Idempotent** | Repeating the request has the same intended effect; GET, PUT and DELETE are idempotent. |
+| **Cacheable** | A response may be reused under applicable caching rules. |
 | 200 | OK |
 | 201 | Created |
 | 204 | No Content |
@@ -151,6 +305,19 @@ REST API
     ├── req.params / req.query / req.body
     ├── Middleware
     └── Status codes and errors
+├── Servers and scaling
+│   ├── Process / event-loop thread
+│   ├── libuv pool
+│   ├── Cluster / PM2 / load balancer
+│   └── IPC and OS scheduling
+├── Networking
+│   ├── HTTP server
+│   ├── IP address / port
+│   └── localhost / loopback
+└── System APIs
+    ├── os / process
+    ├── fs / Buffer / streams
+    └── crypto
 ```
 
 ## Mind Map
@@ -210,6 +377,25 @@ Node.js
 | Can a 500 response contain JSON? | Yes. A structured JSON error body is valid; the status and body must describe the failure consistently. |
 | What are REST, SOAP, RPC and GraphQL? | API architectural styles with different ways to model interactions and data. |
 
+| Is V8 a runtime? | No. V8 is a JavaScript engine; Node.js is a runtime built around it. |
+| What is the difference between a process and a thread? | A process is a running program with its own memory context; a thread is an execution path within that process. |
+| What blocks a Node.js event loop? | Long-running synchronous JavaScript, especially CPU-heavy work. |
+| What is libuv's default thread-pool size? | Four threads; it handles selected asynchronous operations, not one thread per request. |
+| What does a load balancer do? | Distributes incoming requests across processes or servers. |
+| Do Node.js worker processes share ordinary in-memory objects? | No. Each process has separate memory; use IPC or an external shared store. |
+| What is a context switch? | The OS changes which process or thread is executing. |
+| What does the HTTP module do? | It allows Node.js to create HTTP servers and handle requests/responses. |
+| What does response.end() do? | Completes the HTTP response. |
+| What is a port? | A logical number used to direct network traffic to a service on a host. |
+| What does 127.0.0.1 represent? | The IPv4 loopback address for the local machine. |
+| What does os.freemem() return? | Free system memory in bytes. |
+| What does process.memoryUsage() report? | Memory metrics for the current Node.js process. |
+| What is a Buffer? | An object representing raw bytes. |
+| What does fs.readFile(path, "utf8", callback) return through its callback? | A string decoded using UTF-8. |
+| What does fs.readFile(path, callback) return without an encoding? | A Buffer containing raw bytes. |
+| From where are relative fs paths resolved? | The process's current working directory, returned by process.cwd(). |
+| When should createReadStream() be considered? | When processing large files incrementally can reduce memory usage. |
+
 ## Interview
 
 ### Beginner
@@ -249,6 +435,40 @@ Node.js
    No. **await** pauses the execution of the current async function until the awaited Promise settles. It does not block the entire JavaScript thread; other eligible work can continue.
 
 
+
+### Additional HTTP and server interview questions
+
+1. **What is the difference between a JavaScript engine and a runtime?**
+
+   An engine such as V8 executes JavaScript. A runtime such as Node.js combines an engine with host APIs and other facilities needed to run applications outside the browser.
+
+2. **Why can a CPU-heavy function affect unrelated requests in Node.js?**
+
+   A long synchronous function occupies the event-loop thread. While that thread is busy, callbacks for other requests cannot run in that process, even if their I/O has already completed.
+
+3. **Does libuv's thread pool handle every incoming request?**
+
+   No. It is used by selected asynchronous APIs when the OS does not provide the needed asynchronous facility. HTTP requests do not each receive a dedicated libuv worker thread.
+
+4. **How can a Node.js application use multiple CPU cores?**
+
+   It can run multiple processes using mechanisms such as the cluster module or a process manager. A load balancer or cluster's connection distribution can route work among workers. Each process has separate memory.
+
+5. **What is the difference between localhost and 127.0.0.1?**
+
+   `127.0.0.1` is the IPv4 loopback address. `localhost` is a hostname that resolves to a loopback address, which may be IPv4 or IPv6 depending on the system. Both refer to the current machine.
+
+6. **What happens if an HTTP server never calls response.end()?**
+
+   The response may remain incomplete, so the client can continue waiting or eventually time out.
+
+7. **What is the difference between Buffer and a string in file reading?**
+
+   A Buffer represents bytes. Specifying an encoding such as UTF-8 asks Node.js to decode those bytes into a JavaScript string.
+
+8. **Why might streams be preferred over readFile() for large files?**
+
+   `readFile()` buffers the entire file in memory. A stream processes chunks incrementally and can reduce peak memory usage.
 
 ### REST API and Express interview questions
 
