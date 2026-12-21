@@ -286,6 +286,83 @@ If no binding exists anywhere, assigning to that name throws a `ReferenceError` 
 
 **Key takeaway:** Scope controls which bindings a function can read or update. A missing binding is not the same as a binding whose value is `undefined`.
 
+### Global, function and block scope examples
+
+#### 1. Global scope and `var` hoisting
+
+A top-level declaration in a classic script is available from the global scope. A `var` binding is initialized to `undefined` during environment setup; its assignment happens later when execution reaches that line.
+
+```js
+console.log(a); // undefined
+var a = 12;
+
+console.log(a); // 12
+```
+
+This is related to **hoisting**. The declaration is established before the statements execute, but the assignment is not moved to the top.
+
+#### 2. Function scope
+
+A variable declared with `var` inside a function belongs to that function. It cannot be accessed from outside the function.
+
+```js
+function foo() {
+  var a = 10;
+  var b = 20;
+  var c = 30;
+}
+
+foo();
+
+console.log(a); // ReferenceError
+console.log(b); // ReferenceError
+```
+
+The function's local bindings are not visible to the outer scope.
+
+#### 3. Block scope and the temporal dead zone
+
+`let` and `const` are block-scoped. Their bindings exist when the scope is created, but they remain uninitialized until execution reaches the declaration. Reading one before initialization throws a **ReferenceError**.
+
+```js
+console.log(a); // undefined
+var a = 12;
+
+// console.log(b); // ReferenceError: Cannot access 'b' before initialization
+let b = 13;
+```
+
+The time between entering the scope and initializing `b` is the **temporal dead zone (TDZ)**.
+
+#### 4. Assignment can update an outer binding
+
+When a function assigns to a name without declaring a local variable, JavaScript resolves that name through the **lexical scope chain**. If an outer binding already exists, the assignment updates it.
+
+```js
+var d = 70;
+var e = 80;
+var f = 90;
+
+function bar() {
+  d = 40;
+  e = 50;
+  f = 60;
+
+  console.log(d, e, f); // 40 50 60
+}
+
+bar();
+
+console.log(d, e, f); // 40 50 60
+```
+
+There are no local declarations for `d`, `e` or `f` inside `bar`, so the assignments update the existing outer bindings.
+
+**Important:** If no binding exists, an undeclared assignment throws a `ReferenceError` in strict mode. In non-strict classic scripts it may create a global property; this accidental-global behaviour should be avoided. Declare variables with `let`, `const` or `var` intentionally.
+
+**Key takeaway:** Variable lookup starts in the current scope and searches outward. A local declaration creates a new binding; an assignment without a local declaration may update an existing outer binding.
+
+
 #### Block scope: `let`, `const` and `var`
 
 A block is code enclosed in curly braces `{}`. Variables declared with **`let`** and **`const`** are limited to the block where they are declared. **`var`** is function-scoped, so an `if` block does not limit its visibility.
@@ -633,6 +710,75 @@ When a callback runs, it gets its own function execution context on the call sta
 **Important:** A timer delay is a minimum wait before a callback becomes eligible—not a guarantee that it runs at exactly that time. A zero-delay timer also does not run immediately. Long-running synchronous JavaScript can delay timer callbacks.
 
 **Asynchronous does not automatically mean parallel:** waiting on an asynchronous operation can let other work proceed, but it does not make CPU-intensive JavaScript run simultaneously on the main thread.
+
+### A timer delayed by synchronous JavaScript
+
+A timer callback becomes eligible after its delay, but it cannot run while the current JavaScript task is still executing.
+
+```js
+console.log("hello");
+
+setTimeout(() => {
+  console.log("world");
+}, 1000);
+
+// Simulate about 3 seconds of synchronous work.
+const syncStart = Date.now();
+
+while (Date.now() - syncStart < 3000) {
+  // Busy wait: the main JavaScript thread is occupied.
+}
+
+console.log("done 500000");
+```
+
+**Output order:**
+
+```text
+hello
+done 500000
+world
+```
+
+What happens:
+
+1. `"hello"` is logged.
+2. `setTimeout()` schedules the callback with a 1-second minimum delay.
+3. The `while` loop runs synchronously for about 3 seconds, keeping the call stack busy.
+4. The timer becomes eligible after about 1 second, but its callback cannot interrupt the loop.
+5. The loop finishes and `"done 500000"` is logged.
+6. The event loop can then process the timer callback, so `"world"` is logged after the synchronous work.
+
+The timer is not guaranteed to run exactly after 1 second. In this example, the callback runs only after the roughly 3-second blocking work completes.
+
+**Practical impact:** Long synchronous work can delay timers, user-interface interactions, event handlers and other callbacks. A busy wait is useful as a demonstration, but it should not be used in normal application code.
+
+### Zero-delay timer
+
+A delay of `0` does not mean that the callback runs immediately. It schedules the callback to run after the current synchronous execution has completed and the event loop can process it.
+
+```js
+console.log("hello");
+
+setTimeout(() => {
+  console.log("world");
+}, 0);
+
+console.log("done");
+```
+
+**Output:**
+
+```text
+hello
+done
+world
+```
+
+The synchronous statements run first. The timer callback runs later as a task.
+
+**Remember:** `setTimeout` schedules work; it does not pause the script, interrupt synchronous code or guarantee an exact execution time.
+
 
 #### Concurrency and parallelism
 
