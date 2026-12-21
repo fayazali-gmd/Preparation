@@ -65,6 +65,10 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **Block scope** | `let` and `const` are limited to their enclosing block. |
 | **Variable lookup** | Search current scope, then outward through enclosing scopes. |
 | **Missing binding** | Reading an undeclared/unavailable name throws ReferenceError; an existing binding holding undefined reads as undefined. |
+| **Global scope** | Top-level bindings are available from the script's global scope (module scope differs from classic scripts). |
+| **Function scope** | A `var` declared inside a function is local to that function. |
+| **Block scope / TDZ** | `let` and `const` are block-scoped; accessing them before initialization throws ReferenceError. |
+| **Outer-binding assignment** | An assignment without a local declaration can update an existing outer binding. |
 | **Execution phases** | Declaration/binding setup happens before statements execute; assignments take effect when reached. |
 | **Parsing** | Analyzes source syntax and builds an internal representation such as an AST; it is distinct from environment setup. |
 | **Environment setup** | Establishes bindings; `var` starts as `undefined`, function declarations are available, and `let`/`const` remain uninitialized until evaluated. |
@@ -99,6 +103,8 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | Concept | Remember |
 |---|---|
 | **Timer** | `setTimeout` schedules a callback to become eligible after a minimum delay; it does not pause or interrupt the script. |
+| **Synchronous blocking** | Long-running synchronous JavaScript keeps the call stack busy and delays timer callbacks, even after their delay has elapsed. |
+| **Zero-delay timer** | `setTimeout(callback, 0)` runs after current synchronous work; it is not immediate. |
 | **Task** | Timer callbacks and many host callbacks are scheduled as tasks. |
 | **Microtask** | Promise handlers run as microtasks; pending microtasks are processed after the current task before the next task is selected. |
 | **Asynchronous** | Lets the program make progress while an operation is pending; it does not automatically mean parallel. |
@@ -130,6 +136,22 @@ console.log("done");
 ```
 
 The delay is a minimum wait, not an exact execution time. A queued callback cannot interrupt synchronous JavaScript.
+
+**Blocking example:**
+
+```js
+console.log("hello");
+setTimeout(() => console.log("world"), 1000);
+
+const start = Date.now();
+while (Date.now() - start < 3000) {}
+
+console.log("done");
+```
+
+Output order: `hello` → `done` → `world`. The timer becomes eligible after about 1 second, but the synchronous loop holds the call stack for about 3 seconds.
+
+**Zero-delay example:** `setTimeout(() => console.log("world"), 0)` still runs after the current synchronous statements.
 
 ### Promise and fetch flow
 
@@ -242,6 +264,12 @@ JavaScript
 | What does a concise arrow body return? | Its expression is returned implicitly. |
 | What are the three first-class function capabilities? | Assign functions to variables, pass them as arguments and return them from functions. |
 | What makes a function higher-order? | It accepts a function as an argument or returns a function. |
+| What are the three main scope types? | Global scope, function scope and block scope. |
+| What happens when a function reads a `var` declared only inside another function? | It is outside that variable's function scope and causes a ReferenceError. |
+| What happens when a function assigns to a name that exists in an outer scope but has no local declaration? | The assignment updates the existing outer binding. |
+| What happens when `let` is read before initialization? | A ReferenceError is thrown because the binding is in the temporal dead zone. |
+| Can a 1-second timer run while a 3-second synchronous loop is executing? | No. Its callback becomes eligible after 1 second but waits until the current synchronous task finishes. |
+| What is the order for `console.log('hello'); setTimeout(..., 0); console.log('done')`? | `hello`, `done`, then the timer callback. |
 | What is a call site? | The location where a function is invoked. |
 | What determines `this` for a regular function? | How the function is called. |
 | What does `call()` do? | Invokes a function immediately with a supplied `this`; arguments are passed individually. |
@@ -416,6 +444,28 @@ JavaScript
 18. **Does asynchronous I/O mean JavaScript is running in parallel?**
 
     No. Asynchronous I/O lets the JavaScript thread do other work while an operation is pending. The JavaScript code on a single main thread still executes one piece at a time unless parallel execution mechanisms are used.
+
+### Scope and event-loop interview questions
+
+1. **What are the three main types of scope in JavaScript?**
+
+   **Global scope** makes bindings available to the global script environment; **function scope** limits a `var` declared inside a function to that function; **block scope** limits `let` and `const` to the enclosing block.
+
+2. **Why does reading a `var` before its assignment return undefined, while reading a `let` before initialization throws?**
+
+   During environment setup, a `var` binding is initialized to `undefined`. A `let` binding remains uninitialized in the **temporal dead zone (TDZ)** until execution reaches its declaration, so an earlier read throws a `ReferenceError`.
+
+3. **What happens when a function assigns to a variable without declaring it locally?**
+
+   JavaScript resolves the name through the lexical scope chain. If an outer binding exists, the assignment updates it. If no binding exists, strict mode throws a `ReferenceError`; non-strict classic scripts can create an accidental global, which should be avoided.
+
+4. **Why can a timer run later than its specified delay?**
+
+   The delay is a minimum wait before the callback becomes eligible. The callback still needs the current synchronous JavaScript task to finish and the event loop to process the timer task.
+
+5. **What happens when a 1-second timer is scheduled before a 3-second busy loop?**
+
+   The timer becomes eligible after roughly 1 second, but the busy loop occupies the JavaScript thread for roughly 3 seconds. The loop finishes first, and only then can the timer callback run.
 
 ### More asynchronous and scope questions
 
