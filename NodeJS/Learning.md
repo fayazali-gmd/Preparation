@@ -578,7 +578,7 @@ For example:
 - A **resource** might be a user, course, car or task.
 - A resource is identified by a URL.
 - HTTP methods describe the operation to perform on that resource.
-- The server returns a **representation** of the resource. JSON is common, but responses can also contain XML, images, videos or other media. The `Content-Type` response header identifies the representation format.
+- The server returns a **representation** of the resource. JSON is common, but responses can also contain XML, images, videos or other media. The `Content-Type` response header identifies the representation format. A common design recommendation is to return a URL pointing to a media file rather than embedding the media itself in the API response, but that is a design choice—not a REST requirement.
 
 ### Core REST ideas
 
@@ -683,6 +683,10 @@ Important method semantics:
 - **PUT is idempotent:** Repeating the same replacement request has the same intended effect as performing it once.
 - **DELETE is idempotent by semantics:** Repeating the request does not further change the intended final state, even though the response code may differ.
 - **PUT is not safe:** It changes or creates the target resource even though repeating the same PUT has the same intended effect.
+
+**PUT supplies the representation the target resource should have.** It can replace an existing resource, or create one at the target URI when the API supports that behaviour.
+
+Example: if `/items/1` currently has the name `"XYZ"`, a PUT that sets its name to `"ZZZ"` changes server state. Repeating the same PUT leaves the name as `"ZZZ"`; it does not create another copy.
 - **DELETE is not safe:** It changes server state even though it is idempotent.
 - **HEAD is safe and idempotent:** It returns the headers that a corresponding GET would return, without the body.
 - **OPTIONS is safe and idempotent:** It asks about the communication options supported by a target resource or server.
@@ -923,6 +927,13 @@ app.listen(port, () => {
 
 If no route matches, Express returns **404 Not Found** by default. A **405 Method Not Allowed** can be used when the path is known but the requested method is not supported; Express does not automatically turn every method mismatch into 405, so an application may need to implement that behaviour deliberately.
 
+A response status must accurately describe the result. Returning **200 OK** when the requested operation was not fulfilled can mislead the client into treating a failure as success. For an unsuccessful request, select an appropriate status and provide a useful response body when appropriate:
+
+```js
+res.status(404).send("Not found");
+```
+
+
 To run a project whose start script is configured, use `npm run start`. If the script runs `node index.js`, the file can also be started directly with `node index.js`.
 
 ### JSON request and response bodies
@@ -1046,7 +1057,7 @@ npm install express
 
 ### package.json — project identity
 
-The `package.json` file describes a Node.js project and its metadata, scripts and dependencies.
+The `package.json` file describes a Node.js project and its metadata, scripts and dependencies. It can also declare an **entry point**, such as `index.js`; that file must exist if the project is expected to start from it.
 
 Example:
 
