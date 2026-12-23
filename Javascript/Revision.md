@@ -1137,7 +1137,7 @@ function outer() {
 }
 ```
 
-**Answer:** As written, neither function is called, so `y` is never assigned at runtime. If `outer()` and then `inner()` were invoked, `y` would be `15` inside `inner()`.  It is not accessible outside `inner()`. 
+**Answer:** As written, neither function is called, so `y` is never assigned at runtime. If `outer()` called `inner()` from inside its body, `y` would be `15` during that inner call. It is not accessible outside `inner()`. 
 
 **Explanation:** `var` is function-scoped. The inner function can read `x` from its outer lexical scope, but `y` belongs only to `inner()).
 
