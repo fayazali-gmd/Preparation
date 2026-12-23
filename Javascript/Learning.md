@@ -1001,9 +1001,9 @@ console.log(instance.show()); // 42
 ```
 
 - `A.call(this)` runs the parent constructor with the new child instance as `this`.
-- `Object.create(A.prototype)` makes `B.prototype` inherit from `A.prototype).
-- Restoring `B.prototype.constructor` keeps the conventional constructor property pointing to `B).
-- The inherited method executes with the child instance as `this) when called as `instance.show()`.
+- `Object.create(A.prototype)` makes `B.prototype` inherit from `A.prototype`.
+- Restoring `B.prototype.constructor` keeps the conventional constructor property pointing to `B`.
+- The inherited method executes with the child instance as `this` when called as `instance.show()`.
 
 To inspect the chain:
 
