@@ -789,9 +789,9 @@ console.log(numbers); // [1, 3, 4, 20]
 
 **Array length and sparse slots:**
 
-The \`length\` property is one greater than the highest array index. Reducing it truncates the array; assigning a value beyond the current end extends the length and leaves unassigned positions as **empty slots (holes)**.
+The `length` property is one greater than the highest array index. Reducing it truncates the array; assigning a value beyond the current end extends the length and leaves unassigned positions as **empty slots (holes)**.
 
-\`\`\`js
+```js
 const values = [1, 2, 3, 4, 5];
 values.length = 3;
 console.log(values); // [1, 2, 3]
@@ -802,9 +802,9 @@ sparse[10] = 5;
 console.log(sparse.length); // 11
 console.log(sparse); // [1, 2, 3, 4, empty × 6, 5]
 console.log(8 in sparse); // false
-\`\`\`
+```
 
-A hole is not the same as an explicit \`undefined\` element. Many array iteration methods such as \`map()\` skip holes, while methods such as \`includes()\` treat a hole as \`undefined\`.
+A hole is not the same as an explicit `undefined` element. Many array iteration methods such as `map()` skip holes, while methods such as `includes()` treat a hole as `undefined`.
 
 ### Iteration and object enumeration
 
@@ -958,15 +958,15 @@ class Dog extends Animal {
 
 #### Prototype-chain lookup and constructor inheritance
 
-When JavaScript cannot find a property directly on an object, it checks that object's prototype, then the prototype's prototype, continuing until the chain ends at \`null\`. This is **prototype-chain lookup**.
+When JavaScript cannot find a property directly on an object, it checks that object's prototype, then the prototype's prototype, continuing until the chain ends at `null`. This is **prototype-chain lookup**.
 
-\`\`\`js
+```js
 function Person(name) {
   this.name = name;
 }
 
 Person.prototype.greet = function () {
-  return \`Hello, my name is \${this.name}\`;
+  return `Hello, my name is ${this.name}`;
 };
 
 const john = new Person("John");
@@ -974,13 +974,13 @@ const john = new Person("John");
 console.log(john.greet()); // Hello, my name is John
 console.log(Object.hasOwn(john, "greet")); // false
 console.log(Object.hasOwn(Person.prototype, "greet")); // true
-\`\`\`
+```
 
-The instance does not own \`greet\`; lookup finds it on \`Person.prototype\`.
+The instance does not own `greet`; lookup finds it on `Person.prototype`.
 
 A constructor-function inheritance pattern connects the instance's prototype to the parent's prototype while calling the parent constructor to initialize instance data:
 
-\`\`\`js
+```js
 function A() {
   this.value = 42;
 }
@@ -998,16 +998,16 @@ B.prototype.constructor = B;
 
 const instance = new B();
 console.log(instance.show()); // 42
-\`\`\`
+```
 
-- \`A.call(this)\` runs the parent constructor with the new child instance as \`this\`.
-- \`Object.create(A.prototype)\` makes \`B.prototype\` inherit from \`A.prototype\).
-- Restoring \`B.prototype.constructor\` keeps the conventional constructor property pointing to \`B\).
-- The inherited method executes with the child instance as \`this\) when called as \`instance.show()\`.
+- `A.call(this)` runs the parent constructor with the new child instance as `this`.
+- `Object.create(A.prototype)` makes `B.prototype` inherit from `A.prototype\).
+- Restoring `B.prototype.constructor` keeps the conventional constructor property pointing to `B\).
+- The inherited method executes with the child instance as `this\) when called as `instance.show()`.
 
 To inspect the chain:
 
-\`\`\`js
+```js
 function getPrototypeChain(value) {
   const chain = [];
   let current = Object.getPrototypeOf(value);
@@ -1023,9 +1023,9 @@ function getPrototypeChain(value) {
 const chain = getPrototypeChain([]);
 console.log(chain[0] === Array.prototype); // true
 console.log(chain[1] === Object.prototype); // true
-\`\`\`
+```
 
-For an ordinary array, the chain is \`Array.prototype\` → \`Object.prototype\` → \`null\`. The array instance itself is not included in this returned list.
+For an ordinary array, the chain is `Array.prototype` → `Object.prototype` → `null`. The array instance itself is not included in this returned list.
 
 ### Memory and Scope
 
@@ -1244,7 +1244,7 @@ Here, `increment` retains access to the `count` binding from `createCounter`. Ea
 
 Each call to a closure factory creates a distinct lexical environment. Two counters created by calling the same factory therefore maintain independent state:
 
-\`\`\`js
+```js
 function buildCounter(start) {
   let count = start;
   return () => count++;
@@ -1256,7 +1256,7 @@ const counter2 = buildCounter(5);
 console.log(counter1()); // 5
 console.log(counter1()); // 6
 console.log(counter2()); // 5
-\`\`\`
+```
 
 Recursive calls to an inner function created in the same outer invocation share that outer lexical binding; recursion does not create a fresh copy of the closed-over variable.
 
@@ -2249,20 +2249,20 @@ processUser(greet);
 
 #### The arguments object and parameter mapping
 
-Ordinary non-strict functions with a **simple parameter list** have a mapped \`arguments\` object: an indexed argument entry and its corresponding named parameter are linked.
+Ordinary non-strict functions with a **simple parameter list** have a mapped `arguments` object: an indexed argument entry and its corresponding named parameter are linked.
 
-\`\`\`js
+```js
 function sample(a, b) {
   arguments[1] = 5;
   console.log(b); // 5 in non-strict mode
 }
 
 sample(1, 2);
-\`\`\`
+```
 
-This mapping does **not** apply to strict-mode functions, arrow functions, or ordinary functions with non-simple parameter lists (such as default, rest or destructured parameters). In those cases, changing \`arguments[1]\` does not update the named parameter.
+This mapping does **not** apply to strict-mode functions, arrow functions, or ordinary functions with non-simple parameter lists (such as default, rest or destructured parameters). In those cases, changing `arguments[1]` does not update the named parameter.
 
-\`\`\`js
+```js
 function sampleStrict(a, b) {
   "use strict";
   arguments[1] = 5;
@@ -2270,9 +2270,9 @@ function sampleStrict(a, b) {
 }
 
 sampleStrict(1, 2);
-\`\`\`
+```
 
-Arrow functions do not have their own \`arguments\`; they capture the surrounding function's binding when one exists. Prefer rest parameters (\`...args\`) in modern code when you need a real array of arguments.
+Arrow functions do not have their own `arguments`; they capture the surrounding function's binding when one exists. Prefer rest parameters (`...args`) in modern code when you need a real array of arguments.
 
 #### The `this` keyword and binding
 
