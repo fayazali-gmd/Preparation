@@ -1137,9 +1137,9 @@ function outer() {
 }
 ```
 
-**Answer:** As written, neither function is called, so `y` is never assigned at runtime. If `outer()` and then `inner()` were invoked, `y` would be `15` inside `inner()\). It is not accessible outside `inner()\).
+**Answer:** As written, neither function is called, so `y` is never assigned at runtime. If `outer()` and then `inner()` were invoked, `y` would be `15` inside `inner()). It is not accessible outside `inner()).
 
-**Explanation:** `var` is function-scoped. The inner function can read `x\) from its outer lexical scope, but `y\) belongs only to `inner()\).
+**Explanation:** `var` is function-scoped. The inner function can read `x) from its outer lexical scope, but `y) belongs only to `inner()).
 
 **Q12. What is the output?**
 
@@ -1158,7 +1158,7 @@ function test() {
 test();
 ```
 
-**Answer:** `50, 33\).
+**Answer:** `50, 33).
 
 **Explanation:** The inner `let` creates a block-scoped binding that shadows the function-scoped `var` inside the block.
 
@@ -1172,7 +1172,7 @@ for (var i = 0; i < 3; i++) {
 }
 ```
 
-**Answer:** `3, 3, 3\) (after the callbacks become runnable).
+**Answer:** `3, 3, 3) (after the callbacks become runnable).
 
 **Explanation:** All three callbacks close over the same function-scoped `var i` binding. The loop finishes with `i === 3` before the timer callbacks run.
 
@@ -1213,7 +1213,7 @@ arr.length = 3;
 console.log(arr);
 ```
 
-**Answer:** `[1, 2, 3]\).
+**Answer:** `[1, 2, 3]).
 
 **Explanation:** Reducing an array's `length` truncates elements at indexes greater than or equal to the new length.
 
@@ -1226,7 +1226,7 @@ arr[10] = 5;
 console.log(arr.length);
 ```
 
-**Answer:** `11\).
+**Answer:** `11).
 
 **Explanation:** The highest index is 10, so `length` becomes 10 + 1. Indexes 4 through 9 are empty slots (holes), not explicitly stored `undefined` values.
 
@@ -1242,7 +1242,7 @@ const arr = Object.keys(obj)
 console.log(arr);
 ```
 
-**Answer:** `[3, 2, 1]\).
+**Answer:** `[3, 2, 1]).
 
 **Explanation:** `Object.keys()` returns the keys as strings. `map(Number)` converts them to numbers, and `reverse()` reverses the array in place.
 
@@ -1259,7 +1259,7 @@ y.foo = "baz";
 console.log(x.foo);
 ```
 
-**Answer:** `"bar"\).
+**Answer:** `"bar").
 
 **Explanation:** `Object.assign({}, x)` creates a new top-level object. The `foo` property contains a primitive string, so updating it on the copy does not change the original. Nested object values would still be shared because the copy is shallow.
 
@@ -1275,7 +1275,7 @@ b = { x: 3 };
 console.log(a.x);
 ```
 
-**Answer:** `2\).
+**Answer:** `2).
 
 **Explanation:** Initially, `a` and `b` reference the same object. Reassigning `b` to a new object does not change the object still referenced by `a`.
 
@@ -1313,7 +1313,7 @@ let x;
 x = (y = 3) && (z = 4);
 ```
 
-**Answer:** In a non-strict classic script: `x = 4`, `y = 3\), `z = 4\).
+**Answer:** In a non-strict classic script: `x = 4`, `y = 3), `z = 4).
 
 **Explanation:** Assignment expressions evaluate to the assigned value. Since `3` is truthy, `&&` evaluates the second assignment and returns `4`, which is assigned to `x`.
 
@@ -1330,7 +1330,7 @@ function sample(a, b) {
 sample(1, 2);
 ```
 
-**Answer:** `5\) in non-strict mode for this ordinary function with a simple parameter list.
+**Answer:** `5) in non-strict mode for this ordinary function with a simple parameter list.
 
 **Explanation:** In this specific case, the indexed `arguments` entry and named parameter `b` are mapped to each other. This mapping does not apply in strict mode or to functions with non-simple parameter lists (default, rest or destructured parameters). Arrow functions do not have their own `arguments` object.
 
