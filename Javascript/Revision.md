@@ -957,7 +957,7 @@ Use this section for quick output prediction and interview recall. Questions are
 
 **Q3. What is the output?**
 
-\`\`\`js
+```js
 function outerFunc() {
   let count = 0;
 
@@ -970,15 +970,15 @@ const myCounter = outerFunc();
 myCounter();
 myCounter();
 console.log(myCounter());
-\`\`\`
+```
 
-**Answer:** \`3\`.
+**Answer:** `3`.
 
-**Explanation:** The returned function retains access to the same \`count\` binding. The three calls increment it to 3.
+**Explanation:** The returned function retains access to the same `count` binding. The three calls increment it to 3.
 
 **Q4. What is the output?**
 
-\`\`\`js
+```js
 function buildCounter(start) {
   let count = start;
 
@@ -993,15 +993,15 @@ const counter2 = buildCounter(5);
 console.log(counter1());
 console.log(counter1());
 console.log(counter2());
-\`\`\`
+```
 
-**Answer:** \`5, 6, 5\`.
+**Answer:** `5, 6, 5`.
 
 **Explanation:** Each factory call creates an independent lexical environment. Post-increment returns the old value before incrementing.
 
 **Q5. What is the output?**
 
-\`\`\`js
+```js
 function outer() {
   var count = 0;
 
@@ -1016,38 +1016,38 @@ function outer() {
 
 const nestedFunction = outer();
 nestedFunction();
-\`\`\`
+```
 
 **Answer:**
-\`\`\`text
+```text
 1
 2
 3
-\`\`\`
+```
 
-**Explanation:** Recursive calls share the same closed-over \`count\` binding from the one call to \`outer()\`.
+**Explanation:** Recursive calls share the same closed-over `count` binding from the one call to `outer()`.
 
 #### 2. Prototypes and inheritance
 
-**Q6. Where is the \`greet\` method defined?**
+**Q6. Where is the `greet` method defined?**
 
-\`\`\`js
+```js
 function Person(name) {
   this.name = name;
 }
 
 Person.prototype.greet = function () {
-  return \`Hello, my name is \${this.name}\`;
+  return `Hello, my name is ${this.name}`;
 };
 
 const john = new Person("John");
-\`\`\`
+```
 
-**Answer:** \`Person.prototype\`. The instance \`john\` accesses the method through the prototype chain; it does not own the method itself.
+**Answer:** `Person.prototype`. The instance `john` accesses the method through the prototype chain; it does not own the method itself.
 
 **Q7. What is the output?**
 
-\`\`\`js
+```js
 function A() {
   this.value = 42;
 }
@@ -1065,11 +1065,11 @@ B.prototype.constructor = B;
 
 const b = new B();
 console.log(b.show());
-\`\`\`
+```
 
-**Answer:** \`42\`.
+**Answer:** `42`.
 
-**Explanation:** \`A.call(this)\` initializes the child instance. \`Object.create(A.prototype)\` connects the prototype chain so \`b\` can find \`show()\`.
+**Explanation:** `A.call(this)` initializes the child instance. `Object.create(A.prototype)` connects the prototype chain so `b` can find `show()`.
 
 **Q8. Which statement about prototype inheritance is true?**
 
@@ -1077,7 +1077,7 @@ console.log(b.show());
 
 **Q9. What does this return?**
 
-\`\`\`js
+```js
 function protoChain(obj) {
   const chain = [];
 
@@ -1089,15 +1089,15 @@ function protoChain(obj) {
 }
 
 console.log(protoChain([]));
-\`\`\`
+```
 
-**Answer:** \`[Array.prototype, Object.prototype]\`.
+**Answer:** `[Array.prototype, Object.prototype]`.
 
-**Explanation:** The starting array's prototype is \`Array.prototype\`, followed by \`Object.prototype\`. The next prototype is \`null\`, which ends the loop. The array instance itself is not included.
+**Explanation:** The starting array's prototype is `Array.prototype`, followed by `Object.prototype`. The next prototype is `null`, which ends the loop. The array instance itself is not included.
 
 **Q10. What is the output?**
 
-\`\`\`js
+```js
 function Parent() {
   this.value = 1;
 }
@@ -1117,17 +1117,17 @@ const child = new Child();
 child.increment();
 
 console.log(child.value);
-\`\`\`
+```
 
-**Answer:** \`2\`.
+**Answer:** `2`.
 
-**Explanation:** The parent constructor initializes \`value\` to 1. The inherited method runs with \`child\` as \`this\` and increments it.
+**Explanation:** The parent constructor initializes `value` to 1. The inherited method runs with `child` as `this` and increments it.
 
 #### 3. Scope and hoisting
 
-**Q11. What is the value of \`y\`?**
+**Q11. What is the value of `y`?**
 
-\`\`\`js
+```js
 function outer() {
   var x = 10;
 
@@ -1135,15 +1135,15 @@ function outer() {
     var y = x + 5;
   }
 }
-\`\`\`
+```
 
-**Answer:** As written, neither function is called, so \`y\` is never assigned at runtime. If \`outer()\` and then \`inner()\` were invoked, \`y\` would be \`15\` inside \`inner()\). It is not accessible outside \`inner()\).
+**Answer:** As written, neither function is called, so `y` is never assigned at runtime. If `outer()` and then `inner()` were invoked, `y` would be `15` inside `inner()\). It is not accessible outside `inner()\).
 
-**Explanation:** \`var\` is function-scoped. The inner function can read \`x\) from its outer lexical scope, but \`y\) belongs only to \`inner()\).
+**Explanation:** `var` is function-scoped. The inner function can read `x\) from its outer lexical scope, but `y\) belongs only to `inner()\).
 
 **Q12. What is the output?**
 
-\`\`\`js
+```js
 function test() {
   var foo = 33;
 
@@ -1156,29 +1156,29 @@ function test() {
 }
 
 test();
-\`\`\`
+```
 
-**Answer:** \`50, 33\).
+**Answer:** `50, 33\).
 
-**Explanation:** The inner \`let\` creates a block-scoped binding that shadows the function-scoped \`var\` inside the block.
+**Explanation:** The inner `let` creates a block-scoped binding that shadows the function-scoped `var` inside the block.
 
 **Q13. What is the output?**
 
-\`\`\`js
+```js
 for (var i = 0; i < 3; i++) {
   setTimeout(function () {
     console.log(i);
   }, 1000);
 }
-\`\`\`
+```
 
-**Answer:** \`3, 3, 3\) (after the callbacks become runnable).
+**Answer:** `3, 3, 3\) (after the callbacks become runnable).
 
-**Explanation:** All three callbacks close over the same function-scoped \`var i\` binding. The loop finishes with \`i === 3\` before the timer callbacks run.
+**Explanation:** All three callbacks close over the same function-scoped `var i` binding. The loop finishes with `i === 3` before the timer callbacks run.
 
 **Modern fix:**
 
-\`\`\`js
+```js
 for (let i = 0; i < 3; i++) {
   setTimeout(() => console.log(i), 1000);
 }
@@ -1186,53 +1186,53 @@ for (let i = 0; i < 3; i++) {
 // 0
 // 1
 // 2
-\`\`\`
+```
 
-\`let\` provides a distinct per-iteration binding.
+`let` provides a distinct per-iteration binding.
 
 #### 4. Arrays and array methods
 
 **Q14. Which method creates a new array containing squared values?**
 
-\`\`\`js
+```js
 const numbers = [1, 2, 3, 4, 5];
 
 const squared = numbers.map(num => num * num);
 console.log(squared); // [1, 4, 9, 16, 25]
-\`\`\`
+```
 
-**Answer:** \`map()\`.
+**Answer:** `map()`.
 
-**Explanation:** \`map()\` calls the callback for each present element and returns a new array of callback results. It does not mutate the original array by itself.
+**Explanation:** `map()` calls the callback for each present element and returns a new array of callback results. It does not mutate the original array by itself.
 
 **Q15. What is the output?**
 
-\`\`\`js
+```js
 const arr = [1, 2, 3, 4, 5];
 arr.length = 3;
 console.log(arr);
-\`\`\`
+```
 
-**Answer:** \`[1, 2, 3]\).
+**Answer:** `[1, 2, 3]\).
 
-**Explanation:** Reducing an array's \`length\` truncates elements at indexes greater than or equal to the new length.
+**Explanation:** Reducing an array's `length` truncates elements at indexes greater than or equal to the new length.
 
 **Q16. What is the output?**
 
-\`\`\`js
+```js
 const arr = [1, 2, 3, 4];
 arr[10] = 5;
 
 console.log(arr.length);
-\`\`\`
+```
 
-**Answer:** \`11\).
+**Answer:** `11\).
 
-**Explanation:** The highest index is 10, so \`length\` becomes 10 + 1. Indexes 4 through 9 are empty slots (holes), not explicitly stored \`undefined\` values.
+**Explanation:** The highest index is 10, so `length` becomes 10 + 1. Indexes 4 through 9 are empty slots (holes), not explicitly stored `undefined` values.
 
 **Q17. What is the resulting array?**
 
-\`\`\`js
+```js
 const obj = { 1: "a", 2: "b", 3: "c" };
 
 const arr = Object.keys(obj)
@@ -1240,32 +1240,32 @@ const arr = Object.keys(obj)
   .reverse();
 
 console.log(arr);
-\`\`\`
+```
 
-**Answer:** \`[3, 2, 1]\).
+**Answer:** `[3, 2, 1]\).
 
-**Explanation:** \`Object.keys()\` returns the keys as strings. \`map(Number)\` converts them to numbers, and \`reverse()\` reverses the array in place.
+**Explanation:** `Object.keys()` returns the keys as strings. `map(Number)` converts them to numbers, and `reverse()` reverses the array in place.
 
 #### 5. Objects and references
 
 **Q18. What is the output?**
 
-\`\`\`js
+```js
 const x = { foo: "bar" };
 const y = Object.assign({}, x);
 
 y.foo = "baz";
 
 console.log(x.foo);
-\`\`\`
+```
 
-**Answer:** \`"bar"\).
+**Answer:** `"bar"\).
 
-**Explanation:** \`Object.assign({}, x)\` creates a new top-level object. The \`foo\` property contains a primitive string, so updating it on the copy does not change the original. Nested object values would still be shared because the copy is shallow.
+**Explanation:** `Object.assign({}, x)` creates a new top-level object. The `foo` property contains a primitive string, so updating it on the copy does not change the original. Nested object values would still be shared because the copy is shallow.
 
 **Q19. What is the output?**
 
-\`\`\`js
+```js
 let a = { x: 1 };
 let b = a;
 
@@ -1273,66 +1273,66 @@ a.x = 2;
 b = { x: 3 };
 
 console.log(a.x);
-\`\`\`
+```
 
-**Answer:** \`2\).
+**Answer:** `2\).
 
-**Explanation:** Initially, \`a\` and \`b\` reference the same object. Reassigning \`b\` to a new object does not change the object still referenced by \`a\`.
+**Explanation:** Initially, `a` and `b` reference the same object. Reassigning `b` to a new object does not change the object still referenced by `a`.
 
 **Q20. How do you preserve previous and current states of nested objects without modifying the original?**
 
-**Answer:** Use a deep clone such as \`structuredClone()\` for supported values. \`JSON.parse(JSON.stringify(value))\` is an option only for JSON-compatible data.
+**Answer:** Use a deep clone such as `structuredClone()` for supported values. `JSON.parse(JSON.stringify(value))` is an option only for JSON-compatible data.
 
-**Explanation:** Shallow copies such as object spread and \`Object.assign()\` leave nested object references shared. JSON cloning has limitations: it does not preserve values such as \`undefined\`, functions, symbols, \`Map\` or \`Set\`; it converts dates to strings and cannot handle circular references or \`BigInt\`. \`structuredClone()\` supports more built-in data types, but cannot clone every JavaScript value (for example, functions).
+**Explanation:** Shallow copies such as object spread and `Object.assign()` leave nested object references shared. JSON cloning has limitations: it does not preserve values such as `undefined`, functions, symbols, `Map` or `Set`; it converts dates to strings and cannot handle circular references or `BigInt`. `structuredClone()` supports more built-in data types, but cannot clone every JavaScript value (for example, functions).
 
 #### 6. JavaScript types and operators
 
 **Q21. What is the output?**
 
-\`\`\`js
+```js
 function MyClass() {}
 
 const instance = new MyClass();
 
 console.log(typeof instance);
 console.log(instance instanceof MyClass);
-\`\`\`
+```
 
 **Answer:**
-\`\`\`text
+```text
 object
 true
-\`\`\`
+```
 
-**Explanation:** Instances created with \`new\` are objects. \`instanceof\` checks whether \`MyClass.prototype\` appears in the instance's prototype chain.
+**Explanation:** Instances created with `new` are objects. `instanceof` checks whether `MyClass.prototype` appears in the instance's prototype chain.
 
 **Q22. What is the result?**
 
-\`\`\`js
+```js
 let x;
 x = (y = 3) && (z = 4);
-\`\`\`
+```
 
-**Answer:** In a non-strict classic script: \`x = 4\`, \`y = 3\), \`z = 4\).
+**Answer:** In a non-strict classic script: `x = 4`, `y = 3\), `z = 4\).
 
-**Explanation:** Assignment expressions evaluate to the assigned value. Since \`3\` is truthy, \`&&\` evaluates the second assignment and returns \`4\`, which is assigned to \`x\`.
+**Explanation:** Assignment expressions evaluate to the assigned value. Since `3` is truthy, `&&` evaluates the second assignment and returns `4`, which is assigned to `x`.
 
-**Strict-mode caveat:** In strict mode (including ES modules), assigning to undeclared \`y\` throws a \`ReferenceError\`. Evaluation stops there; \`z\` and \`x\` are not assigned by this statement.
+**Strict-mode caveat:** In strict mode (including ES modules), assigning to undeclared `y` throws a `ReferenceError`. Evaluation stops there; `z` and `x` are not assigned by this statement.
 
 **Q23. What happens here?**
 
-\`\`\`js
+```js
 function sample(a, b) {
   arguments[1] = 5;
   console.log(b);
 }
 
 sample(1, 2);
-\`\`\`
+```
 
-**Answer:** \`5\) in non-strict mode for this ordinary function with a simple parameter list.
+**Answer:** `5\) in non-strict mode for this ordinary function with a simple parameter list.
 
-**Explanation:** In this specific case, the indexed \`arguments\` entry and named parameter \`b\` are mapped to each other. This mapping does not apply in strict mode or to functions with non-simple parameter lists (default, rest or destructured parameters). Arrow functions do not have their own \`arguments\` object.
+**Explanation:** In this specific case, the indexed `arguments` entry and named parameter `b` are mapped to each other. This mapping does not apply in strict mode or to functions with non-simple parameter lists (default, rest or destructured parameters). Arrow functions do not have their own `arguments` object.
 
 ### Advanced runtime and browser-performance questions
 
