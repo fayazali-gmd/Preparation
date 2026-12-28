@@ -35,9 +35,28 @@ A quick brush-up of Node.js concepts. Focus especially on the **bold technical t
 | **Event-driven** | Work is coordinated around events and completion notifications. |
 | **Non-blocking I/O** | Starts I/O and lets JavaScript continue instead of waiting synchronously. |
 | **Event loop** | Coordinates the processing of eligible asynchronous callbacks and other scheduled work. |
+| `setTimeout()` | Schedules a callback in the timers phase after a minimum delay; not an exact timer. |
+| `setImmediate()` | Schedules a callback in the check phase, after the poll phase. |
+| `process.nextTick()` | Runs after the current operation, before the event loop continues; recursive use can starve I/O. |
+| **Microtask** | Promise handlers and `queueMicrotask()` callbacks; processed before the event loop proceeds to other phases. |
+| **Node queue order (CommonJS)** | After current JS: next-tick queue, then Promise/`queueMicrotask` queue; ESM top-level ordering can differ. |
 | **Callback** | A function passed to another function to be called later. |
 | **Promise** | Represents the eventual fulfillment or rejection of an asynchronous operation. |
 | **async/await** | Syntax for writing Promise-based asynchronous code in a sequential style. |
+
+### Node.js scheduling
+
+| API | Where it runs | Recall |
+|---|---|---|
+| `setTimeout(fn, ms)` | Timers phase | After the minimum delay; exact timing is not guaranteed. |
+| `setImmediate(fn)` | Check phase | After the poll phase. |
+| `process.nextTick(fn)` | Next-tick queue | After the current operation, before the event loop continues. |
+| Promise `.then()` / `queueMicrotask()` | Microtask queue | Runs after the current operation; before the event loop moves to another phase. |
+
+- `setTimeout(0)` vs `setImmediate()` from the main module: order is not guaranteed.
+- Inside an I/O callback: `setImmediate()` runs before a `setTimeout(0)` scheduled there.
+- In CommonJS, Node drains `process.nextTick()` before Promise microtasks. ES module top-level ordering can differ.
+- Recursive `process.nextTick()` can starve I/O. Current Node.js docs mark it **Legacy**; prefer `queueMicrotask()` for most userland use cases.
 
 ### Most Important Concept
 
@@ -362,6 +381,10 @@ Node.js
 | What is a callback? | A function passed to another function to be invoked later. |
 | What does a Promise represent? | The eventual fulfillment or rejection of an asynchronous operation. |
 | Does await block the whole JavaScript thread? | No. It pauses the current async function while other work can continue. |
+| What is the difference between `setTimeout()` and `setImmediate()`? | `setTimeout()` runs in the timers phase after a minimum delay; `setImmediate()` runs in the check phase after polling. Their order from the main module is not guaranteed. |
+| What does `process.nextTick()` do? | Runs its callback after the current operation but before the event loop continues. Recursive use can starve I/O. |
+| What is a microtask in Node.js? | A callback such as a Promise handler or `queueMicrotask()` callback, processed before the event loop proceeds to other phases. |
+| Which is preferred for most new userland deferrals: `process.nextTick()` or `queueMicrotask()`? | `queueMicrotask()`; Node.js documents `process.nextTick()` as Legacy. |
 
 
 | What does REST stand for? | Representational State Transfer. |
@@ -621,6 +644,14 @@ The manifest declares ranges; the lockfile records the resolved versions. Test u
 8. **Does await make asynchronous code blocking?**
 
    No. **await** pauses the execution of the current async function until the awaited Promise settles. It does not block the entire JavaScript thread; other eligible work can continue.
+
+9. **What is the difference between `setTimeout()`, `setImmediate()` and `process.nextTick()`?**
+
+   `setTimeout()` schedules a callback in the timers phase after a minimum delay. `setImmediate()` schedules it in the check phase after polling. `process.nextTick()` runs after the current JavaScript operation but before the event loop continues. The order between `setTimeout(0)` and `setImmediate()` is not guaranteed when scheduled from the main module.
+
+10. **What is a microtask, and how is it different from `process.nextTick()`?**
+
+   Promise handlers and `queueMicrotask()` callbacks use Node's microtask queue. `process.nextTick()` uses a separate next-tick queue. In CommonJS, Node drains the next-tick queue before the microtask queue; top-level ordering can differ in ES modules. Prefer `queueMicrotask()` for most new userland code.
 
 
 
