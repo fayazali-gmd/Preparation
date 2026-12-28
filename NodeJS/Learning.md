@@ -125,6 +125,69 @@ A simplified mental model:
 
 **Important clarification:** Saying "Node.js uses one main thread" is a useful starting model, not the whole threading story. Some work is delegated to the operating system or libuv's worker pool, and Node.js also provides options such as worker threads for parallel JavaScript execution.
 
+### Node.js Scheduling: Timers, Immediates and Microtasks
+
+Node.js provides several ways to schedule a callback. They run at different points in the event-loop cycle, so they are not interchangeable.
+
+| API | When the callback runs | Important detail |
+|---|---|---|
+| `setTimeout(callback, delay)` | In the **timers phase**, once the minimum delay has elapsed and the event loop can process it. | The delay is a threshold, not an exact execution time. `setTimeout(callback, 0)` is not immediate. |
+| `setImmediate(callback)` | In the **check phase**, after the poll phase in an event-loop iteration. | Useful for running after I/O callbacks handled during polling. |
+| `process.nextTick(callback)` | After the current JavaScript operation/call stack completes, before the event loop continues. | Uses Node's separate next-tick queue; recursive scheduling can starve I/O. |
+| Promise / `queueMicrotask(callback)` | In the **microtask queue**, after the current operation and before the event loop moves on to other work. | Promise `.then()`, `.catch()` and `.finally()` handlers are microtasks. |
+
+#### Key differences
+
+- **`setTimeout()`** schedules work for the timers phase after a minimum delay. Even a zero delay waits for the current synchronous work to finish and for the event loop to reach the timer callback.
+- **`setImmediate()`** schedules work for the check phase, which follows the poll phase. It is commonly used when code should continue after the current I/O polling work.
+- **`process.nextTick()`** is not an event-loop phase. Node drains its next-tick queue after the current JavaScript operation completes and before allowing the event loop to continue.
+- **Microtasks** include Promise reaction callbacks and callbacks scheduled with `queueMicrotask()`. In CommonJS execution, Node processes the next-tick queue before the Promise/`queueMicrotask` queue. Top-level ordering can differ in ES modules because module evaluation itself uses the microtask queue.
+
+#### Is the order of `setTimeout(0)` and `setImmediate()` guaranteed?
+
+No. When both are scheduled from the main module, either callback may run first. When both are scheduled inside an I/O callback, `setImmediate()` normally runs first because it is handled in the check phase after polling.
+
+```js
+const fs = require("node:fs");
+
+console.log("start");
+
+process.nextTick(() => console.log("nextTick"));
+Promise.resolve().then(() => console.log("Promise microtask"));
+queueMicrotask(() => console.log("queueMicrotask"));
+
+setTimeout(() => console.log("timeout"), 0);
+setImmediate(() => console.log("immediate"));
+
+console.log("end");
+
+// CommonJS: start, end, nextTick, Promise microtask, queueMicrotask,
+// then timeout and immediate (either order).
+
+fs.readFile(__filename, () => {
+  setTimeout(() => console.log("timeout inside I/O"), 0);
+  setImmediate(() => console.log("immediate inside I/O"));
+  // immediate inside I/O runs before timeout inside I/O.
+});
+```
+
+#### Important warning about `process.nextTick()`
+
+`process.nextTick()` callbacks are drained before the event loop continues. Scheduling another `process.nextTick()` from inside each callback can keep the queue non-empty and prevent I/O from being processed (**I/O starvation**).
+
+```js
+function repeatForever() {
+  process.nextTick(repeatForever);
+}
+
+// Do not run this example in a real application:
+// repeatForever();
+```
+
+**Modern guidance:** Current Node.js documentation marks `process.nextTick()` as **Legacy** and recommends `queueMicrotask()` for most userland use cases. Use `process.nextTick()` only when its Node-specific behaviour is specifically needed.
+
+**Memory cue:** `nextTick` = after current operation; Promise/`queueMicrotask` = microtask queue; `setTimeout` = timers phase; `setImmediate` = check phase.
+
 ### Asynchronous Patterns
 
 Node.js code commonly uses callbacks, Promises and async/await to handle asynchronous operations.
