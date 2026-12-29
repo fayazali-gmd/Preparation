@@ -476,7 +476,7 @@ JavaScript
 | Can a `const` object's properties change? | Yes. The binding cannot be reassigned, but the object can be mutated. |
 | What is the output of `console.log(arr[1] = 99)`? | `99`. An assignment expression evaluates to the assigned value. |
 | Why does changing `arr[1]` work when `arr` is declared with `const`? | `const` prevents rebinding the variable, not mutating the array object. |
-| What does `typeof null` return? | `"object"`, due to a historical quirk. |
+| **Q18. What is the result of `typeof null` in JavaScript?** | **A — `"object"`**. This is a historical JavaScript quirk; `null` itself is a primitive value. |
 | What does a declared `let value;` contain initially? | `undefined`. |
 | Can `const` be declared without an initial value? | No. A `const` declaration must be initialized. |
 | What is the difference between `null` and `undefined`? | `undefined` commonly represents an unassigned/absent value; `null` is an intentional absence. |
