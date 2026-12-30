@@ -10,6 +10,7 @@ Quick revision of the Angular concepts from the supplied notes, with corrections
 - [Forms, DI and HTTP](#forms-di-and-http)
 - [Routing and dynamic views](#routing-and-dynamic-views)
 - [NgRx and RxJS](#ngrx-and-rxjs)
+- [Updating an input on button click](#updating-an-input-on-button-click)
 - [Security and interview recall](#security-and-interview-recall)
 
 ---
@@ -196,6 +197,8 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 - **CORS:** Browser-enforced cross-origin response policy controlled by server response headers.
 - **Development proxy:** Can route frontend development requests through the dev server to avoid local CORS setup.
 - **Build outputs:** inline.bundle.js, vendor.bundle.js and similar names are legacy/build-tool-specific, not universal.
+
+## Security and interview recall
 
 ### Quick interview questions
 
