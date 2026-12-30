@@ -7,6 +7,11 @@ Topic-wise Angular notes based on the supplied material, with version-aware corr
 | Topic | Topics covered |
 |---|---|
 | [Standalone Components and Control Flow](#standalone-components-and-control-flow) | Standalone components, template control flow and version notes. |
+| [Angular Template Data Binding](#angular-template-data-binding) | Interpolation, property, attribute, event and two-way binding. |
+| [CSS Class and Style Binding](#css-class-and-style-binding) | Class/style bindings, ngClass and ngStyle. |
+| [Built-in Angular Pipes](#built-in-angular-pipes) | lowercase, uppercase, date, currency and percent. |
+| [Structural Directives and Built-in Control Flow](#structural-directives-and-built-in-control-flow) | Legacy *ngIf/*ngFor/*ngSwitch and modern @if/@for/@switch. |
+| [Component Inputs, Outputs and Host Bindings](#component-inputs-outputs-and-host-bindings) | Parent/child communication and host bindings. |
 | [Signals and Change Detection](#signals-and-change-detection) | Signals, computed state, effects and zoneless change detection. |
 | [Deferred Loading and Hydration](#deferred-loading-and-hydration) | @defer, SSR and hydration. |
 | [Version-Specific Angular Features](#version-specific-angular-features) | Release-dependent APIs and status notes. |
@@ -15,7 +20,7 @@ Topic-wise Angular notes based on the supplied material, with version-aware corr
 | [Angular Forms](#angular-forms) | Template-driven, reactive forms, controls, validators and observables. |
 | [Dependency Injection](#dependency-injection) | Injectable services, providers, tokens and hierarchical injectors. |
 | [HttpClient](#httpclient) | HTTP methods, configuration, headers, parameters and errors. |
-| [Routing and ViewContainerRef](#routing-and-viewcontainerref) | Navigation, guards and dynamic views. |
+| [Routing and ViewContainerRef](#routing-and-viewcontainerref) | Router outlets, named outlets, path/query/matrix parameters, fragments, guards and dynamic views. |
 | [NgRx](#ngrx) | Store, actions, reducers, selectors, effects and entities. |
 | [RxJS](#rxjs) | Common operators, combination operators and Subject types. |
 | [Security and Browser Integration](#security-and-browser-integration) | TLS/HTTPS, CORS and build-output notes. |
@@ -70,6 +75,202 @@ Angular 17 introduced built-in template control flow.
 - @switch selects a block based on an expression.
 
 The older *ngIf and *ngFor directives remain in existing applications, but built-in control flow is the modern template syntax.
+
+
+## Angular Template Data Binding
+
+Data binding connects component data and template elements. Angular updates the rendered UI when the bound values change.
+
+### Interpolation
+
+Use double curly braces to display a component value as text.
+
+    <h2>{{ title }}</h2>
+
+Interpolation is commonly used for text content. Angular converts the expression result to a string.
+
+### Property binding
+
+Use square brackets to set a DOM property or a child component input.
+
+    <input [value]="userName" />
+    <button [disabled]="isSaving">Save</button>
+    <app-user-card [user]="selectedUser" />
+
+The expression on the right is evaluated by Angular. Property binding updates the target property as the component value changes.
+
+### Attribute binding
+
+Use the attr. prefix when you need to set an HTML attribute rather than a DOM property.
+
+    <button [attr.aria-label]="saveLabel">Save</button>
+    <td [attr.colspan]="columnSpan">Details</td>
+
+This is especially useful for ARIA and certain attributes that do not have a corresponding DOM property.
+
+### Event binding
+
+Use parentheses to listen for a DOM or component event.
+
+    <button (click)="save()">Save</button>
+    <input (input)="onNameInput($event)" />
+
+Component:
+
+    onNameInput(event: Event): void {
+      this.userName = (event.target as HTMLInputElement).value;
+    }
+
+The special $event variable provides the event object to the handler.
+
+### Two-way binding
+
+Two-way binding combines a property update with a corresponding event update.
+
+    <input [(ngModel)]="userName" />
+
+This syntax is commonly called "banana in a box". For ngModel, import FormsModule in the standalone component or the relevant NgModule. For larger forms, reactive forms are another strong option.
+
+A two-way binding can also be understood as a property binding plus an event binding that writes the changed value back to the component.
+
+### Binding summary
+
+| Binding | Syntax | Purpose |
+|---|---|---|
+| Interpolation | {{ value }} | Display dynamic text. |
+| Property | [value]="value" | Set a DOM property or component input. |
+| Attribute | [attr.aria-label]="label" | Set an HTML attribute. |
+| Event | (click)="save()" | Respond to an event. |
+| Two-way | [(ngModel)]="name" | Keep a form value and component property synchronized. |
+
+## CSS Class and Style Binding
+
+Angular supports direct class and style bindings on template elements.
+
+### Class binding
+
+    <p [class.active]="isActive">Status</p>
+    <p [class]="classNames">Status</p>
+    <p [class]="{ active: isActive, disabled: isDisabled }">Status</p>
+    <p [class]="['card', 'highlight']">Status</p>
+
+A property-specific binding such as [class.active] adds or removes that class based on a truthy/falsy expression. The [class] binding accepts a string, array or object.
+
+### Style binding
+
+    <p [style.color]="textColor">Styled text</p>
+    <div [style.width.px]="width">Content</div>
+    <section [style]="sectionStyles">Section</section>
+
+The unit suffix, such as .px, lets Angular append the unit when setting a numeric style value.
+
+### ngClass and ngStyle
+
+The supplied cheat sheet shows these directive forms:
+
+    <p [ngClass]="'first second'">Text</p>
+    <p [ngClass]="['first', 'second']">Text</p>
+    <p [ngClass]="{ first: isFirst, second: isSecond }">Text</p>
+
+    <p [ngStyle]="{ color: textColor, 'font-size.px': fontSize }">
+      Text
+    </p>
+
+NgClass and NgStyle are still present in Angular APIs, but current Angular best-practice guidance prefers native [class], [class.someClass], [style] and [style.someProperty] bindings for ordinary use. Treat the directive syntax as useful when maintaining existing code or when its specific features are needed.
+
+## Built-in Angular Pipes
+
+A **pipe** transforms a value for display in a template. The pipe operator is a vertical bar (|). Many built-in pipes are locale-aware.
+
+| Pipe | Purpose | Example |
+|---|---|---|
+| lowercase | Converts text to lowercase. | {{ userName | lowercase }} |
+| uppercase | Converts text to uppercase. | {{ userName | uppercase }} |
+| date | Formats a date. | {{ today | date:'medium' }} |
+| currency | Formats a number as currency. | {{ amount | currency:'EUR' }} |
+| percent | Formats a decimal value as a percentage. | {{ ratio | percent:'1.1-2' }} |
+
+Examples:
+
+    <p>{{ userName | lowercase }}</p>
+    <p>{{ userName | uppercase }}</p>
+    <p>{{ today | date:'yyyy-MM-dd' }}</p>
+    <p>{{ amount | currency:'INR':'symbol':'1.2-2' }}</p>
+    <p>{{ completion | percent:'1.0-0' }}</p>
+
+For percent formatting, a value of 0.5 displays as 50%. The format string controls minimum integer digits and minimum/maximum fraction digits.
+
+Pipes can be chained:
+
+    <p>{{ eventDate | date:'medium' | uppercase }}</p>
+
+In standalone components, import the individual pipe classes you use, such as LowerCasePipe, UpperCasePipe, DatePipe, CurrencyPipe and PercentPipe from @angular/common. CommonModule also exports these pipes for applications using that module.
+
+## Structural Directives and Built-in Control Flow
+
+A structural directive changes the rendered structure of a template, for example by adding, removing or repeating views.
+
+### Legacy structural directive syntax
+
+The following syntax appears frequently in existing Angular projects and in older learning material.
+
+Conditional rendering:
+
+    <p *ngIf="isVisible">This content is visible.</p>
+
+    <p *ngIf="user; else noUser">
+      Welcome, {{ user.name }}
+    </p>
+
+    <ng-template #noUser>
+      <p>No user found.</p>
+    </ng-template>
+
+List rendering:
+
+    <ul>
+      <li *ngFor="let item of items; let i = index">
+        {{ i + 1 }}. {{ item.name }}
+      </li>
+    </ul>
+
+Switch rendering:
+
+    <div [ngSwitch]="status">
+      <p *ngSwitchCase="'ready'">Ready</p>
+      <p *ngSwitchCase="'loading'">Loading</p>
+      <p *ngSwitchDefault>Unknown status</p>
+    </div>
+
+### Modern built-in control flow
+
+Angular introduced built-in control flow blocks in Angular 17:
+
+    @if (isVisible) {
+      <p>This content is visible.</p>
+    } @else {
+      <p>This content is hidden.</p>
+    }
+
+    @for (item of items; track item.id; let i = $index) {
+      <p>{{ i + 1 }}. {{ item.name }}</p>
+    } @empty {
+      <p>No items found.</p>
+    }
+
+    @switch (status) {
+      @case ('ready') {
+        <p>Ready</p>
+      }
+      @case ('loading') {
+        <p>Loading</p>
+      }
+      @default {
+        <p>Unknown status</p>
+      }
+    }
+
+**Version note:** Angular deprecated NgIf, NgFor and NgSwitch starting in Angular 20 and recommends @if, @for and @switch for new code. The older *ngIf, *ngFor and *ngSwitch syntax remains important when reading and maintaining existing applications; check the target Angular version before relying on deprecated APIs.
 
 ## Signals and Change Detection
 
@@ -228,6 +429,97 @@ Examples:
     components!: QueryList<ListItemComponent>;
 
 Content queries inspect content supplied by the parent. View queries inspect the component's own template. Query availability depends on the query type and lifecycle timing.
+
+
+## Component Inputs, Outputs and Host Bindings
+
+### @Input — parent to child
+
+An input lets a parent pass data into a child component.
+
+    // Child component
+    @Input() message = '';
+
+    // Parent template
+    <app-child [message]="parentMessage" />
+
+In newer Angular code, the signal-based input() API is recommended for new components:
+
+    import { input } from '@angular/core';
+
+    message = input<string>('');
+
+Read the input signal using message().
+
+### @Output — child to parent
+
+An output lets a child emit a custom event for its parent to handle.
+
+    import { EventEmitter, Output } from '@angular/core';
+
+    @Output() saved = new EventEmitter<string>();
+
+    notifyParent(): void {
+      this.saved.emit('Saved');
+    }
+
+Parent template:
+
+    <app-child (saved)="onSaved($event)" />
+
+The newer output() function is recommended for new code:
+
+    import { output } from '@angular/core';
+
+    saved = output<string>();
+
+    notifyParent(): void {
+      this.saved.emit('Saved');
+    }
+
+The decorator-based @Input and @Output APIs remain supported, so they are still important for existing code and interviews.
+
+### HostBinding and HostListener
+
+The supplied cheat sheet shows the decorator syntax:
+
+    @HostBinding('class.error')
+    hasError = true;
+
+    @HostListener('click', ['$event'])
+    onClick(event: MouseEvent): void {
+      console.log(event);
+    }
+
+- @HostBinding connects a component/directive class value to a property, class, style or attribute on its host element.
+- @HostListener listens for an event on the host element and calls a class method.
+
+Current Angular guidance prefers the host metadata property for new code:
+
+    @Component({
+      selector: 'app-status',
+      host: {
+        '[class.error]': 'hasError',
+        '(click)': 'onClick($event)'
+      },
+      template: '<ng-content />'
+    })
+    export class StatusComponent {
+      hasError = true;
+
+      onClick(event: MouseEvent): void {
+        console.log(event);
+      }
+    }
+
+The decorators remain useful to recognize in existing code, but prefer host metadata for new host bindings and listeners.
+
+### ContentChild, ContentChildren, ViewChild and ViewChildren
+
+These query APIs were already covered in the Template Composition and Queries section. Remember:
+- ContentChild / ContentChildren query content projected into a component through ng-content.
+- ViewChild / ViewChildren query elements or directives in the component's own template.
+- A component cannot query inside another component's private template as though it were part of its own view.
 
 ## Angular Forms
 
@@ -390,6 +682,67 @@ HttpClient observables are generally cold: the request is sent when the returned
 | Directive used in a template. | Method called from TypeScript. |
 | Useful for declarative links. | Useful for navigation triggered by application logic. |
 | Example: routerLink="/home". | Example: router.navigate(['/home']). |
+
+### RouterOutlet and named outlets
+
+RouterOutlet is a placeholder where Angular inserts the component for the active route.
+
+    <router-outlet></router-outlet>
+
+A page can contain named outlets for secondary route content:
+
+    <router-outlet></router-outlet>
+    <router-outlet name="aux"></router-outlet>
+
+The route configuration targets a named outlet with the outlet property:
+
+    {
+      path: 'chat',
+      component: ChatComponent,
+      outlet: 'aux'
+    }
+
+The default outlet is named primary. Each named outlet should have a unique name.
+
+### Path, query, matrix parameters and fragments
+
+| URL feature | Example | Purpose |
+|---|---|---|
+| Path parameter | /products/42 | Identifies a route resource. |
+| Query parameter | /products?page=2&sort=price | Filtering, sorting and pagination. |
+| Matrix parameter | /products;view=grid | Optional data attached to one URL segment. |
+| Fragment | /products#details | Navigates to an anchor/section. |
+
+RouterLink examples:
+
+    <a [routerLink]="['/products', productId]">Open product</a>
+
+    <a
+      [routerLink]="['/products']"
+      [queryParams]="{ page: 2, sort: 'price' }"
+      fragment="details">
+      Product details
+    </a>
+
+    <!-- Matrix parameters are attached to the preceding route segment. -->
+    <a [routerLink]="['/products', { view: 'grid', category: 'books' }]">
+      Grid view
+    </a>
+
+Read route values through ActivatedRoute:
+
+    import { ActivatedRoute } from '@angular/router';
+    import { inject } from '@angular/core';
+
+    export class ProductComponent {
+      private route = inject(ActivatedRoute);
+
+      productId = this.route.snapshot.paramMap.get('id');
+      page = this.route.snapshot.queryParamMap.get('page');
+      fragment = this.route.snapshot.fragment;
+    }
+
+Use the observable route properties when the same component instance can remain active while parameter values change. Snapshot is a one-time read of the current route state.
 
 ### Route guards
 
