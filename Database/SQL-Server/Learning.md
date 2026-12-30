@@ -5,6 +5,7 @@ Database fundamentals and SQL Server concepts from the supplied notes, with impo
 ## Table of Contents
 
 - [Database Fundamentals](#database-fundamentals)
+- [SQL Command Types](#sql-command-types)
 - [Keys and Constraints](#keys-and-constraints)
 - [Indexes](#indexes)
 - [Views, Procedures, Functions and Triggers](#views-procedures-functions-and-triggers)
@@ -26,6 +27,93 @@ Database fundamentals and SQL Server concepts from the supplied notes, with impo
 | Row / record | One data entry in a table. |
 | View | A saved query exposed as a virtual table (unless an indexed view is used). |
 | Index | Data structure that can speed up lookups, joins and sorting, with storage and write costs. |
+
+## SQL Command Types
+
+SQL statements are commonly grouped by the kind of database operation they perform. This is a learning classification; some references group `SELECT` under DML rather than listing DQL separately.
+
+| Category | Full form | Purpose | Common commands |
+|---|---|---|---|
+| DDL | Data Definition Language | Defines or changes database objects and schema. | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` |
+| DML | Data Manipulation Language | Inserts, changes or removes table data. | `INSERT`, `UPDATE`, `DELETE`, `MERGE` |
+| DQL | Data Query Language | Retrieves data. | `SELECT` |
+| DCL | Data Control Language | Controls permissions and access. | `GRANT`, `REVOKE` |
+| TCL | Transaction Control Language | Controls transaction boundaries and savepoints. | `BEGIN TRANSACTION`, `COMMIT`, `ROLLBACK`, `SAVE TRANSACTION` (SQL Server savepoint syntax) |
+
+### DDL examples
+
+```sql
+CREATE TABLE dbo.Employee
+(
+    EmployeeId int PRIMARY KEY,
+    EmployeeName nvarchar(100) NOT NULL
+);
+
+ALTER TABLE dbo.Employee
+ADD DepartmentId int;
+
+TRUNCATE TABLE dbo.Employee;
+
+DROP TABLE dbo.Employee;
+```
+
+In SQL Server, renaming an object is commonly done with the system stored procedure `sp_rename`; it is not a standalone `RENAME TABLE` statement.
+
+### DML and DQL examples
+
+```sql
+INSERT INTO dbo.Employee (EmployeeId, EmployeeName)
+VALUES (1, N'Ana');
+
+UPDATE dbo.Employee
+SET EmployeeName = N'Anaya'
+WHERE EmployeeId = 1;
+
+DELETE FROM dbo.Employee
+WHERE EmployeeId = 1;
+
+SELECT EmployeeId, EmployeeName
+FROM dbo.Employee;
+```
+
+### DCL examples
+
+```sql
+GRANT SELECT ON dbo.Employee TO ReportingUser;
+REVOKE SELECT ON dbo.Employee FROM ReportingUser;
+```
+
+### TCL example in SQL Server
+
+```sql
+BEGIN TRANSACTION;
+
+UPDATE dbo.Account
+SET Balance = Balance - 100
+WHERE AccountId = 1;
+
+SAVE TRANSACTION BeforeSecondUpdate;
+
+UPDATE dbo.Account
+SET Balance = Balance + 100
+WHERE AccountId = 2;
+
+-- Commit the complete transaction:
+COMMIT TRANSACTION;
+
+-- Or, to undo all uncommitted work:
+-- ROLLBACK TRANSACTION;
+
+-- To undo only to a savepoint before committing:
+-- ROLLBACK TRANSACTION BeforeSecondUpdate;
+```
+
+**Important distinctions:**
+- `DELETE` removes rows and can use a `WHERE` clause.
+- `TRUNCATE TABLE` removes all rows from a table and does not accept a `WHERE` clause.
+- `DROP TABLE` removes the table object itself.
+- `TRUNCATE` is commonly taught as DDL, although exact classification conventions vary across materials.
+- SQL Server uses `SAVE TRANSACTION savepoint_name` to mark a savepoint; rollback to it with `ROLLBACK TRANSACTION savepoint_name`.
 
 ## Keys and Constraints
 
