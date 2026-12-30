@@ -124,6 +124,7 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 | `map()` | Transform into a new array. | No |
 | `filter()` | Keep matching elements. | No |
 | `find()` | First matching element. | No |
+| `includes()` | Checks whether an element is present; returns a Boolean. | No |
 | `reduce()` | Accumulate to one value. | No (unless callback mutates) |
 | `forEach()` | Run side-effect callback; returns undefined. | No (unless callback mutates) |
 | `sort()` | Sort in place; default order is string-based. | Yes |
