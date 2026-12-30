@@ -20,10 +20,13 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 
 A JavaScript engine processes and executes JavaScript code. An engine is not the whole browser.
 
+The browser also provides host features such as the DOM, rendering, networking and Web APIs. Node.js embeds V8 and adds server-side APIs; V8 alone is not a complete browser or Node.js runtime.
+
 | Engine | Common environment |
 |---|---|
-| V8 | Chrome and Node.js |
-| SpiderMonkey | Firefox |
+| V8 | Chromium-based browsers such as Chrome and Edge; also Node.js and other runtimes. |
+| SpiderMonkey | Firefox. |
+| JavaScriptCore (JSC) | Safari and WebKit-based environments. |
 
 #### Parsing, AST and execution flow
 
@@ -44,9 +47,41 @@ Parsing and execution are distinct stages; the engine does not simply execute ea
 
 Modern JavaScript engines combine interpretation and compilation techniques. JavaScript is not accurately described as only interpreted or only compiled.
 
-In V8, **Ignition** is the interpreter and **TurboFan** is the optimizing compiler.
+In V8, JavaScript execution uses a **tiered pipeline**, not just one interpreter and one optimizing compiler.
 
-**Hot code** is code that executes frequently. Engines can observe runtime behaviour and optimize frequently executed paths.
+| Component | Role |
+|---|---|
+| Ignition | Interpreter that executes V8 bytecode. |
+| Sparkplug | Fast, non-optimizing baseline compiler that turns bytecode into machine code. |
+| Maglev | Mid-tier optimizing JIT compiler; balances compilation speed and optimized execution. |
+| TurboFan | Top-tier optimizing compiler used for more aggressively optimized code. |
+
+A simplified mental model is:
+
+```text
+JavaScript source
+      |
+   Parsing
+      |
+   Bytecode
+      |
+ Ignition interpreter
+      |
+ Runtime feedback / hot code detection
+      |
+ Sparkplug baseline compilation
+      |
+ Maglev mid-tier optimization
+      |
+ TurboFan top-tier optimization (when appropriate)
+```
+
+This is a conceptual overview, not a promise that every function always passes through every tier in this exact sequence. The engine makes tiering decisions based on runtime behaviour, execution counts, feedback, platform and heuristics.
+
+**Crankshaft** was an older V8 optimizing compiler and is no longer part of the modern JavaScript execution pipeline. Do not describe it as a current partner of TurboFan.
+
+**Hot code** is code that executes frequently. V8 can collect runtime feedback, including observed types and object shapes, and use it to specialize frequently executed code. Optimizations may be speculative; if an assumption becomes invalid, V8 can deoptimize and resume through a more general path.
+
 
 ```js
 function add(a, b) {
@@ -698,6 +733,33 @@ const number2 = +text;        // 15 (unary plus)
 - Unary plus (`+value`) performs numeric conversion in a concise form.
 - `value + ""` works through implicit string coercion, but is less clear than String(value).
 
+### Boolean conversion and truthy/falsy values
+
+Use `Boolean(value)` or the double-negation operator `!!value` to convert any value to a Boolean.
+
+```js
+console.log(Boolean(1));       // true
+console.log(Boolean(0));       // false
+
+console.log(!!"hello");         // true
+console.log(!!"");              // false
+console.log(!![]);              // true
+console.log(!!{});              // true
+```
+
+JavaScript has a small set of **falsy** values:
+
+- `false`
+- `0`, `-0`, `0n`
+- `""` (empty string)
+- `null`
+- `undefined`
+- `NaN`
+
+All other ordinary values are truthy, including the strings `"false"` and `"0"`, empty arrays `[]` and empty objects `{}`.
+
+**Remember:** `!!value` and `Boolean(value)` perform Boolean conversion. They do not check whether a value is exactly the Boolean literal `true`.
+
 ### Number conversion edge cases
 
 ```js
@@ -767,6 +829,33 @@ Bitwise operators work on the 32-bit integer representation of numeric operands 
 | `<<` | Left shift | Shifts left; zero bits enter from the right. |
 | `>>` | Signed right shift | Shifts right while preserving the sign bit. |
 | `>>>` | Zero-fill right shift | Shifts right while filling from the left with zeros. |
+
+#### Truncating a floating-point number
+
+Use `Math.trunc()` when you want to remove the fractional part by rounding toward zero.
+
+```js
+console.log(Math.trunc(23.9));  // 23
+console.log(Math.trunc(-23.9)); // -23
+```
+
+The rounding methods behave differently:
+
+| Method | 23.9 | -23.9 | Meaning |
+|---|---:|---:|---|
+| Math.trunc() | 23 | -23 | Removes the fractional part, toward zero. |
+| Math.floor() | 23 | -24 | Rounds down toward negative infinity. |
+| Math.ceil() | 24 | -23 | Rounds up toward positive infinity. |
+| Math.round() | 24 | -24 | Rounds to nearest integer (half values toward +∞). |
+
+The bitwise shortcut `value | 0` also truncates many finite numbers toward zero:
+
+```js
+console.log(23.9 | 0);  // 23
+console.log(-23.9 | 0); // -23
+```
+
+**Avoid using `| 0` as a general number conversion.** Bitwise operators convert the operand to a signed 32-bit integer, so large values can overflow/wrap and values such as `NaN` or `Infinity` convert to zero. Prefer `Math.trunc()` unless you specifically need 32-bit bitwise semantics.
 
 #### Unary and related operators
 
@@ -1599,6 +1688,54 @@ console.log(parsedUser.name); // John
 ```
 
 Use `JSON.stringify()` to serialize supported JavaScript values and `JSON.parse()` to parse valid JSON text. Parsing can throw a `SyntaxError` when the input is invalid.
+
+#### Formatting and filtering JSON output
+
+`JSON.stringify(value, replacer, space)` accepts optional `replacer` and `space` parameters.
+
+**Pretty-print with an indentation value:**
+
+```js
+const data = { alpha: "A", beta: "B" };
+
+console.log(JSON.stringify(data, null, 2));
+```
+
+Output:
+
+```json
+{
+  "alpha": "A",
+  "beta": "B"
+}
+```
+
+The third argument can also be a tab string:
+
+```js
+JSON.stringify(data, null, "\t");
+```
+
+**Replacer array:** include only the listed property names.
+
+```js
+const user = { id: 1, name: "Ava", password: "secret" };
+
+console.log(JSON.stringify(user, ["id", "name"], 2));
+// Includes id and name; omits password.
+```
+
+**Replacer function:** transform or omit values during serialization.
+
+```js
+const safeJson = JSON.stringify(user, (key, value) => {
+  if (key === "password") return undefined;
+  return value;
+}, 2);
+```
+
+Use the replacer carefully: returning `undefined` omits an object property (or produces `null` for an array slot). JSON.stringify also omits function-valued and undefined-valued object properties by default.
+
 
 ### Promises and `fetch()`
 
@@ -2581,6 +2718,24 @@ The bound function remembers the supplied **object reference**. This is useful w
 | `call()` | Invokes immediately | Passed individually |
 | `apply()` | Invokes immediately | Passed as an array or array-like value |
 | `bind()` | Returns a new bound function | Passed individually when the bound function is called; optional arguments can also be preset |
+
+##### `this` in DOM event handlers
+
+For a listener registered with `addEventListener()`, a normal function listener receives the element as `this` (the same element as `event.currentTarget`). An arrow function does not create its own `this`; it captures `this` from the surrounding scope.
+
+```js
+button.addEventListener("click", function (event) {
+  console.log(this === event.currentTarget); // true
+});
+
+button.addEventListener("click", (event) => {
+  // this is inherited from the surrounding scope,
+  // not automatically set to the button.
+  console.log(event.currentTarget === button); // true
+});
+```
+
+Avoid generalizing that every event callback gets the event element as `this`; the behaviour depends on the event registration and function form.
 
 A practical checklist for an ordinary function call:
 
