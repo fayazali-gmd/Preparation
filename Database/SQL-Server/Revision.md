@@ -1,0 +1,128 @@
+# SQL Server Revision Handbook
+
+Quick reference for SQL Server database concepts and interview questions.
+
+## Table of Contents
+
+- [Core Terms](#core-terms)
+- [Indexes, Joins and Transactions](#indexes-joins-and-transactions)
+- [Identity and Temporary Data](#identity-and-temporary-data)
+- [Interview Questions](#interview-questions)
+
+---
+
+## Core Terms
+
+| Term | Remember |
+|---|---|
+| Database | Organized collection of data. |
+| Table | Rows and columns. |
+| Column | Attribute with a data type. |
+| Row | One record. |
+| Primary key | Uniquely identifies a row; key columns cannot be NULL. |
+| Foreign key | Enforces a relationship to a referenced key. |
+| UNIQUE | Enforces unique values/key combinations. |
+| CHECK | Enforces a Boolean condition. |
+| View | Saved query exposed as a virtual table. |
+| Stored procedure | Reusable server-side routine. |
+| Function | Returns a scalar value or table. |
+| Trigger | Runs automatically for configured database events. |
+| Normalization | Organizes data to reduce redundancy and anomalies. |
+
+## Indexes, Joins and Transactions
+
+### Clustered vs Nonclustered index
+
+| Clustered | Nonclustered |
+|---|---|
+| Leaf level contains data rows. | Separate structure with keys and row locators. |
+| One per table at most. | Multiple can exist. |
+| Organizes rowstore data by clustered key. | Adds another access path. |
+
+An index improves some reads but adds storage and write overhead.
+
+### Join types
+
+| Join | Recall |
+|---|---|
+| INNER | Matching rows from both sides. |
+| LEFT | All left rows plus matching right rows. |
+| RIGHT | All right rows plus matching left rows. |
+| FULL OUTER | All rows from both sides, matched where possible. |
+
+### ACID
+
+- **Atomicity:** All or nothing.
+- **Consistency:** Rules/constraints remain satisfied.
+- **Isolation:** Controls concurrent transaction interference.
+- **Durability:** Committed changes persist.
+
+## Identity and Temporary Data
+
+| Function | Scope |
+|---|---|
+| @@IDENTITY | Current session, any scope (trigger can affect it). |
+| SCOPE_IDENTITY() | Current session and current scope. |
+| IDENT_CURRENT('table') | Specific table, any session and scope. |
+| IDENTITY(type, seed, increment) | Adds identity column in SELECT INTO; not a retrieval function. |
+
+Prefer SCOPE_IDENTITY() over @@IDENTITY for the common same-scope insert pattern. For multi-row inserts, consider OUTPUT.
+
+### Temporary table vs table variable
+
+| Temp table | Table variable |
+|---|---|
+| #local or ##global name. | @name. |
+| Stored in tempdb. | Can also use tempdb; not guaranteed memory-only. |
+| Supports statistics and indexes. | Has more limited statistics; keys/indexes are supported. |
+| Often useful for larger or complex intermediate sets. | Often useful for smaller/self-contained sets; benchmark. |
+
+STRING_AGG concatenates values from rows into a delimited string. Use WITHIN GROUP (ORDER BY ...) when deterministic ordering is required.
+
+## Interview Questions
+
+1. **What is a primary key?**  
+   A column or column combination that uniquely identifies rows and does not allow NULL key values.
+
+2. **What is a foreign key?**  
+   A constraint that enforces a relationship to a referenced key in another or the same table.
+
+3. **What is an index?**  
+   A data structure that can improve data access, at the cost of storage and additional work on writes.
+
+4. **What is the difference between clustered and nonclustered indexes?**  
+   A clustered rowstore index has the data rows at its leaf level and defines their organization by key; a nonclustered index is a separate structure with keys and row locators.
+
+5. **How many clustered indexes can a table have?**  
+   At most one.
+
+6. **What is the difference between a view and a stored procedure?**  
+   A view exposes a query as a virtual table; a stored procedure is an executable routine that can accept parameters and perform multiple operations.
+
+7. **What is normalization?**  
+   Organizing relational data to reduce redundancy and insert/update/delete anomalies.
+
+8. **What are ACID properties?**  
+   Atomicity, Consistency, Isolation and Durability.
+
+9. **What is the difference between @@IDENTITY and SCOPE_IDENTITY()?**  
+   @@IDENTITY is session-wide across scopes; SCOPE_IDENTITY() is limited to the current session and scope.
+
+10. **What does IDENT_CURRENT('table') return?**  
+    The last identity value generated for that table, regardless of session or scope.
+
+11. **What is the IDENTITY() function used for?**  
+    It adds an identity column in a SELECT INTO operation; it does not retrieve a generated identity value.
+
+12. **Where are temporary tables stored?**  
+    In tempdb.
+
+13. **What is the difference between #temp and ##temp?**  
+    #temp is local to the creating session; ##temp can be visible to other sessions and is dropped according to global temp-table lifetime rules.
+
+14. **Are table variables always stored in memory?**  
+    No. They can use tempdb; performance and cardinality behaviour depend on the SQL Server version, compatibility level and query.
+
+15. **What does STRING_AGG do?**  
+    Concatenates values from multiple rows into a delimited string, optionally ordered with WITHIN GROUP.
+
