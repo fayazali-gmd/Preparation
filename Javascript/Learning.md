@@ -856,6 +856,10 @@ Arrays provide methods for adding, removing, searching, transforming and aggrega
 | `find()` | Return the first matching element. | No |
 | `findIndex()` | Return the index of the first matching element, or -1 if none matches. | No |
 | `at()` | Return the element at an index; negative indexes count from the end. | No |
+| `lastIndexOf()` | Return the last index of a matching value, or -1 if absent. | No |
+| `every()` | Return true when every present element passes the predicate. | No |
+| `some()` | Return true when at least one present element passes the predicate. | No |
+| `reverse()` | Reverse the elements in place. | Yes |
 | `filter()` | Return all elements that pass a predicate. | No |
 | `map()` | Transform each element into a new array. | No |
 | `forEach()` | Run a callback for each present element. | No (unless callback mutates data) |
@@ -880,6 +884,9 @@ const doubled = values.map(value => value * 2);
 const firstOverThree = values.find(value => value > 3);
 const firstEvenIndex = values.findIndex(value => value % 2 === 0); // 1
 const lastValue = values.at(-1); // 5
+const hasEven = values.some(value => value % 2 === 0); // true
+const allPositive = values.every(value => value > 0); // true
+const reversed = [...values].reverse(); // copy first to avoid mutating values
 const total = values.reduce((sum, value) => sum + value, 0);
 ```
 
