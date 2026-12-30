@@ -6,7 +6,7 @@ Topic-wise notes for JavaScript interview preparation. Concepts, examples and di
 
 | Topic | Topics covered |
 |---|---|
-| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, ES6 syntax, destructuring, strings, operators, coercion, arrays, objects, memory, iteration, tooling and debugging. |
+| [JavaScript Foundations](#javascript-foundations) | ECMAScript, engines, parsing, JIT, variables, ES6 syntax, conversions, destructuring, array methods, Set, Array.from, objects, memory, iteration, tooling and debugging. |
 | [DOM and Browser Events](#dom-and-browser-events) | DOM selection, live/static collections, element updates, content APIs, event propagation, delegation, debouncing and throttling. |
 | [Execution and Functions](#execution-and-functions) | `typeof`, scope, closures, function forms, pure functions, `this`, constructors, rest/spread, generators, event loop, callbacks, Promises, Fetch API and `async`/`await`. |
 
@@ -466,6 +466,18 @@ console.log(third); // 30
 console.log(rest);  // [40]
 ```
 
+Swapping two variables without a temporary variable:
+
+```js
+let a = 1;
+let b = 2;
+
+[a, b] = [b, a];
+
+console.log(a); // 2
+console.log(b); // 1
+```
+
 #### Object destructuring
 
 Object destructuring matches property names rather than positions. It can also rename properties and provide defaults.
@@ -603,6 +615,49 @@ console.log(5 === "5"); // false (different types)
 ```
 
 The `+` operator can concatenate strings or add numbers. Other arithmetic operators generally convert operands to numbers. Understand the coercion rules rather than assuming every operator behaves the same way.
+
+#### Explicit type conversion
+
+**Explicit conversion** means intentionally converting a value from one type to another.
+
+Number to string:
+
+```js
+const number = 4;
+
+const text1 = number.toString(); // "4"
+const text2 = String(number);    // "4"
+const text3 = number + "";       // "4" (implicit coercion)
+```
+
+String to number:
+
+```js
+const text = "15";
+
+const number1 = Number(text); // 15
+const number2 = +text;        // 15 (unary plus)
+```
+
+- `String(value)` is a clear general-purpose conversion to string.
+- `value.toString()` calls a method on the value; null and undefined do not have this method.
+- `Number(value)` explicitly converts a value to a number.
+- Unary plus (`+value`) performs numeric conversion in a concise form.
+- `value + ""` works through implicit string coercion, but is less clear than String(value).
+
+### Number conversion edge cases
+
+```js
+Number("42");      // 42
+Number("42px");    // NaN
+Number("");        // 0
+Number("   ");     // 0
+Number(null);      // 0
+Number(undefined); // NaN
++"3.5";            // 3.5
+```
+
+Use `parseInt(text, 10)` or `parseFloat(text)` when you intentionally want to parse a numeric prefix from text such as `"42px"`. Use `Number()` when the entire input should represent a valid number. Check `Number.isNaN()` when validating conversion results.
 
 #### Abstract equality and strict equality
 
@@ -805,6 +860,39 @@ console.log(8 in sparse); // false
 ```
 
 A hole is not the same as an explicit `undefined` element. Many array iteration methods such as `map()` skip holes, while methods such as `includes()` treat a hole as `undefined`.
+
+### Array.from() as a mapping alternative
+
+`Array.from()` creates a new array from an iterable or array-like value. Its optional second argument is a mapping function, which is applied to each element as the new array is created.
+
+```js
+const dogs = [
+  { name: "Rio", age: 2 },
+  { name: "Mac", age: 3 },
+  { name: "Bruno", age: 5 }
+];
+
+const dogNames = Array.from(dogs, ({ name }) => name);
+
+console.log(dogNames); // ["Rio", "Mac", "Bruno"]
+```
+
+For an existing array, `dogs.map(({ name }) => name)` is usually the simpler and more idiomatic choice. `Array.from(iterable, mapFn)` is useful when the input is array-like or iterable and you want to create and transform the result in one step.
+
+### Removing duplicate values with Set
+
+A `Set` stores unique values. Converting an array to a Set and spreading it back into an array removes repeated values while preserving the first-seen insertion order.
+
+```js
+const values = [1, 3, 2, 3, 2, 1, true, false, true, "Ayush", 2, 3];
+
+const uniqueValues = [...new Set(values)];
+
+console.log(uniqueValues);
+// [1, 3, 2, true, false, "Ayush"]
+```
+
+**Important:** Set compares objects by identity/reference, not by their property contents. Two separately created objects such as `{ id: 1 }` and `{ id: 1 }` are still different Set values. For object deduplication by a key, use a Map or another explicit key-based approach.
 
 ### Iteration and object enumeration
 
@@ -2037,6 +2125,52 @@ const person2 = createPerson("Jane", "Doe");
 console.log(person1.getFullName()); // John Doe
 console.log(person2.getFullName()); // Jane Doe
 ```
+
+#### Functional inheritance
+
+**Functional inheritance** is a composition-based pattern in which one factory function creates an object and another function augments that object with additional properties or methods. The added methods can close over variables in the factory function, allowing private data to be retained.
+
+```js
+function createDrink(data) {
+  const that = {
+    name: data.name
+  };
+
+  return that;
+}
+
+function createCoffee(data) {
+  const that = createDrink(data);
+
+  that.getDescription = () => `This is ${that.name}`;
+
+  return that;
+}
+
+const firstCoffee = createCoffee({ name: "Cappuccino" });
+
+console.log(firstCoffee.getDescription());
+// "This is Cappuccino"
+```
+
+This is not class/prototype inheritance. It is object composition through factory functions and augmentation. A closure can also keep state private:
+
+```js
+function createCounter() {
+  let count = 0;
+
+  return {
+    increment() {
+      count++;
+    },
+    getCount() {
+      return count;
+    }
+  };
+}
+```
+
+The returned methods can access `count`, but callers cannot access that local binding directly.
 
 **Constructor function:**
 
