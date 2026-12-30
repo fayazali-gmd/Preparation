@@ -5,6 +5,7 @@ Quick reference for SQL Server database concepts and interview questions.
 ## Table of Contents
 
 - [Core Terms](#core-terms)
+- [SQL Command Types](#sql-command-types)
 - [Indexes, Joins and Transactions](#indexes-joins-and-transactions)
 - [Identity and Temporary Data](#identity-and-temporary-data)
 - [Interview Questions](#interview-questions)
@@ -28,6 +29,25 @@ Quick reference for SQL Server database concepts and interview questions.
 | Function | Returns a scalar value or table. |
 | Trigger | Runs automatically for configured database events. |
 | Normalization | Organizes data to reduce redundancy and anomalies. |
+
+## SQL Command Types
+
+| Type | Full form | Common commands |
+|---|---|---|
+| DDL | Data Definition Language | CREATE, ALTER, DROP, TRUNCATE |
+| DML | Data Manipulation Language | INSERT, UPDATE, DELETE, MERGE |
+| DQL | Data Query Language | SELECT |
+| DCL | Data Control Language | GRANT, REVOKE |
+| TCL | Transaction Control Language | BEGIN TRANSACTION, COMMIT, ROLLBACK, SAVE TRANSACTION |
+
+Remember:
+- DDL changes database objects/schema.
+- DML changes table data.
+- DQL retrieves data. Some materials classify SELECT as DML.
+- DCL controls permissions.
+- TCL manages transaction boundaries.
+- In SQL Server, use `SAVE TRANSACTION name` for a savepoint; `ROLLBACK TRANSACTION name` rolls back to that savepoint.
+- `DELETE` can filter rows; `TRUNCATE` removes all rows; `DROP` removes the object.
 
 ## Indexes, Joins and Transactions
 
