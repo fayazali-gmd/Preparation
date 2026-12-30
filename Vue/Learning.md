@@ -9,6 +9,7 @@ Topic-wise notes for updating an input field when a button outside the input is 
 - [Direct DOM Access with Template Refs](#direct-dom-access-with-template-refs)
 - [Vue 2 with Options API](#vue-2-with-options-api)
 - [Choosing the Approach](#choosing-the-approach)
+- [Diagrams](#vue-diagrams)
 - [Different Ways of Using Vue](#different-ways-of-using-vue)
 - [Computed Properties](#computed-properties)
 - [Watchers](#watchers)
@@ -138,6 +139,16 @@ Vue 2 commonly uses the Options API with data() and methods.
 | Template ref | Imperative DOM tasks such as focus or third-party integration. |
 
 **Key idea:** Use v-model for ordinary form input state. Use a template ref only when direct access to the DOM element is actually required.
+
+## Vue Diagrams
+
+### Different ways of using Vue
+
+![Different ways of using Vue](images/vue-usage-modes.svg)
+
+### Vue component lifecycle
+
+![Vue component lifecycle](images/vue-component-lifecycle.svg)
 
 ## Different Ways of Using Vue
 
