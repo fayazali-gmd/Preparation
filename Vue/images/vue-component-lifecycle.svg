@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Vue component lifecycle</title>
+  <desc id="desc">Vue component creation and mounting, the update cycle, and unmounting. Options API hook names are shown alongside Composition API equivalents.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#25142c"/><stop offset="1" stop-color="#421b3d"/></linearGradient>
+    <linearGradient id="head" x1="0" x2="1"><stop offset="0" stop-color="#ff9d35"/><stop offset="1" stop-color="#ff762d"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#ff9d35"/></marker>
+    <style>
+      .h{font:700 30px Arial,sans-serif;fill:#fff}.label{font:700 17px Arial,sans-serif;fill:#fff}.sub{font:15px Arial,sans-serif;fill:#f9eafa}.phase{font:700 18px Arial,sans-serif;fill:#fff}.box{fill:#be45b3;stroke:#f8e8f8;stroke-width:3}.gold{fill:#ff9634;stroke:#ffe7d1;stroke-width:3}.green{fill:#309d79;stroke:#d9f4e8;stroke-width:3}.link{fill:none;stroke:#ff9d35;stroke-width:4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="720" rx="22" fill="url(#bg)"/>
+  <rect x="34" y="24" width="1132" height="66" rx="15" fill="url(#head)"/>
+  <text x="66" y="67" class="h">Vue component lifecycle</text>
+  <text x="56" y="123" class="sub">Options API hooks • Composition API equivalents are shown below where available</text>
+
+  <rect x="70" y="164" width="300" height="58" rx="12" class="gold"/>
+  <text x="220" y="200" text-anchor="middle" class="phase">createApp() / mount()</text>
+  <path d="M220 222 V256" class="link"/>
+
+  <rect x="70" y="260" width="300" height="60" rx="12" class="box"/>
+  <text x="220" y="286" text-anchor="middle" class="label">beforeCreate() / created()</text>
+  <text x="220" y="307" text-anchor="middle" class="sub">Options API initialization</text>
+  <path d="M220 320 V354" class="link"/>
+
+  <rect x="70" y="358" width="300" height="60" rx="12" class="box"/>
+  <text x="220" y="383" text-anchor="middle" class="label">beforeMount()</text>
+  <text x="220" y="404" text-anchor="middle" class="sub">onBeforeMount()</text>
+  <path d="M220 418 V452" class="link"/>
+
+  <rect x="70" y="456" width="300" height="60" rx="12" class="box"/>
+  <text x="220" y="481" text-anchor="middle" class="label">mounted()</text>
+  <text x="220" y="502" text-anchor="middle" class="sub">onMounted()</text>
+  <path d="M370 486 H438" class="link"/>
+
+  <rect x="442" y="456" width="286" height="60" rx="12" class="gold"/>
+  <text x="585" y="482" text-anchor="middle" class="phase">Mounted component</text>
+  <text x="585" y="503" text-anchor="middle" class="sub">DOM is available</text>
+
+  <path d="M585 516 V559" class="link"/>
+  <rect x="442" y="563" width="286" height="60" rx="12" class="green"/>
+  <text x="585" y="589" text-anchor="middle" class="phase">Reactive state changes</text>
+  <text x="585" y="610" text-anchor="middle" class="sub">Triggers component update</text>
+
+  <path d="M728 593 H805 V385 H855" class="link"/>
+  <rect x="860" y="351" width="270" height="60" rx="12" class="box"/>
+  <text x="995" y="376" text-anchor="middle" class="label">beforeUpdate()</text>
+  <text x="995" y="398" text-anchor="middle" class="sub">onBeforeUpdate()</text>
+  <path d="M995 411 V451" class="link"/>
+  <rect x="860" y="455" width="270" height="60" rx="12" class="box"/>
+  <text x="995" y="480" text-anchor="middle" class="label">updated()</text>
+  <text x="995" y="502" text-anchor="middle" class="sub">onUpdated()</text>
+  <path d="M995 515 V651 H585 V625" class="link"/>
+
+  <path d="M585 516 V651 H180 V573" class="link"/>
+  <rect x="70" y="575" width="300" height="60" rx="12" class="box"/>
+  <text x="220" y="600" text-anchor="middle" class="label">beforeUnmount()</text>
+  <text x="220" y="622" text-anchor="middle" class="sub">onBeforeUnmount()</text>
+  <path d="M220 635 V668" class="link"/>
+  <text x="405" y="684" class="sub">unmounted() / onUnmounted() — after removal and cleanup</text>
+</svg>
