@@ -28,6 +28,16 @@ dbo.Departments
 
 Adapt the examples to your real schema, constraints, data types and business definition of a duplicate. Use ORDER BY whenever row order matters.
 
+## Table of Contents
+
+- [Basic Level — Beginner](#basic-level--beginner)
+- [Intermediate Level](#intermediate-level)
+- [Advanced Level](#advanced-level)
+- [Real-Time SQL Scenarios](#real-time-sql-scenarios)
+- [Optimization Techniques](#optimization-techniques)
+- [Important corrections to the source PDF](#important-corrections-to-the-source-pdf)
+- [Official Microsoft Learn references](#official-microsoft-learn-references)
+
 ---
 
 # Basic Level — Beginner
@@ -1095,9 +1105,12 @@ INNER JOIN RankedEmployees AS r
     ON r.EmployeeID = e.EmployeeID
 WHERE r.RowNum > 1;
 
--- Verify affected rows before committing.
--- COMMIT TRANSACTION;
--- ROLLBACK TRANSACTION;
+SELECT @@ROWCOUNT AS DeletedRows;
+
+-- Safe demonstration default: undo the sample deletion.
+ROLLBACK TRANSACTION;
+
+-- After validating the result in a test environment, use COMMIT instead.
 ~~~
 
 Never delete duplicates until the business key and survivor rule are confirmed and a backup/recovery path exists.
