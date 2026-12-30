@@ -14,6 +14,8 @@ A quick brush-up of Node.js concepts. Focus especially on the **bold technical t
 | [OS and Filesystem APIs](#os-and-filesystem-apis) | OS/process metrics, filesystem paths, Buffer, UTF-8 and streams. |
 | [HTTP Transport and Method Semantics](#http-transport-and-method-semantics) | REST statelessness, safe/idempotent methods, idempotency keys, TCP, TLS and UDP. |
 | [JSON and Express Workflow](#json-and-express-workflow) | Routes, endpoints, request/response JSON, query filtering, status codes and project startup. |
+| [Express.js Concepts and Middleware](#expressjs-concepts-and-middleware) | Middleware, routing, routers, common Express tools and API security. |
+| [JWT Authentication](#jwt-authentication) | Tokens, login flow, verification middleware and security reminders. |
 | [Dependency Management](#dependency-management) | npm init/install, Nodemon, package.json, lockfiles, transitive dependencies, SemVer and private registries. |
 | [REST APIs and Express](#rest-apis-and-express) | REST principles, HTTP methods, endpoints, request parameters, status codes, API styles and error handling. |
 | [Mind Map](#mind-map) | One-screen overview of Node.js execution and async patterns. |
@@ -606,6 +608,102 @@ The manifest declares ranges; the lockfile records the resolved versions. Test u
 | Is Nodemon HMR? | No. It restarts the Node.js process when files change. |
 | What does .npmrc configure? | npm settings such as the package registry. |
 | What is a private package registry used for? | Hosting/proxying packages and enforcing organizational dependency policies. |
+
+## Express.js Concepts and Middleware
+
+### Definitions
+
+| Concept | Remember |
+|---|---|
+| Express.js | Node.js web framework for APIs and web apps. |
+| Middleware | Function in the request–response pipeline. |
+| Routing | Maps HTTP method + URL path to a handler. |
+| app.get() / app.post() | Registers GET / POST route handlers. |
+| req | Request data: params, query, body and headers. |
+| res | Sends response status, headers, text or JSON. |
+| next() | Continues to next middleware/handler. |
+| app.use() | Registers middleware. |
+| Router | Modular route collection using express.Router(). |
+| CORS | Server response headers control which browser origins may read responses. |
+| express.json() | Parses JSON request bodies into req.body. |
+| express.static() | Serves files from a directory. |
+| Error middleware | Four arguments: err, req, res, next. |
+
+### Middleware flow
+
+    app.use(requestLogger);
+    app.use(express.json());
+    app.use('/api/users', userRouter);
+
+Middleware runs in registration order. Call next() to continue; call next(error) to pass an error to error-handling middleware.
+
+### Express ecosystem
+
+| Concept | Remember |
+|---|---|
+| Rate limiting | Restricts request rate to reduce abuse. |
+| Helmet | Sets security-related HTTP headers. |
+| Environment variables | Configuration through process.env. |
+| Morgan | HTTP request logging. |
+| Winston | Application logging. |
+| Clustering | Multiple Node.js worker processes. |
+| Nodemon | Restarts process on file changes during development. |
+| Multer | Handles multipart file uploads. |
+| Mongoose | ODM for MongoDB schemas and data access. |
+| API versioning | Example: /api/v1/users. |
+
+## JWT Authentication
+
+### Definitions
+
+| Term | Remember |
+|---|---|
+| JWT | Compact token containing signed claims. |
+| Access token | Short-lived token sent to protected APIs. |
+| Secret key | Server-only signing/verifying key. |
+| Payload | Encoded claims; not encrypted by default. |
+| jsonwebtoken | Node package for sign() and verify(). |
+| jwt.sign() | Creates a signed token with claims/options. |
+| jwt.verify() | Verifies signature and token claims. |
+| Bearer token | Sent in Authorization: Bearer <token>. |
+| Auth middleware | Verifies token and attaches claims to req.user. |
+| Logout | Client discards token; server revocation needs extra design. |
+
+### JWT login flow
+
+1. Client sends credentials to /login over HTTPS.
+2. Server checks password against the stored hash.
+3. Server signs and returns a short-lived access token.
+4. Client sends Authorization: Bearer <token> with protected requests.
+5. Middleware verifies the token before the route runs.
+6. Route checks the user's permissions.
+
+### Essential security reminders
+
+- JWT payload is encoded, not encrypted. Do not put passwords or secrets in it.
+- Keep JWT_SECRET on the server and out of source control.
+- Verify the expected signing algorithm and expiry.
+- 401 = missing/invalid authentication; 403 = authenticated but not permitted.
+- Deleting the token in the browser does not invalidate a copied token on the server.
+- Use HTTPS and apply token expiry/revocation or refresh-token rotation as required.
+
+### Interview questions
+
+1. **What is Express middleware?** A function in the request–response pipeline that can inspect/change request or response, finish the response, or call next().
+2. **What is the purpose of next()?** It passes control to the next middleware or route handler; next(error) forwards an error.
+3. **Why use express.Router()?** To separate routes into reusable, modular groups.
+4. **What does express.json() do?** It parses JSON request bodies and makes the result available through req.body.
+5. **What is CORS?** A browser security mechanism controlled by server response headers that determines which origins may read cross-origin responses.
+6. **What is error-handling middleware?** Middleware with the signature (err, req, res, next), registered after routes.
+7. **What is JWT?** A compact token format used to carry claims, often signed so a server can verify integrity.
+8. **Is a JWT payload encrypted?** No, it is Base64URL-encoded; anyone with the token can decode it.
+9. **What is the difference between jwt.sign() and jwt.verify()?** sign creates a signed token; verify checks its signature and claims.
+10. **Where should a JWT access token be sent?** Commonly in the Authorization header using the Bearer scheme.
+11. **What is the difference between 401 and 403?** 401 means authentication is missing/invalid; 403 means the authenticated caller lacks permission.
+12. **Does deleting a JWT on logout revoke it?** No. A stateless token remains usable until expiry unless the server implements revocation.
+13. **Why hash passwords with bcrypt?** Password hashes are stored instead of plaintext passwords; bcrypt is designed for password hashing with a configurable work factor.
+14. **What is rate limiting?** Restricting request frequency to reduce abuse and protect service capacity.
+15. **What is the purpose of Helmet?** It sets security-related HTTP response headers.
 
 ## Interview
 
