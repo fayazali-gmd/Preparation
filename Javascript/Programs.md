@@ -36,6 +36,15 @@ This file records coding problems asked during interview preparation.
 - [Sum values without an explicit loop](#sum-values-without-an-explicit-loop)
 - [Infinite sum with currying](#infinite-sum-with-currying)
 
+### Core algorithms: sorting, number theory and strings
+- [Bubble sort](#bubble-sort)
+- [Greatest common divisor (GCD / HCF)](#greatest-common-divisor-gcd--hcf)
+- [Least common multiple (LCM)](#least-common-multiple-lcm)
+- [Reverse an integer](#reverse-an-integer)
+- [Check whether a string is a palindrome](#check-whether-a-string-is-a-palindrome)
+- [Check whether a number is prime](#check-whether-a-number-is-prime)
+- [Generate prime numbers in a range](#generate-prime-numbers-in-a-range)
+
 ### Functions and polyfills
 - [Implement Array.prototype.map](#implement-arrayprototypemap)
 - [Implement Array.prototype.filter](#implement-arrayprototypefilter)
@@ -1996,6 +2005,295 @@ animateAllWithAsyncAwait(["apple", "banana", "kiwi"])
 | Callback | Pass the next operation as a function. | Nested control flow can become hard to maintain. |
 | Promise | Return a Promise and chain dependent steps. | Explicit chaining and error propagation. |
 | async/await | Await each Promise in a sequential flow. | Readable syntax; errors still need handling with try/catch or a downstream catch. |
+
+## Core Algorithms: Sorting, Number Theory and Strings
+
+These implementations use modern JavaScript syntax and include input validation, edge cases and complexity notes.
+
+### Bubble sort
+
+**Problem:** Sort an array of numbers in ascending order by repeatedly comparing adjacent elements and swapping them when they are out of order.
+
+**Solution — modern JavaScript:**
+
+```js
+function bubbleSort(values) {
+  const sorted = [...values]; // Keep the caller's array unchanged.
+
+  for (let end = sorted.length - 1; end > 0; end--) {
+    let swapped = false;
+
+    for (let index = 0; index < end; index++) {
+      if (sorted[index] > sorted[index + 1]) {
+        [sorted[index], sorted[index + 1]] =
+          [sorted[index + 1], sorted[index]];
+
+        swapped = true;
+      }
+    }
+
+    // If a full pass makes no swaps, the array is already sorted.
+    if (!swapped) break;
+  }
+
+  return sorted;
+}
+
+const numbers = [7, 3, 9, 2, 0, 4, 8, 1, 6, 5];
+
+console.log(bubbleSort(numbers)); // [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+console.log(numbers);             // Original array is unchanged.
+```
+
+**How it works:**
+1. Compare each pair of neighbouring values.
+2. Swap the pair when the left value is greater.
+3. After each pass, the largest remaining value reaches the end of the unsorted section.
+4. Reduce the unsorted section on the next pass.
+5. Stop early when a complete pass makes no swaps.
+
+**Complexity:** Worst/average O(n²) time; best O(n) time when the input is already sorted because of the early-exit check. This implementation uses O(n) extra space for its copy. Bubble sort is mainly useful for learning; built-in `sort((a, b) => a - b)` is preferable in production.
+
+### Greatest common divisor (GCD / HCF)
+
+**Problem:** Find the greatest positive integer that divides both input integers without a remainder. GCD and HCF refer to the same concept.
+
+**Solution — Euclidean algorithm:**
+
+```js
+function gcd(first, second) {
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(second)) {
+    throw new TypeError("Inputs must be safe integers");
+  }
+
+  let a = Math.abs(first);
+  let b = Math.abs(second);
+
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+
+  return a;
+}
+
+console.log(gcd(54, 24)); // 6
+console.log(gcd(12, 14)); // 2
+console.log(gcd(7, 0));   // 7
+console.log(gcd(0, 0));   // 0 (conventional programming result)
+```
+
+**How it works:** The GCD of `a` and `b` is the same as the GCD of `b` and `a % b`. Repeat until the remainder becomes zero; the last non-zero value is the GCD.
+
+**Complexity:** O(log(min(a, b))) time and O(1) auxiliary space. Inputs are converted to absolute values, so negative integers are handled.
+
+### Least common multiple (LCM)
+
+**Problem:** Find the smallest non-negative integer that is divisible by both input integers.
+
+The efficient relationship is:
+
+`LCM(a, b) = |a × b| / GCD(a, b)`
+
+**Solution — reuse the GCD function:**
+
+```js
+function lcm(first, second) {
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(second)) {
+    throw new TypeError("Inputs must be safe integers");
+  }
+
+  if (first === 0 || second === 0) {
+    return 0;
+  }
+
+  // Divide before multiplying to reduce the risk of overflow.
+  const result = Math.abs((first / gcd(first, second)) * second);
+
+  if (!Number.isSafeInteger(result)) {
+    throw new RangeError("LCM exceeds the safe integer range");
+  }
+
+  return result;
+}
+
+console.log(lcm(12, 14)); // 84
+console.log(lcm(4, 6));   // 12
+console.log(lcm(0, 8));   // 0
+```
+
+**How it works:** Reuse the Euclidean GCD implementation. Dividing one input by the GCD before multiplying reduces the intermediate value.
+
+**Complexity:** O(log(min(a, b))) time and O(1) auxiliary space. This implementation rejects results outside JavaScript's safe integer range.
+
+### Reverse an integer
+
+**Problem:** Reverse the digits of an integer using arithmetic operations.
+
+**Solution — modern JavaScript:**
+
+```js
+function reverseInteger(value) {
+  if (!Number.isSafeInteger(value)) {
+    throw new TypeError("Input must be a safe integer");
+  }
+
+  const sign = Math.sign(value);
+  let remaining = Math.abs(value);
+  let reversed = 0;
+
+  while (remaining > 0) {
+    const digit = remaining % 10;
+    reversed = reversed * 10 + digit;
+    remaining = Math.floor(remaining / 10);
+  }
+
+  const result = sign * reversed;
+
+  if (!Number.isSafeInteger(result)) {
+    throw new RangeError("Reversed value exceeds the safe integer range");
+  }
+
+  return result;
+}
+
+console.log(reverseInteger(56789));  // 98765
+console.log(reverseInteger(-120));   // -21
+console.log(reverseInteger(1200));   // 21
+console.log(reverseInteger(0));      // 0
+```
+
+**How it works:** Extract the final digit with modulo 10, append it to the reversed result, and remove the final digit with Math.floor(value / 10). The sign is restored at the end.
+
+**Important:** Leading zeroes disappear when the reversed result is represented as a number. For example, reversing 1200 returns 21. Use string manipulation if the output must preserve leading zeroes.
+
+**Complexity:** O(d) time and O(1) auxiliary space, where d is the number of digits.
+
+### Check whether a string is a palindrome
+
+**Problem:** Return true when a string reads the same from left to right and right to left.
+
+**Solution 1 — two pointers:**
+
+```js
+function isPalindrome(value) {
+  const characters = Array.from(value);
+  let left = 0;
+  let right = characters.length - 1;
+
+  while (left < right) {
+    if (characters[left] !== characters[right]) {
+      return false;
+    }
+
+    left++;
+    right--;
+  }
+
+  return true;
+}
+
+console.log(isPalindrome("level")); // true
+console.log(isPalindrome("hello")); // false
+console.log(isPalindrome(""));      // true
+```
+
+**Solution 2 — build the reversed string:**
+
+```js
+function isPalindromeByReverse(value) {
+  const reversed = Array.from(value).reverse().join("");
+  return value === reversed;
+}
+
+console.log(isPalindromeByReverse("madam")); // true
+console.log(isPalindromeByReverse("hello")); // false
+```
+
+Both examples are case-sensitive and compare the exact input characters. For a typical phrase-style palindrome check that ignores ASCII case, spaces and punctuation, normalize first:
+
+```js
+function isNormalizedPalindrome(value) {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return normalized === Array.from(normalized).reverse().join("");
+}
+
+console.log(isNormalizedPalindrome("A man, a plan, a canal: Panama")); // true
+```
+
+**How it works:** The two-pointer version compares characters from both ends and stops at the first mismatch. The reverse version creates a reversed copy and compares the two strings.
+
+**Complexity:** O(n) time. The two-pointer version uses O(n) extra space here because Array.from creates a code-point array; the reverse-string version also uses O(n) extra space.
+
+### Check whether a number is prime
+
+**Problem:** A prime number is an integer greater than 1 whose only positive divisors are 1 and itself.
+
+**Solution — check divisors up to the square root:**
+
+```js
+function isPrime(number) {
+  if (!Number.isSafeInteger(number)) {
+    throw new TypeError("Input must be a safe integer");
+  }
+
+  if (number <= 1) return false;
+  if (number <= 3) return true;
+  if (number % 2 === 0 || number % 3 === 0) return false;
+
+  for (let divisor = 5; divisor <= Math.sqrt(number); divisor += 6) {
+    if (number % divisor === 0 || number % (divisor + 2) === 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+console.log(isPrime(2));  // true
+console.log(isPrime(17)); // true
+console.log(isPrime(21)); // false
+console.log(isPrime(1));  // false
+```
+
+The loop checks possible factors in pairs of the form 6k - 1 and 6k + 1 after handling divisibility by 2 and 3.
+
+**Complexity:** O(√n) time and O(1) auxiliary space.
+
+### Generate prime numbers in a range
+
+**Problem:** Return every prime number between the supplied lower and upper bounds, inclusive.
+
+**Solution — reuse isPrime():**
+
+```js
+function primesInRange(lower, upper) {
+  if (!Number.isSafeInteger(lower) || !Number.isSafeInteger(upper)) {
+    throw new TypeError("Range bounds must be safe integers");
+  }
+
+  if (lower > upper) {
+    throw new RangeError("Lower bound must not exceed upper bound");
+  }
+
+  const primes = [];
+
+  for (let number = Math.max(2, lower); number <= upper; number++) {
+    if (isPrime(number)) {
+      primes.push(number);
+    }
+  }
+
+  return primes;
+}
+
+console.log(primesInRange(100, 200));
+// [101, 103, 107, 109, 113, 127, 131, 137, 139,
+//  149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199]
+```
+
+**How it works:** Start at the greater of 2 and the lower bound. Test each candidate with isPrime() and collect the prime values.
+
+**Complexity:** The simple implementation uses O((upper - lower + 1)√upper) worst-case time and O(p) output space, where p is the number of primes found. For large ranges, a Sieve of Eratosthenes is more efficient.
 
 ## Infinite sum with currying
 
