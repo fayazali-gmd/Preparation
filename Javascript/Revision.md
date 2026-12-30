@@ -92,6 +92,21 @@ true || 1;       // true
 - `[] === []` → `false` (distinct object references).
 - Prefer `===` / `!==` unless coercion is intentional.
 
+### Explicit conversion
+
+| Conversion | Example | Result |
+|---|---|---|
+| Number to string | `(4).toString()` | `"4"` |
+| Number to string | `String(4)` | `"4"` |
+| String to number | `Number("15")` | `15` |
+| String to number | `+"15"` | `15` |
+| Implicit string coercion | `15 + ""` | `"15"` |
+
+- Prefer `String(value)` and `Number(value)` for clear explicit conversions.
+- `+value` is a concise numeric conversion.
+- `Number("42px")` is `NaN`; `parseInt("42px", 10)` is `42`.
+- `Number("")` and `Number(null)` are `0`; `Number(undefined)` is `NaN`.
+
 ### Bitwise and unary reminders
 
 - **Bitwise operators:** `&` AND, `|` OR, `^` XOR, `~` NOT, `<<` left shift, `>>` signed right shift, `>>>` zero-fill right shift.
@@ -124,6 +139,8 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 | `map()` | Transform into a new array. | No |
 | `filter()` | Keep matching elements. | No |
 | `find()` | First matching element. | No |
+| `Array.from()` | Creates an array from an iterable/array-like value; optional map callback. | No |
+| `Set` | Stores unique values; `[...new Set(array)]` removes duplicate values. | No |
 | `includes()` | Checks whether an element is present; returns a Boolean. | No |
 | `reduce()` | Accumulate to one value. | No (unless callback mutates) |
 | `forEach()` | Run side-effect callback; returns undefined. | No (unless callback mutates) |
@@ -161,6 +178,7 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | Arrow function | `const greet = () => {}`; lexical `this`, not constructible. |
 | IIFE | Function expression invoked immediately to create a scope. |
 | Factory function | Ordinary function that returns a new object. |
+| Functional inheritance | A factory creates an object and another function augments it; added methods can retain closure state. |
 | Pure function | Same input gives same output; no observable side effects. |
 | Rest parameter | `(...args)` collects remaining arguments into an array. |
 | Spread syntax | `...iterable` expands values; array/object copies are shallow. |
@@ -184,6 +202,7 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | String `startsWith()` | Case-sensitive prefix check. |
 | String `repeat()` | Returns repeated text; count must be non-negative. |
 | Array destructuring | Assigns array elements by position. |
+| Destructuring swap | `[a, b] = [b, a]` swaps two variables without a temporary variable. |
 | Object destructuring | Extracts properties by name; supports aliases and nested patterns. |
 | Object property shorthand | `const obj = { a, b }` uses variable names as keys. |
 | Method shorthand | `const obj = { run() {} }`; method `this` depends on call site. |
@@ -527,6 +546,11 @@ JavaScript
 | Is JavaScript pass-by-reference? | No. It passes values; for objects, the copied value is a reference to the same object. |
 | What is an IIFE? | A function expression invoked immediately after it is created. |
 | What is a factory function? | A function that creates and returns an object. |
+| What is functional inheritance? | A factory-based composition pattern that augments a returned object with additional behaviour, often using closures. |
+| How do you remove duplicate primitive values from an array? | `[...new Set(array)]`; it preserves first-seen order. |
+| Does Set remove duplicate objects with identical properties? | No. Objects are compared by reference identity, not by their property contents. |
+| What is the difference between Array.map() and Array.from(arrayLike, mapFn)? | Both can transform values; Array.from also creates an array from iterable/array-like input, while map is designed for arrays. |
+| How do you swap two variables with destructuring? | `[a, b] = [b, a]`. |
 | What is a pure function? | Same inputs produce the same output, with no observable side effects. |
 | What does a rest parameter do? | Collects remaining function arguments into an array. |
 | What does spread syntax do? | Expands an iterable or object's enumerable properties in a supported context. |
