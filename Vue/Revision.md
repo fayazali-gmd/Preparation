@@ -2,6 +2,17 @@
 
 Quick revision: update an input from 123 to 456 when a button is clicked.
 
+## Table of Contents
+
+- [Vue 3 Composition API](#vue-3-composition-api--recommended)
+- [Vue 3 Options API](#vue-3-options-api)
+- [Vue 2 Options API](#vue-2-options-api)
+- [Template refs](#template-ref--direct-dom-access)
+- [Quick comparison](#quick-comparison)
+- [Interview questions](#interview-questions)
+
+---
+
 ## Vue 3 Composition API — recommended
 
     <input v-model="inputValue" />
