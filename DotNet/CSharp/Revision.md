@@ -35,6 +35,13 @@ Quick revision of C# fundamentals, OOP, SOLID and design patterns.
 | Indexer | Enables index syntax on an object. |
 | Extension method | Static method with this on its first parameter. |
 
+## Exceptions and async
+
+- **try/catch/finally:** Handle exceptions and perform cleanup.
+- **Task:** Represents an asynchronous operation.
+- **Task<T>:** Represents an asynchronous operation that returns a T value.
+- **async/await:** Enables asynchronous code composition; await does not itself create a new thread.
+
 ## OOP
 
 | Principle | Recall |
