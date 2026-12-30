@@ -8,6 +8,8 @@ Topic-wise notes for updating an input field when a button outside the input is 
 - [Update an Input Using a Ref](#update-an-input-using-a-ref)
 - [Controlled vs Uncontrolled Inputs](#controlled-vs-uncontrolled-inputs)
 - [Choosing the Approach](#choosing-the-approach)
+- [React Hooks](#react-hooks--definitions)
+- [Redux Concepts](#redux-concepts--definitions)
 
 ---
 
@@ -101,3 +103,47 @@ Do not mix a state-controlled value and direct ref mutation on the same input. T
 | Simple uncontrolled field whose value is read only when needed | defaultValue, optionally useRef |
 
 **Key idea:** Use state when React should own and render the value. Use a ref when you need imperative access to the DOM element itself.
+
+## React Hooks — Definitions
+
+| Hook | Definition |
+|---|---|
+| useState | Adds local state to a function component and returns the current value with a setter. |
+| useEffect | Synchronizes a component with external systems, such as data fetching, subscriptions or browser APIs. |
+| useContext | Reads the nearest matching context value without passing it through every intermediate component as props. |
+| useRef | Holds a mutable value between renders or refers to a DOM element; changing ref.current does not trigger a render. |
+| useMemo | Caches the result of a calculation between renders while its dependencies remain unchanged. |
+| useCallback | Caches a function reference between renders while its dependencies remain unchanged. |
+| useReducer | Manages component state using a reducer function that calculates the next state from the current state and an action. |
+| useLayoutEffect | Runs after DOM mutations and before the browser repaints; it can block painting, so use it when layout must be measured or adjusted synchronously. |
+| useImperativeHandle | Customizes the value exposed to a parent through a ref. |
+| useDebugValue | Adds a label or formatted value for a custom Hook in React DevTools. |
+
+**Remember:**
+- Hooks are called at the top level of function components or custom Hooks, not inside loops, conditions or nested functions.
+- useEffect is for synchronizing with external systems; it is not a general replacement for event handlers or derived values.
+- useMemo caches a calculated value, while useCallback caches a function reference.
+- useRef stores a value that persists across renders without causing a render when it changes.
+
+## Redux Concepts — Definitions
+
+| Concept | Definition |
+|---|---|
+| Store | Central object that holds the application's Redux state and provides methods to read state and dispatch actions. |
+| Action | Plain JavaScript object describing an event or what happened; it normally has a type field. |
+| Reducer | Pure function that calculates the next state from the previous state and an action. |
+| Dispatch | Sends an action to the store so the reducer logic can calculate the next state. |
+| State | The current application data held by the store; Redux updates it by producing new state values rather than mutating existing state. |
+| Selector | Function that reads or derives specific data from the Redux state. |
+| Middleware | Logic that wraps/intercepts dispatch so it can handle concerns such as logging, asynchronous workflows or other side effects. |
+| Thunk | Function used as an action-like unit of logic that can dispatch actions and access state; commonly enabled through thunk middleware. |
+| combineReducers | Utility that combines multiple slice reducers into one root reducer. |
+| Provider | React-Redux component that makes the Redux store available to descendant components through context. |
+| connect | Higher-order component API that connects a component to the Redux store; it can be used with class or function components. |
+| useSelector | React-Redux Hook that reads selected data from the Redux store and subscribes the component to relevant updates. |
+| useDispatch | React-Redux Hook that returns the store's dispatch function for dispatching actions. |
+
+**Remember:**
+- Redux is a state-management library; React-Redux is the official binding used to connect React components to a Redux store.
+- useSelector and useDispatch are React-Redux Hooks, not built-in React Hooks.
+- Reducers should remain pure. Side effects belong in middleware or other appropriate async logic.
