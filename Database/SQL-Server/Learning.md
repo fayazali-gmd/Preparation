@@ -14,6 +14,14 @@ Database fundamentals and SQL Server concepts from the supplied notes, with impo
 - [Identity Values](#identity-values)
 - [Temporary Tables and Table Variables](#temporary-tables-and-table-variables)
 - [STRING_AGG](#string_agg)
+- [Querying, Subqueries and Window Functions](#querying-subqueries-and-window-functions)
+- [SQL Server JSON, XML and Dynamic SQL](#sql-server-json-xml-and-dynamic-sql)
+- [Query Plans and Performance](#query-plans-and-performance)
+- [100 Interview Questions and Answers](#100-interview-questions-and-answers)
+- [Querying, Subqueries and Window Functions](#querying-subqueries-and-window-functions)
+- [SQL Server JSON, XML and Dynamic SQL](#sql-server-json-xml-and-dynamic-sql)
+- [Query Plans and Performance](#query-plans-and-performance)
+- [100 Interview Questions and Answers](#100-interview-questions-and-answers)
 
 ---
 
@@ -291,3 +299,281 @@ STRING_AGG concatenates values from multiple rows into one string, optionally se
 
 If output order matters, use the WITHIN GROUP (ORDER BY ...) clause supported by STRING_AGG.
 
+## Querying, Subqueries and Window Functions
+
+### WHERE, GROUP BY and HAVING
+
+- WHERE filters input rows before the grouping operation.
+- GROUP BY creates groups for aggregate calculations.
+- HAVING filters the groups after aggregate values are calculated.
+- ORDER BY sorts the result returned to the client; it does not define storage order.
+
+~~~sql
+SELECT DepartmentID, COUNT(*) AS EmployeeCount, AVG(Salary) AS AverageSalary
+FROM dbo.Employees
+WHERE Salary IS NOT NULL
+GROUP BY DepartmentID
+HAVING COUNT(*) >= 5
+ORDER BY AverageSalary DESC;
+~~~
+
+### Subqueries and correlated subqueries
+
+A subquery is a query expression nested inside another statement. It may be scalar, multi-row or table-valued depending on context. A correlated subquery references a column from the outer query.
+
+~~~sql
+-- Scalar subquery: employees above the company average
+SELECT EmployeeID, FirstName, Salary
+FROM dbo.Employees
+WHERE Salary > (SELECT AVG(Salary) FROM dbo.Employees);
+
+-- Correlated subquery: employees above their department's average
+SELECT e.EmployeeID, e.FirstName, e.Salary
+FROM dbo.Employees AS e
+WHERE e.Salary >
+(
+    SELECT AVG(e2.Salary)
+    FROM dbo.Employees AS e2
+    WHERE e2.DepartmentID = e.DepartmentID
+);
+~~~
+
+Do not assume a subquery is physically executed before the outer query or that a correlated subquery must literally run once per row. The optimizer can transform query expressions into joins, semi-joins or other plans.
+
+### CTEs and recursive CTEs
+
+A common table expression gives a name to a query expression for one following statement. It improves readability and supports recursion. A CTE is not automatically materialized into a temporary object.
+
+~~~sql
+WITH DepartmentPayroll AS
+(
+    SELECT DepartmentID, SUM(Salary) AS TotalPayroll
+    FROM dbo.Employees
+    GROUP BY DepartmentID
+)
+SELECT *
+FROM DepartmentPayroll
+WHERE TotalPayroll > 100000;
+~~~
+
+A recursive CTE uses an anchor query and a recursive member to traverse hierarchies. Use a stable relationship key and consider a MAXRECURSION limit to avoid uncontrolled recursion.
+
+### Window functions
+
+Window functions calculate values across a set of related rows while retaining the individual rows in the output. The OVER clause can specify PARTITION BY, ORDER BY and a window frame.
+
+| Function | Purpose |
+|---|---|
+| ROW_NUMBER() | Unique sequential number within the window. |
+| RANK() | Tied rows share rank; gaps follow ties. |
+| DENSE_RANK() | Tied rows share rank; no gaps follow ties. |
+| NTILE(n) | Assigns rows to approximately equal numbered groups. |
+| LAG() | Reads a value from a preceding row. |
+| LEAD() | Reads a value from a following row. |
+| SUM()/AVG()/MIN()/MAX() OVER(...) | Calculates aggregate values across a window. |
+
+~~~sql
+SELECT
+    EmployeeID,
+    DepartmentID,
+    Salary,
+    ROW_NUMBER() OVER
+        (PARTITION BY DepartmentID ORDER BY Salary DESC, EmployeeID) AS RowNum,
+    RANK() OVER
+        (PARTITION BY DepartmentID ORDER BY Salary DESC) AS SalaryRank,
+    DENSE_RANK() OVER
+        (PARTITION BY DepartmentID ORDER BY Salary DESC) AS DenseSalaryRank,
+    LAG(Salary) OVER
+        (PARTITION BY DepartmentID ORDER BY JoiningDate, EmployeeID) AS PreviousSalary
+FROM dbo.Employees;
+~~~
+
+Include a unique tiebreaker in ROW_NUMBER ordering when repeatable row numbering is required. RANK and DENSE_RANK intentionally keep equal rank values for ties.
+
+### TOP, OFFSET and FETCH
+
+SQL Server uses TOP to limit a result set and OFFSET/FETCH for paging. SQL Server does not use the MySQL LIMIT syntax.
+
+~~~sql
+SELECT TOP (10) EmployeeID, Salary
+FROM dbo.Employees
+ORDER BY Salary DESC, EmployeeID;
+
+SELECT EmployeeID, FirstName
+FROM dbo.Employees
+ORDER BY EmployeeID
+OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY;
+~~~
+
+Always add a deterministic ORDER BY when the exact rows or page boundaries matter. Without it, row selection is not predictable.
+
+### CASE, COALESCE, ISNULL and NULLIF
+
+- CASE implements conditional expression logic.
+- COALESCE returns the first non-NULL argument and follows data-type precedence rules.
+- ISNULL is a SQL Server function with two arguments; its result type is based on the first argument.
+- NULLIF returns NULL when its two expressions are equal.
+
+~~~sql
+SELECT
+    EmployeeID,
+    CASE WHEN Salary >= 100000 THEN N'High' ELSE N'Other' END AS SalaryBand,
+    COALESCE(Email, N'Not supplied') AS EmailLabel,
+    NULLIF(Salary, 0) AS NonZeroSalary
+FROM dbo.Employees
+WHERE ManagerID IS NULL;
+~~~
+
+Use IS NULL / IS NOT NULL to test for NULL. Comparisons such as Column = NULL do not work as ordinary equality checks.
+
+### UNION, INTERSECT and JOIN
+
+- UNION / UNION ALL combine compatible SELECT results vertically (rows).
+- INTERSECT returns distinct rows present in both compatible SELECT results.
+- JOIN combines columns horizontally by matching rows according to a join condition.
+- No result ordering is guaranteed unless ORDER BY is specified.
+
+### PIVOT
+
+PIVOT converts distinct values from one input column into output columns and applies an aggregate to the values. It is useful for fixed-column cross-tab reports. If output columns must be discovered dynamically, dynamic SQL is commonly used.
+
+## SQL Server JSON, XML and Dynamic SQL
+
+### JSON support
+
+SQL Server commonly stores JSON text in NVARCHAR columns and exposes functions for validating, reading, modifying and projecting JSON values.
+
+| Function | Purpose |
+|---|---|
+| ISJSON() | Checks whether input is valid JSON. |
+| JSON_VALUE() | Extracts a scalar value. |
+| JSON_QUERY() | Extracts an object or array. |
+| JSON_MODIFY() | Updates or inserts a JSON property in returned JSON text. |
+| OPENJSON() | Converts JSON text into a rowset that can be queried. |
+| FOR JSON | Formats a query result as JSON text. |
+
+~~~sql
+DECLARE @json nvarchar(max) =
+N'{"employee":{"name":"Ana","skills":["SQL","C#"]}}';
+
+SELECT
+    JSON_VALUE(@json, '$.employee.name') AS EmployeeName,
+    JSON_QUERY(@json, '$.employee.skills') AS Skills;
+
+SELECT [key], value, type
+FROM OPENJSON(@json, '$.employee');
+~~~
+
+JSON support is version-dependent; SQL Server 2016 introduced the core JSON functions. Check the target SQL Server version for newer syntax or enhancements.
+
+### XML support
+
+SQL Server supports a native XML data type and XQuery-based methods.
+
+| Method | Purpose |
+|---|---|
+| query() | Returns XML selected by an XQuery expression. |
+| value() | Extracts a scalar value of a specified SQL type. |
+| exist() | Tests whether an XQuery expression returns a non-empty result. |
+| nodes() | Shreds XML nodes into a relational rowset. |
+| modify() | Modifies XML content. |
+
+XML indexes can improve specific XML queries but add storage and update overhead. Use XML when the data model and query needs justify its structured, hierarchical representation.
+
+### Dynamic SQL
+
+Dynamic SQL builds a command at runtime. In SQL Server, use sp_executesql and parameters for data values. Avoid concatenating untrusted input into executable SQL.
+
+~~~sql
+DECLARE @sql nvarchar(max) =
+    N'SELECT EmployeeID, FirstName
+      FROM dbo.Employees
+      WHERE DepartmentID = @DepartmentID;';
+
+EXEC sys.sp_executesql
+    @sql,
+    N'@DepartmentID int',
+    @DepartmentID = 10;
+~~~
+
+When a database object identifier (such as a table or column name) must be dynamic, validate it against an allowlist and use QUOTENAME. Parameters cannot be used in place of object identifiers.
+
+## Query Plans and Performance
+
+### Estimated and actual execution plans
+
+An execution plan shows the operators SQL Server chooses to execute a query. Common operators include scans, seeks, joins, sorts, lookups and aggregates.
+
+- Estimated plans show the plan and estimated row counts without executing the query.
+- Actual plans include runtime information such as actual row counts and warnings.
+- Compare estimated vs actual rows to find cardinality estimation problems.
+- Inspect expensive operators, spills, key lookups, scans and memory grants in context; a scan is not automatically bad.
+
+In SQL Server Management Studio, use the estimated-plan and actual-plan options. SET SHOWPLAN_XML returns estimated plan information without executing the statements while enabled. SET STATISTICS IO and SET STATISTICS TIME help measure reads and execution time.
+
+### SARGable predicates
+
+A SARGable predicate can use an index access path efficiently. Avoid applying a function to an indexed column when a range expression can express the same condition.
+
+Less index-friendly pattern:
+
+~~~sql
+WHERE YEAR(JoiningDate) = 2025
+~~~
+
+Range pattern:
+
+~~~sql
+WHERE JoiningDate >= '20250101'
+  AND JoiningDate <  '20260101'
+~~~
+
+The range form lets SQL Server consider a seek on a suitable index over JoiningDate. Always verify the actual plan and result semantics.
+
+### Index fragmentation and maintenance
+
+Fragmentation and page density can affect index scans and storage. SQL Server exposes information through sys.dm_db_index_physical_stats. Reorganize or rebuild only when justified by index size, workload, page density, fragmentation, maintenance windows and measured impact. A single percentage threshold is not correct for every index.
+
+### Table partitioning
+
+Partitioning divides a large table or index into partitions using a partition function and partition scheme. SQL Server partitioning is commonly configured using range boundaries. It can help partition elimination and data lifecycle operations, but it does not automatically make all queries faster. Queries need predicates aligned with the partitioning key for partition elimination.
+
+### Deadlocks
+
+A deadlock is a cycle of transactions where each waits for a resource held by another. SQL Server chooses a victim and rolls that transaction back.
+
+Ways to reduce deadlocks:
+- Access shared resources in a consistent order.
+- Keep transactions short and avoid user interaction inside transactions.
+- Use selective predicates and appropriate indexes to reduce lock footprint.
+- Review deadlock graphs and retry victim transactions safely where appropriate.
+- Consider row-versioning isolation options after evaluating consistency and workload requirements.
+
+Do not use NOLOCK as a generic deadlock fix. It permits dirty and inconsistent reads.
+
+### Query optimization checklist
+
+1. Measure before changing the query: duration, CPU, logical reads and concurrency.
+2. Inspect the actual execution plan.
+3. Select only required columns.
+4. Use indexes aligned with filters, joins and ordering.
+5. Keep predicates SARGable.
+6. Use correct joins, EXISTS, subqueries and aggregates for the intended result rather than following blanket rewrite rules.
+7. Maintain statistics and review parameter-sensitive plans.
+8. Limit result rows when the application does not need the full set.
+9. Test with representative row counts and production-like concurrency.
+10. Re-measure and validate correctness after each change.
+
+### OLTP vs OLAP
+
+| OLTP | OLAP |
+|---|---|
+| Online Transaction Processing. | Online Analytical Processing. |
+| Day-to-day operational transactions. | Analysis, reporting and decision support. |
+| Many short, concurrent reads/writes. | Often longer scans and aggregations over large data sets. |
+| Emphasis on transactional consistency and response time. | Emphasis on analytical throughput and query performance. |
+| Examples: orders, payments, bookings. | Examples: data warehouses, BI reports and trend analysis. |
+
+## 100 Interview Questions and Answers
+
+See [Interview-QA.md](Interview-QA.md) for the complete 100-question bank, including SQL Server-specific answers and corrected T-SQL examples.
