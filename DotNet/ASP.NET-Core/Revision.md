@@ -10,6 +10,9 @@ Quick revision for ASP.NET Core dependency injection and service lifetimes.
 | [Lifetime Mismatch](#lifetime-mismatch) | Captive dependencies and the risks of injecting Scoped into Singleton. |
 | [IServiceScopeFactory](#iservicescopefactory) | Safe scope creation and background-service usage. |
 | [Interview Questions](#interview-questions) | Concise answers for common DI lifetime questions. |
+| [Hosting and Program.cs](#hosting-and-programcs) | Generic Host and minimal hosting model. |
+| [Middleware and Endpoints](#middleware-and-endpoints) | Pipeline order, controllers, routing and Minimal APIs. |
+| [Configuration and Logging](#configuration-and-logging) | App configuration and ILogger. |
 
 ---
 
@@ -115,3 +118,61 @@ await processor.ProcessAsync(stoppingToken);
 8. **What does scope validation do?**  
    It detects scoped services being resolved from the root provider or injected into a Singleton.
 
+## Hosting and Program.cs
+
+- **Generic Host:** Provides DI, configuration, logging and application lifetime management.
+- **Minimal hosting model:** Common Program.cs style from .NET 6+; Startup.cs is optional.
+- **CreateBuilder:** Sets up default host services and configuration.
+- **builder.Services:** Registers dependencies.
+- **Build:** Builds the application.
+- **Use:** Adds middleware.
+- **Map:** Registers routes/endpoints.
+- **Run:** Starts the application.
+
+Typical flow:
+
+    var builder = WebApplication.CreateBuilder(args);
+    builder.Services.AddControllers();
+
+    var app = builder.Build();
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.MapControllers();
+    app.Run();
+
+## Middleware and Endpoints
+
+**Middleware** processes requests in a pipeline. It can call the next middleware or short-circuit.
+
+Typical ordering includes exception handling early, followed by routing, authentication, authorization and endpoint mapping. Exact order depends on configured features.
+
+### Controllers vs Minimal APIs
+
+- **Controller:** Class-based endpoints with attributes such as [ApiController], [Route] and [HttpGet].
+- **Minimal API:** Endpoint mapping directly on the app, for example app.MapGet("/health", () => "OK").
+
+## Configuration and Logging
+
+- **Configuration:** Reads appsettings.json, environment variables, command-line arguments and providers.
+- **ILogger<T>:** Application logging abstraction.
+- Avoid putting production secrets into source-controlled settings files.
+
+### Additional interview questions
+
+9. **What is Program.cs in modern ASP.NET Core?**  
+   It is the application entry point where the host is built, services are registered, middleware is configured, routes are mapped and the app is started.
+
+10. **What is middleware?**  
+    A component in the HTTP pipeline that can inspect or modify requests/responses, call the next component or stop processing.
+
+11. **Why does middleware order matter?**  
+    Each component sees the request in registration order and the response in reverse order. Authentication must run before authorization, and exception handling should be placed early enough to catch downstream failures.
+
+12. **What is the difference between controllers and Minimal APIs?**  
+    Controllers organize endpoints into classes and action methods; Minimal APIs map routes directly to handlers with less ceremony.
+
+13. **What is the purpose of appsettings.json?**  
+    It stores application configuration values. Environment variables and other providers can override settings based on configuration precedence.
+
+14. **What is the recommended DI approach in controllers?**  
+    Constructor injection for required services. [FromServices] can inject a dependency into an action parameter when it is only needed there.
