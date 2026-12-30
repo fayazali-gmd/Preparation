@@ -19,6 +19,7 @@ Topic-wise Angular notes based on the supplied material, with version-aware corr
 | [NgRx](#ngrx) | Store, actions, reducers, selectors, effects and entities. |
 | [RxJS](#rxjs) | Common operators, combination operators and Subject types. |
 | [Security and Browser Integration](#security-and-browser-integration) | TLS/HTTPS, CORS and build-output notes. |
+| [Updating an Input from a Button Click](#updating-an-input-from-a-button-click) | Property binding, ngModel and ViewChild. |
 
 ---
 
@@ -533,3 +534,92 @@ In a local development environment, a frontend dev-server proxy can avoid cross-
 ### Build artifact note
 
 Files such as inline.bundle.js, polyfills.bundle.js, vendor.bundle.js and main.bundle.js describe older Webpack-oriented Angular build outputs. Modern Angular CLI builders and bundlers may produce different filenames and chunk structures. Do not rely on those names as a universal Angular build layout.
+
+## Updating an Input from a Button Click
+
+Assume an input initially displays 123. When a button is clicked, the displayed value should become 456.
+
+### Option 1: Bind the input value to component state
+
+This is the preferred Angular approach when the value belongs to the component's state.
+
+Template:
+
+    <input id="1" [value]="inputValue" />
+    <button (click)="updateInput()">Update Value</button>
+
+Component:
+
+    export class AppComponent {
+      inputValue = '123';
+
+      updateInput(): void {
+        this.inputValue = '456';
+      }
+    }
+
+Angular updates the input when the bound property changes. This is one-way property binding: the component supplies the value to the input. For an editable form field whose value must also flow back into the component, use a reactive FormControl or [(ngModel)].
+
+### Option 2: Use two-way binding with ngModel
+
+For a simple editable input, [(ngModel)] keeps the input and component property synchronized.
+
+Template:
+
+    <input id="1" [(ngModel)]="inputValue" />
+    <button (click)="updateInput()">Update Value</button>
+
+Component:
+
+    export class AppComponent {
+      inputValue = '123';
+
+      updateInput(): void {
+        this.inputValue = '456';
+      }
+    }
+
+Import FormsModule in the standalone component's imports or in the relevant NgModule.
+
+### Option 3: Access the element with ViewChild
+
+Use ViewChild when imperative DOM access is genuinely required, such as focusing an element or integrating with a third-party library.
+
+Template:
+
+    <input id="1" #inputRef />
+    <button (click)="updateValue()">Update Value</button>
+
+Component:
+
+    import { ElementRef, ViewChild } from '@angular/core';
+
+    export class AppComponent {
+      @ViewChild('inputRef')
+      inputElement!: ElementRef<HTMLInputElement>;
+
+      updateValue(): void {
+        this.inputElement.nativeElement.value = '456';
+      }
+    }
+
+This changes the DOM property directly, not the component's state. Avoid using it as the default way to update a state-bound input; Angular bindings or forms are easier to maintain.
+
+### Avoid direct document lookup
+
+    const input = document.getElementById('1') as HTMLInputElement;
+    if (input) {
+      input.value = '456';
+    }
+
+Avoid document.getElementById() for ordinary Angular component interactions. It bypasses Angular's template and component abstractions and can be awkward with component rendering, tests and server-side rendering.
+
+### Quick comparison
+
+| Approach | Best suited for |
+|---|---|
+| [value] plus component property | Displaying a value controlled by component state. |
+| [(ngModel)] | Simple editable form fields with two-way binding. |
+| Reactive FormControl | Larger forms, validation and explicit form state. |
+| ViewChild / ElementRef | Imperative DOM tasks such as focus or third-party integration. |
+| document.getElementById() | Avoid for normal Angular application code. |
