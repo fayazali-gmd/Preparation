@@ -9,6 +9,7 @@ Quick reference for SQL Server database concepts and interview questions.
 - [Indexes, Joins and Transactions](#indexes-joins-and-transactions)
 - [Identity and Temporary Data](#identity-and-temporary-data)
 - [Interview Questions](#interview-questions)
+- [SQL Server Interview Question Bank](Interview-QA.md)
 
 ---
 
@@ -146,3 +147,17 @@ STRING_AGG concatenates values from rows into a delimited string. Use WITHIN GRO
 15. **What does STRING_AGG do?**  
     Concatenates values from multiple rows into a delimited string, optionally ordered with WITHIN GROUP.
 
+## SQL Server Interview Question Bank
+
+The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file contains concise answers and T-SQL examples grouped into Basic, Intermediate, Advanced, Real-Time Scenarios and Optimization sections.
+
+### High-value SQL Server reminders
+
+- SQL Server uses TOP or OFFSET/FETCH; it does not use LIMIT.
+- TRUNCATE TABLE can be rolled back inside an explicit transaction.
+- Use SCOPE_IDENTITY() for the common same-scope identity retrieval pattern; use OUTPUT for multi-row insert output.
+- DENSE_RANK() finds the Nth distinct salary; ROW_NUMBER() gives a unique row sequence.
+- Use IS NULL / IS NOT NULL to test NULL; use COALESCE or ISNULL to provide fallback values.
+- Use sp_executesql parameters for dynamic SQL values; do not concatenate untrusted input.
+- Use an actual execution plan and measured I/O/CPU before tuning. Avoid blanket claims that EXISTS, JOIN or a CTE is always faster.
+- Do not use NOLOCK as a generic performance or deadlock fix.
