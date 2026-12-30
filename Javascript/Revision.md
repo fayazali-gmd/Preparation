@@ -141,6 +141,10 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 | `find()` | First matching element. | No |
 | `findIndex()` | Index of first matching element; -1 if none. | No |
 | `at()` | Access by index; negative index counts from the end. | No |
+| `lastIndexOf()` | Last matching value index, or -1. | No |
+| `every()` | True when every present element passes the predicate. | No |
+| `some()` | True when at least one present element passes the predicate. | No |
+| `reverse()` | Reverse elements in place. | Yes |
 | `Array.from()` | Creates an array from an iterable/array-like value; optional map callback. | No |
 | `Set` | Stores unique values; `[...new Set(array)]` removes duplicate values. | No |
 | `includes()` | Checks whether an element is present; returns a Boolean. | No |
