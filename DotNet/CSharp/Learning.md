@@ -52,6 +52,45 @@ Core C# language concepts and object-oriented programming notes based on the sup
 
     var product = new Product("Laptop");
 
+## Exception Handling and Asynchronous Programming
+
+### Exception handling
+
+Exceptions represent errors or exceptional conditions during program execution.
+
+    try
+    {
+        int value = int.Parse(input);
+    }
+    catch (FormatException ex)
+    {
+        Console.WriteLine(ex.Message);
+    }
+    finally
+    {
+        // Cleanup that must run whether an exception occurred or not.
+    }
+
+- try contains code that may throw.
+- catch handles a matching exception type.
+- finally runs during normal completion or exception handling, commonly for cleanup.
+- Prefer catching specific exception types and do not silently swallow errors.
+
+### Task and async/await
+
+Task represents an asynchronous operation. async and await make asynchronous code easier to compose without blocking the calling thread while an awaited operation is incomplete.
+
+    public async Task<string> LoadAsync(HttpClient http)
+    {
+        string result = await http.GetStringAsync("/api/data");
+        return result;
+    }
+
+- async marks a method or lambda as asynchronous and enables await within it.
+- await asynchronously waits for a task to complete; it does not mean a new thread is created.
+- Task<T> represents an asynchronous operation that produces a result of type T.
+- Task represents an asynchronous operation without a result.
+
 ## Object-Oriented Programming
 
 ### Four core principles
