@@ -137,6 +137,24 @@ SSR renders the initial application HTML on the server and sends it to the brows
 
 Hydration is relevant to SSR applications. It does not mean that the server permanently controls the interactive application; the browser takes over client-side interaction.
 
+## Version-Specific Angular Features
+
+The supplied notes also mentioned several Angular 20-era items. Their availability and maturity are release-dependent, so check the documentation for the version used by the project before relying on a preview or experimental feature.
+
+| Feature mentioned in the source notes | What to remember |
+|---|---|
+| linkedSignal | A signal API for deriving writable state that can reset or react to another source signal. |
+| resource | An API for representing asynchronous data as a reactive resource; verify its stability and intended usage for the Angular version. |
+| Selector-less components | A release-specific component authoring capability; verify support before using it in a project. |
+| Signal-based Forms | A newer forms direction; check current API maturity before using it as a replacement for Reactive Forms. |
+| Vitest support | Angular CLI testing support has evolved; verify the supported builder and migration path for the target version. |
+| Host binding diagnostics | Compiler and template diagnostics evolve between releases. |
+| CLI and builder updates | Build tools, HMR behaviour and bundler defaults are version-specific; do not assume every Angular app uses the same output structure. |
+| Material/CDK updates | Component styling, design tokens and accessibility APIs depend on the installed Material/CDK version. |
+| enableProfiling and DevTools | Profiling APIs and DevTools integrations are version-dependent diagnostics features. |
+
+**Learning rule:** Keep release notes separate from core concepts. A feature described as preview, beta or experimental in one release may have changed status or API shape later.
+
 ## Lifecycle Hooks
 
 Angular lifecycle hooks let a component respond to creation, input changes, rendering and destruction.
@@ -379,7 +397,7 @@ HttpClient observables are generally cold: the request is sent when the returned
 | CanActivateChild | Controls activation of child routes. |
 | CanDeactivate | Controls whether a user can leave a route. |
 | Resolve | Fetches required data before route activation. |
-| CanMatch | Controls whether a route matches and can be selected; commonly used instead of older CanLoad scenarios. |
+| CanMatch | Controls whether a route matches and can be selected. |\n| CanLoad | Legacy guard for lazy route loading; prefer CanMatch for new code where it fits. |
 
 Guards are client-side navigation controls, not a substitute for authorization on the server.
 
