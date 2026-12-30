@@ -28,6 +28,7 @@ This file records coding problems asked during interview preparation.
 - [Slice and concatenate arrays](#slice-and-concatenate-arrays)
 - [Merge arrays and ignore placeholder zeroes](#merge-arrays-and-ignore-placeholder-zeroes)
 - [Remove duplicate objects by ID](#remove-duplicate-objects-by-id)
+- [Remove duplicate values from an array](#remove-duplicate-values-from-an-array)
 - [Reverse each word without reverse](#reverse-each-word-without-reverse)
 - [Remove duplicate characters](#remove-duplicate-characters)
 - [Merge sorted arrays in place](#merge-sorted-arrays-in-place)
@@ -763,6 +764,44 @@ console.log(result);
 **Complexity:** O(n) expected time to build the Map plus O(u log u) to sort u unique objects; O(u) space.
 
 ---
+
+## Remove duplicate values from an array
+
+**Problem:** Remove repeated primitive values from an array while preserving the order of their first occurrences.
+
+**Input:**
+
+```js
+const array = [1, 3, 2, 3, 2, 1, true, false, true, "Ayush", 2, 3];
+```
+
+**Expected output:**
+
+```js
+[1, 3, 2, true, false, "Ayush"]
+```
+
+### Solution — Set and spread
+
+```js
+function removeDuplicates(array) {
+  return [...new Set(array)];
+}
+
+const values = [1, 3, 2, 3, 2, 1, true, false, true, "Ayush", 2, 3];
+
+console.log(removeDuplicates(values));
+// [1, 3, 2, true, false, "Ayush"]
+```
+
+**How it works:**
+1. Set stores each unique value once.
+2. The Set preserves insertion order.
+3. Spread syntax converts the Set back into an array.
+
+**Complexity:** O(n) expected time and O(u) additional space, where n is the input length and u is the number of unique values.
+
+**Important:** This removes repeated primitive values and repeated references. It does not merge separate objects that happen to have identical properties.
 
 ## Reverse each word without reverse
 
