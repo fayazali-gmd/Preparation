@@ -2,6 +2,15 @@
 
 Quick revision: update an input from 123 to 456 when a button is clicked.
 
+## Table of Contents
+
+- [Using useState](#using-usestate--recommended)
+- [Using useRef](#using-useref--direct-dom-access)
+- [Quick comparison](#quick-comparison)
+- [Interview questions](#interview-questions)
+
+---
+
 ## Using useState — recommended
 
     const [inputValue, setInputValue] = useState('123');
