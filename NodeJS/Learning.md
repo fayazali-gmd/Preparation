@@ -16,6 +16,7 @@ Topic-wise notes for understanding Node.js and preparing for technical interview
 | [REST APIs and Resource Design](#rest-apis-and-resource-design) | API and REST concepts, client–server flow, HTTP request/response structure, methods, resource URLs, versioning, Express parameters, API styles and status-code handling. |
 | [Why Backend Development Matters](#why-backend-development-matters) | Scalability, security, user experience and core backend functionality. |
 | [Node.js Ecosystem and Modules](#nodejs-ecosystem-and-modules) | Frameworks and Express, npm, package.json, CommonJS modules and suitable Node.js workloads. |
+| [Express.js and JWT Authentication](#expressjs-and-jwt-authentication) | Express concepts, middleware, routing, security middleware, JWT definitions and a login/protected-route example. |
 | [Dependencies, Lockfiles and Versioning](#dependencies-lockfiles-and-versioning) | Runtime and development dependencies, Nodemon, package-lock.json, transitive dependencies, integrity and semantic versioning. |
 | [Private Package Registries](#private-package-registries) | npm registry configuration, .npmrc, Nexus and dependency approval workflows. |
 
@@ -1078,6 +1079,7 @@ Frameworks provide common application building blocks:
 
 ### Express preview
 
+
 **Express** is a popular web framework for Node.js. It makes defining routes and handling HTTP requests straightforward.
 
 ```js
@@ -1099,6 +1101,373 @@ Here:
 - `app.listen(3000)` starts the server listening on port 3000.
 
 **Key idea:** Express uses the underlying Node.js runtime and HTTP capabilities, while providing a cleaner application structure.
+
+## Express.js and JWT Authentication
+
+### Node.js concepts — definitions
+
+| Concept | Definition |
+|---|---|
+| Node.js | JavaScript runtime built on Chrome's V8 engine. |
+| npm | Package manager commonly used to install and manage Node.js dependencies. |
+| package.json | Project metadata, scripts and dependency declarations. |
+| require() / import | Module-loading syntax: require() is CommonJS; import is ECMAScript Modules (ESM). |
+| module.exports | Exposes values from a CommonJS module. |
+| fs module | Built-in Node.js module for file-system operations. |
+| path module | Built-in module for joining, parsing and resolving file-system paths. |
+| Event Loop | Mechanism that coordinates eligible callbacks and asynchronous work. |
+| Callback | A function passed to another function to be called later or when an operation completes. |
+| Promise | Object representing the eventual fulfillment or rejection of an asynchronous operation. |
+| async / await | Syntax for writing Promise-based asynchronous code in a sequential style. |
+
+Example of CommonJS module exports:
+
+    // math.js
+    function add(a, b) {
+      return a + b;
+    }
+
+    module.exports = { add };
+
+    // app.js
+    const { add } = require('./math');
+    console.log(add(2, 3));
+
+ESM equivalent:
+
+    // math.js
+    export function add(a, b) {
+      return a + b;
+    }
+
+    // app.js
+    import { add } from './math.js';
+    console.log(add(2, 3));
+
+### Express.js concepts — definitions
+
+| Concept | Definition |
+|---|---|
+| Express.js | Web framework for building web applications and APIs on Node.js. |
+| Middleware | Function in the request–response pipeline that can inspect/change request or response, end the response, or call next(). |
+| Routing | Maps an HTTP method and URL path to a handler. |
+| app.get() / app.post() | Registers handlers for GET and POST requests. |
+| req (Request) | Contains request information such as params, query, body and headers. |
+| res (Response) | Provides methods to send a response, set status and headers, or return JSON. |
+| next() | Passes control to the next middleware or route handler; next(error) passes an error to error handling middleware. |
+| app.use() | Registers middleware for matching requests. |
+| Router | Modular route handler created with express.Router(). |
+| CORS | Browser-enforced cross-origin response policy configured by the server using HTTP headers. |
+| express.json() | Built-in middleware that parses incoming JSON request bodies into req.body. |
+| body-parser | Middleware package historically used for parsing request bodies; Express includes common JSON and URL-encoded parsers. |
+| Error handling middleware | Middleware with four parameters: err, req, res and next. |
+| Static files | Files served directly, commonly using express.static(). |
+
+### Basic Express server
+
+    const express = require('express');
+    const app = express();
+
+    app.use(express.json());
+
+    app.get('/', (req, res) => {
+      res.send('Hello, Express!');
+    });
+
+    const PORT = process.env.PORT || 3000;
+
+    app.listen(PORT, () => {
+      console.log('Server is running on port ' + PORT);
+    });
+
+### Middleware chaining
+
+Middleware runs in the order in which it is registered. A middleware can call next() to continue, send a response to finish the request, or call next(error) to pass an error onward.
+
+    const express = require('express');
+    const app = express();
+
+    function requestLogger(req, res, next) {
+      console.log(req.method, req.url);
+      next();
+    }
+
+    function checkApiKey(req, res, next) {
+      if (req.get('x-api-key') !== process.env.API_KEY) {
+        return res.status(401).json({ message: 'Invalid API key' });
+      }
+
+      next();
+    }
+
+    app.use(requestLogger);
+
+    app.get('/private', checkApiKey, (req, res) => {
+      res.json({ message: 'Access granted' });
+    });
+
+Middleware order is important. Register body parsers and general request middleware before routes that depend on them. Register error-handling middleware after routes.
+
+### Express Router
+
+Router lets you group related endpoints in a separate module.
+
+    // routes/users.js
+    const express = require('express');
+    const router = express.Router();
+
+    router.get('/', (req, res) => {
+      res.json([{ id: 1, name: 'Alex' }]);
+    });
+
+    router.get('/:id', (req, res) => {
+      res.json({ id: req.params.id });
+    });
+
+    module.exports = router;
+
+    // app.js
+    const userRoutes = require('./routes/users');
+    app.use('/api/users', userRoutes);
+
+The route paths above become /api/users and /api/users/:id.
+
+### Express body parsing, CORS and static files
+
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
+
+- express.json() parses JSON request bodies.
+- express.urlencoded() parses URL-encoded form bodies.
+- For common JSON parsing, the built-in express.json() is sufficient; installing body-parser separately is usually unnecessary.
+- CORS configuration controls which browser origins may read responses. It is not an authentication or authorization mechanism.
+- express.static('public') serves files from the public directory.
+
+Example CORS setup (install the cors package first):
+
+    const cors = require('cors');
+
+    app.use(cors({
+      origin: 'https://app.example.com',
+      methods: ['GET', 'POST', 'PUT', 'DELETE'],
+      allowedHeaders: ['Content-Type', 'Authorization']
+    }));
+
+Choose allowed origins deliberately. Avoid combining wildcard origins with credentialed requests.
+
+### Express asynchronous routes and error handling
+
+An asynchronous route can use try/catch and pass failures to the central error handler with next(error).
+
+    app.get('/items', async (req, res, next) => {
+      try {
+        const items = await itemService.getAll();
+        res.json(items);
+      } catch (error) {
+        next(error);
+      }
+    });
+
+Error-handling middleware has four parameters and should be registered after routes:
+
+    app.use((err, req, res, next) => {
+      console.error(err);
+
+      if (res.headersSent) {
+        return next(err);
+      }
+
+      res.status(500).json({
+        message: 'Internal server error'
+      });
+    });
+
+Do not send stack traces or sensitive internal details to clients in production.
+
+### Common Express ecosystem concepts
+
+| Concept | Definition |
+|---|---|
+| JWT (JSON Web Token) | Compact token format that can carry signed claims between a client and server. |
+| Rate limiting | Restricts request frequency, commonly by client IP or authenticated identity, to reduce abuse. |
+| Helmet | Middleware that sets security-related HTTP headers. |
+| Environment variables | Values provided through the process environment, commonly accessed with process.env. |
+| dotenv | Development utility that loads values from a .env file into process.env. |
+| Logging (Morgan / Winston) | Morgan is commonly used for HTTP request logging; Winston is a general-purpose application logger. |
+| Clustering | Runs multiple Node.js worker processes so work can use more than one CPU core. |
+| Nodemon | Development utility that restarts a Node.js process when watched files change. |
+| File uploading (Multer) | Express middleware for handling multipart/form-data file uploads. |
+| MongoDB / Mongoose | Mongoose is an object data modeling library commonly used to define schemas and interact with MongoDB. |
+| API versioning | Organizes API contracts by version, for example /api/v1/users. |
+
+For file uploads, validate size and file type on the server, generate safe storage names and avoid trusting the filename or MIME type supplied by a client.
+
+## JWT Authentication
+
+### JWT concepts — definitions
+
+| Concept | Definition |
+|---|---|
+| JWT | Compact, self-contained token format for carrying claims between parties. |
+| Access token | Short-lived token sent by a client when calling a protected API. |
+| Secret key | Server-held key used to sign and verify a symmetric JWT; it must not be exposed to clients. |
+| Payload | Part of a JWT containing claims such as a subject or expiry. It is encoded, not encrypted by default. |
+| jsonwebtoken | Common Node.js package used to sign and verify JWTs. |
+| Token creation | jwt.sign(payload, secret, options) creates a signed token. |
+| Token verification | jwt.verify(token, secret, options) verifies the signature and relevant claims. |
+| Authentication middleware | Middleware that validates the bearer token and attaches verified identity/claims to the request. |
+| Login flow | Client sends credentials; server verifies them and returns an access token. |
+| Logout | Client discards its token; a stateless access token remains valid until expiry unless the server also implements revocation. |
+| Refresh token | Longer-lived credential used to obtain new access tokens; protect it and implement rotation/revocation where used. |
+
+A typical JWT contains three Base64URL-encoded parts: header, payload and signature. The payload is not encrypted. Do not place passwords, secrets or other sensitive information in it.
+
+### JWT request flow
+
+1. Client sends username and password to the login endpoint over HTTPS.
+2. Server finds the user and compares the supplied password with the stored password hash.
+3. Server signs a short-lived access token and returns it to the client.
+4. Client sends the token on protected requests using Authorization: Bearer <token>.
+5. Authentication middleware verifies the token and makes its verified claims available to the route.
+6. The route checks authorization/permissions before returning protected data.
+
+### JWT authentication example with Express
+
+Install the packages:
+
+    npm install express jsonwebtoken bcryptjs
+
+The example below creates a temporary in-memory demo user with a password hash generated at startup. In a real application, load the user and stored password hash from a database. Set JWT_SECRET to a strong random secret and DEMO_PASSWORD before starting the server.
+
+    const express = require('express');
+    const jwt = require('jsonwebtoken');
+    const bcrypt = require('bcryptjs');
+
+    const app = express();
+    app.use(express.json());
+
+    const JWT_SECRET = process.env.JWT_SECRET;
+
+    if (!JWT_SECRET) {
+      throw new Error('JWT_SECRET environment variable is required');
+    }
+
+    async function startServer() {
+      const demoPassword = process.env.DEMO_PASSWORD;
+
+      if (!demoPassword) {
+        throw new Error('DEMO_PASSWORD environment variable is required');
+      }
+
+      // Demo-only in-memory user. A real app should retrieve this from a database.
+      const users = [{
+        id: 1,
+        username: 'admin',
+        passwordHash: await bcrypt.hash(demoPassword, 12)
+      }];
+
+      app.post('/login', async (req, res, next) => {
+        try {
+          const { username, password } = req.body || {};
+
+          if (typeof username !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ message: 'Username and password are required' });
+          }
+
+          const user = users.find(item => item.username === username);
+
+          // Use the same generic message for unknown users and incorrect passwords.
+          if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+          }
+
+          const accessToken = jwt.sign(
+            { sub: String(user.id) },
+            JWT_SECRET,
+            {
+              algorithm: 'HS256',
+              expiresIn: '15m'
+            }
+          );
+
+          return res.json({
+            accessToken,
+            tokenType: 'Bearer',
+            expiresIn: 900
+          });
+        } catch (error) {
+          return next(error);
+        }
+      });
+
+      function authMiddleware(req, res, next) {
+        const authorization = req.get('Authorization') || '';
+        const parts = authorization.split(' ');
+
+        if (parts.length !== 2 || parts[0] !== 'Bearer' || !parts[1]) {
+          return res.status(401).json({ message: 'Bearer token is required' });
+        }
+
+        try {
+          req.user = jwt.verify(parts[1], JWT_SECRET, {
+            algorithms: ['HS256']
+          });
+
+          return next();
+        } catch (error) {
+          return res.status(401).json({ message: 'Invalid or expired token' });
+        }
+      }
+
+      app.get('/dashboard', authMiddleware, (req, res) => {
+        res.json({
+          message: 'Welcome to the dashboard',
+          userId: req.user.sub
+        });
+      });
+
+      // Register this after routes so errors are handled centrally.
+      app.use((err, req, res, next) => {
+        console.error(err);
+
+        if (res.headersSent) {
+          return next(err);
+        }
+
+        res.status(500).json({ message: 'Internal server error' });
+      });
+
+      const port = process.env.PORT || 3000;
+
+      app.listen(port, () => {
+        console.log('Server running on port ' + port);
+      });
+    }
+
+    startServer().catch(error => {
+      console.error('Server startup failed:', error);
+      process.exit(1);
+    });
+
+### Testing the JWT example
+
+1. Set JWT_SECRET to a strong, randomly generated secret and DEMO_PASSWORD to a demo password in the server environment.
+2. Start the Node.js server.
+3. Send POST /login with JSON containing username and password.
+4. Copy the accessToken from the response.
+5. Call GET /dashboard with the header Authorization: Bearer <accessToken>.
+6. Try a missing, malformed or expired token and confirm that the API rejects it.
+
+### JWT security reminders
+
+- Use HTTPS for login and token-bearing API calls.
+- Keep the signing secret on the server; never put it in frontend code or source control.
+- Use short-lived access tokens and validate expiry/signature on every protected request.
+- Allow only the expected signing algorithm when verifying tokens.
+- A valid token proves the token's claims were signed; it does not automatically mean the user is authorized for every action.
+- Return 401 for missing or invalid authentication. Use 403 when an authenticated user lacks permission.
+- Deleting a token on the client is not server-side revocation. Use short expiries and, when the application needs it, a revocation/denylist or a properly managed refresh-token design.
+- Avoid storing sensitive data in the JWT payload because it is readable by anyone holding the token.
 
 ### NPM ecosystem
 
