@@ -8,6 +8,8 @@ Quick revision: update an input from 123 to 456 when a button is clicked.
 - [Using useRef](#using-useref--direct-dom-access)
 - [Quick comparison](#quick-comparison)
 - [Interview questions](#interview-questions)
+- [React Hooks](#react-hooks--quick-definitions)
+- [Redux Concepts](#redux-concepts--quick-definitions)
 
 ---
 
@@ -49,6 +51,43 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 | Holds reactive component state. | Holds a mutable reference. |
 | Updating state triggers a render. | Changing ref.current does not trigger a render. |
 | Suitable for controlled inputs. | Suitable for imperative DOM access and uncontrolled inputs. |
+
+## React Hooks — Quick Definitions
+
+| Hook | Remember |
+|---|---|
+| useState | Local component state. |
+| useEffect | Synchronizes with external systems, e.g. fetches/subscriptions. |
+| useContext | Reads nearest matching context value. |
+| useRef | Mutable value/DOM reference; changing it does not re-render. |
+| useMemo | Caches a calculated value while dependencies are unchanged. |
+| useCallback | Caches a function reference while dependencies are unchanged. |
+| useReducer | State managed by a reducer and actions. |
+| useLayoutEffect | Runs after DOM mutations and before repaint; can block paint. |
+| useImperativeHandle | Controls what a parent receives through a ref. |
+| useDebugValue | Adds custom Hook information in React DevTools. |
+
+**Key distinction:** useMemo caches a value; useCallback caches a function reference. useRef changes do not trigger rendering.
+
+## Redux Concepts — Quick Definitions
+
+| Concept | Remember |
+|---|---|
+| Store | Holds Redux application state. |
+| Action | Plain object describing an event. |
+| Reducer | Pure function: previous state + action → next state. |
+| Dispatch | Sends an action to the store. |
+| State | Current application data; update through new state values. |
+| Selector | Reads or derives data from state. |
+| Middleware | Wraps dispatch for logging, async workflows and side effects. |
+| Thunk | Function that can dispatch actions and access state. |
+| combineReducers | Combines reducers into a root reducer. |
+| Provider | Makes the Redux store available to React descendants. |
+| connect | HOC that connects a component to Redux. |
+| useSelector | React-Redux Hook for reading selected store data. |
+| useDispatch | React-Redux Hook for dispatching actions. |
+
+**Important:** useSelector and useDispatch are React-Redux Hooks, not built-in React Hooks. Reducers should be pure; handle side effects in middleware or appropriate async logic.
 
 ## Interview questions
 
