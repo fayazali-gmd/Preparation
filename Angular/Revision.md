@@ -220,9 +220,6 @@ Guards are not a replacement for server-side authorization.
 | ReplaySubject | Configured number of previous values. |
 | AsyncSubject | Last value after completion. |
 
-## Security and interview recall
-
-
 ## Updating an Input on Button Click
 
 Initial value: 123. Button click changes it to 456.
@@ -270,7 +267,7 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 - **Development proxy:** Can route frontend development requests through the dev server to avoid local CORS setup.
 - **Build outputs:** inline.bundle.js, vendor.bundle.js and similar names are legacy/build-tool-specific, not universal.
 
-### Security and interview recall
+## Security and interview recall
 
 ### Quick interview questions
 
