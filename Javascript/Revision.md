@@ -32,6 +32,10 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | **JIT compilation** | Modern engines combine interpretation and runtime compilation/optimization. |
 | **Hot code** | Frequently executed code that may be optimized. |
 | **Deoptimization** | Leaves an optimized path when its assumptions fail. |
+| **Ignition** | V8 bytecode interpreter. |
+| **Sparkplug** | Fast baseline compiler; produces non-optimizing machine code from bytecode. |
+| **Maglev** | Mid-tier optimizing JIT compiler. |
+| **TurboFan** | Top-tier optimizing compiler. |
 
 ### Types
 
@@ -107,6 +111,12 @@ true || 1;       // true
 - `Number("42px")` is `NaN`; `parseInt("42px", 10)` is `42`.
 - `Number("")` and `Number(null)` are `0`; `Number(undefined)` is `NaN`.
 
+### Boolean conversion
+
+- `Boolean(value)` and `!!value` convert any value to a Boolean.
+- Falsy values: `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN`.
+- `[]`, `{}`, `"false"` and `"0"` are truthy.
+
 ### Bitwise and unary reminders
 
 - **Bitwise operators:** `&` AND, `|` OR, `^` XOR, `~` NOT, `<<` left shift, `>>` signed right shift, `>>>` zero-fill right shift.
@@ -115,6 +125,18 @@ true || 1;       // true
 - **`new`:** creates an instance and invokes a constructor.
 - **`void expression`:** evaluates the expression and returns `undefined`.
 - **`eval()`:** executes a string as code; avoid it with untrusted input.
+
+### Float to integer
+
+| Method | 23.9 | -23.9 |
+|---|---:|---:|
+| `Math.trunc()` | 23 | -23 |
+| `Math.floor()` | 23 | -24 |
+| `Math.ceil()` | 24 | -23 |
+| `Math.round()` | 24 | -24 |
+
+- Prefer `Math.trunc()` to remove the fractional part toward zero.
+- `value | 0` also truncates but coerces to signed 32-bit integer; large values can overflow and NaN/Infinity become 0. Avoid as a general conversion.
 
 ### Pass-by-value
 
@@ -543,6 +565,11 @@ JavaScript
 | Is Babel the same as Webpack? | No. Babel transforms code; Webpack bundles modules and assets. |
 | What does TypeScript add? | Static type-checking features and type annotations that are transformed into JavaScript. |
 | What does `console.table()` do? | Displays tabular data in a table-like console view. |
+| What do the second and third arguments of JSON.stringify() do? | The replacer filters/transforms values; the space argument controls indentation for readable output. |
+| How do Boolean(value) and !!value work? | Both convert a value to its truthy/falsy Boolean result. |
+| Which ordinary values are falsy in JavaScript? | false, 0, -0, 0n, empty string, null, undefined and NaN. |
+| Why is value | 0 not a general replacement for Math.trunc()? | It converts to signed 32-bit integer and can overflow or turn NaN/Infinity into 0. |
+| What are V8's modern JavaScript execution tiers? | Ignition interpreter, Sparkplug baseline compiler, Maglev mid-tier optimizing compiler and TurboFan top-tier optimizing compiler. |
 | What is implicit type coercion? | Automatic conversion of operands/values by JavaScript during an operation. |
 | What does `"5" + 2` produce? | `"52"`, because + performs string concatenation in this case. |
 | What is short-circuit evaluation? | Logical operators stop evaluating once the final operand result is determined. |
@@ -745,7 +772,7 @@ JavaScript
 
 2. **Is JavaScript interpreted or compiled?**
 
-   Modern JavaScript engines use a **combination of interpretation and compilation**. For example, V8 uses **Ignition** to interpret bytecode and **TurboFan** to optimize hot code. Therefore, calling JavaScript purely interpreted or purely compiled is an oversimplification.
+   Modern JavaScript engines use a **combination of interpretation and compilation**. V8's current tiered pipeline includes **Ignition** (bytecode interpreter), **Sparkplug** (baseline compiler), **Maglev** (mid-tier optimizing compiler) and **TurboFan** (top-tier optimizing compiler). Not every function must pass through every tier. Therefore, calling JavaScript purely interpreted or purely compiled is an oversimplification.
 
 3. **Explain hot code and JIT optimization.**
 
