@@ -1,0 +1,177 @@
+# CSS Learning Handbook
+
+Practical CSS notes collected from layout, debugging and visual-effect cheat sheets.
+
+## Table of Contents
+
+- [Layout Debugging](#layout-debugging)
+- [Centering with CSS Grid](#centering-with-css-grid)
+- [Background Blur with backdrop-filter](#background-blur-with-backdrop-filter)
+- [CSS Filters and Dark-Mode Shortcuts](#css-filters-and-dark-mode-shortcuts)
+- [Further Reading](#further-reading)
+
+---
+
+## Layout Debugging
+
+A universal selector can temporarily add a visible outline or border to every element so you can see box boundaries and diagnose unexpected spacing or overflow.
+
+Recommended debugging version:
+
+```css
+* {
+  outline: 1px solid red;
+}
+```
+
+The common cheat-sheet example uses a border:
+
+```css
+* {
+  border: 2px solid red;
+}
+```
+
+**Why prefer outline for debugging?**
+- An outline does not take up layout space or change an element's box dimensions.
+- A border is part of the box model and can affect sizing/layout unless box sizing is accounted for.
+- The universal selector applies to every element, including nested elements, so the result can look busy.
+
+Remove this debugging rule before production. For a smaller area, scope the selector to a container:
+
+```css
+.debug-layout,
+.debug-layout * {
+  outline: 1px solid rgb(255 0 0 / 45%);
+}
+```
+
+Use browser DevTools' element inspector and layout overlays alongside visual outlines to investigate the actual cause of spacing issues.
+
+## Centering with CSS Grid
+
+For a single item that should be centered horizontally and vertically inside a container:
+
+```css
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+```
+
+- `display: grid` establishes a grid formatting context.
+- `place-items: center` is shorthand for aligning grid items on both the block and inline axes (align-items and justify-items).
+- `min-height: 100vh` gives the container at least the height of the viewport, so vertical centering has space to work.
+
+HTML:
+
+```html
+<div class="center">
+  <div class="card">Centered content</div>
+</div>
+```
+
+For nested content or several items, use explicit grid rows/columns or Flexbox when those better match the layout. Remember that `place-items` aligns the grid items inside their grid areas; it does not itself create viewport height.
+
+## Background Blur with backdrop-filter
+
+`backdrop-filter` applies an effect to the pixels behind an element, rather than blurring the element's own text and content. It is commonly used for translucent cards, navigation bars and modal surfaces.
+
+```css
+.glass-card {
+  background-color: rgb(255 255 255 / 22%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 16px;
+}
+```
+
+**Important:**
+- The element needs a transparent or partially transparent background so the filtered backdrop can be seen.
+- `filter: blur(8px)` blurs the element itself, including its contents; `backdrop-filter: blur(8px)` affects the area behind it.
+- Provide a readable fallback background and maintain sufficient text contrast when the effect is unavailable or disabled.
+- Backdrop effects can have rendering cost, especially across large surfaces. Prefer smaller surfaces and test on target devices.
+
+Current MDN documentation classifies `backdrop-filter` as Baseline 2024; older devices and browser versions may still lack support. See [MDN: backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter).
+
+## CSS Filters and Dark-Mode Shortcuts
+
+### invert()
+
+The `invert()` filter changes the colors of the element to their inverse values.
+
+```css
+.inverted {
+  filter: invert(1);
+}
+```
+
+The value `invert(1)` or `invert(100%)` applies full inversion. A value of `invert(0)` applies none.
+
+### Why invert() is not a complete dark-mode solution
+
+Applying `filter: invert(1)` to a large container also affects its descendants, including images, logos, icons, video and other visual content. It can produce unnatural colors and contrast. Adding another inversion to selected images can partially compensate, but quickly becomes fragile.
+
+The cheat-sheet technique is useful to recognize as a visual experiment, not as a production theme architecture.
+
+### Prefer theme variables
+
+Use CSS custom properties to define the colors for each theme:
+
+```css
+:root {
+  color-scheme: light;
+  --page-bg: #ffffff;
+  --surface-bg: #f3f4f6;
+  --text-color: #1f2937;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #111827;
+  --surface-bg: #1f2937;
+  --text-color: #f9fafb;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text-color);
+}
+
+.card {
+  background: var(--surface-bg);
+}
+```
+
+To support the operating-system preference by default:
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #111827;
+    --surface-bg: #1f2937;
+    --text-color: #f9fafb;
+  }
+}
+```
+
+An application can set or remove the `data-theme` attribute when the user chooses a theme. Explicit user preference should take precedence over the operating-system default.
+
+### filter vs backdrop-filter
+
+| Property | What is affected |
+|---|---|
+| `filter` | The element itself, including its contents and rendered descendants. |
+| `backdrop-filter` | The pixels behind the element, visible through its transparent/semi-transparent areas. |
+
+See [MDN: filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/filter) and [MDN: invert()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/filter-function/invert).
+
+## Further Reading
+
+- [MDN: CSS Grid Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)
+- [MDN: place-items](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/place-items)
+- [MDN: backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter)
+- [MDN: filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/filter)
