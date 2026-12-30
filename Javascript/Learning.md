@@ -100,6 +100,59 @@ Modern browsers support many ES2015 and later features directly. A **transpiler*
 
 Babel and Webpack solve different problems: Babel transforms source code; Webpack bundles modules and assets. A project may use one, both, or other tools depending on its build setup.
 
+#### Webpack loaders and plugins
+
+Webpack builds a dependency graph from entry points and bundles the modules and assets required by the application. Loaders and plugins extend the build process in different ways.
+
+| Feature | Loader | Plugin |
+|---|---|---|
+| Main role | Transforms the source of an individual module/file before it is included in the bundle. | Hooks into the broader compilation/build lifecycle to perform tasks. |
+| Configuration | Usually configured through `module.rules`, using `test` and `use`. | Configured through the `plugins` array. |
+| Typical work | Transform TypeScript/Sass, process CSS or load assets. | Generate HTML, define build-time constants, extract assets or optimize bundles. |
+| Examples | `babel-loader`, `sass-loader`, `css-loader`. | `HtmlWebpackPlugin`, `DefinePlugin`, `MiniCssExtractPlugin`. |
+
+**Loader example:**
+
+```js
+module.exports = {
+  module: {
+    rules: [
+      {
+        test: /\.css$/i,
+        use: ['style-loader', 'css-loader']
+      },
+      {
+        test: /\.js$/i,
+        exclude: /node_modules/,
+        use: 'babel-loader'
+      }
+    ]
+  }
+};
+```
+
+Webpack applies multiple loaders from right to left in the `use` array. In the CSS example, `css-loader` processes CSS imports and `style-loader` injects the resulting styles into the page at runtime. Project setup and plugin choices can vary by bundler and build target.
+
+**Plugin example:**
+
+```js
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+
+module.exports = {
+  plugins: [
+    new HtmlWebpackPlugin({
+      template: './src/index.html'
+    })
+  ]
+};
+```
+
+A plugin can participate in compiler/compilation hooks and perform tasks beyond transforming one imported file.
+
+**Interview memory aid:** Loaders transform modules; plugins extend the build process.
+
+Official reference: [Webpack concepts](https://webpack.js.org/concepts/), [Loaders](https://webpack.js.org/concepts/loaders/) and [Plugins](https://webpack.js.org/concepts/plugins/).
+
 **JavaScript vs TypeScript:**
 
 - JavaScript is dynamically typed; values have types, and a variable can hold values of different types.
@@ -801,6 +854,8 @@ Arrays provide methods for adding, removing, searching, transforming and aggrega
 | `join()` | Join elements into a string. | No |
 | `indexOf()` / `includes()` | Search for a value. | No |
 | `find()` | Return the first matching element. | No |
+| `findIndex()` | Return the index of the first matching element, or -1 if none matches. | No |
+| `at()` | Return the element at an index; negative indexes count from the end. | No |
 | `filter()` | Return all elements that pass a predicate. | No |
 | `map()` | Transform each element into a new array. | No |
 | `forEach()` | Run a callback for each present element. | No (unless callback mutates data) |
@@ -823,6 +878,8 @@ const removed = values.splice(1, 2); // removes [2, 3] from values
 const even = values.filter(value => value % 2 === 0);
 const doubled = values.map(value => value * 2);
 const firstOverThree = values.find(value => value > 3);
+const firstEvenIndex = values.findIndex(value => value % 2 === 0); // 1
+const lastValue = values.at(-1); // 5
 const total = values.reduce((sum, value) => sum + value, 0);
 ```
 
@@ -1723,6 +1780,46 @@ const results = await Promise.all([
 ```
 
 **Important:** These combinators do not automatically cancel the other operations when one input settles or rejects. They coordinate the Promises' outcomes; cancellation needs a separate mechanism, such as `AbortController` where supported.
+
+### Sequential await vs concurrent Promise.all()
+
+Use sequential `await` when the next operation depends on the result of the previous operation. When operations are independent, start them before awaiting the combined result so they can make progress concurrently.
+
+**Sequential execution — independent calls wait one after another:**
+
+```js
+const user = await getUser();
+const products = await getProducts();
+```
+
+The second call does not start until `getUser()` has completed.
+
+**Concurrent execution — independent calls:**
+
+```js
+const [user, products] = await Promise.all([
+  getUser(),
+  getProducts()
+]);
+```
+
+Both functions are called before Promise.all waits for their results. The returned values keep the same order as the input Promises, not the order in which the operations finish.
+
+**When the calls depend on each other, keep them sequential:**
+
+```js
+const user = await getUser();
+const orders = await getOrdersForUser(user.id);
+```
+
+Here, the second request needs the user ID, so it cannot safely start before the first result is available.
+
+**Key points:**
+- Use `Promise.all()` for independent asynchronous operations when every result is required.
+- Use sequential `await` when a later step needs an earlier result.
+- Promise.all coordinates asynchronous operations; it does not make CPU-heavy JavaScript run on multiple cores.
+- If one input rejects, the aggregate Promise rejects, but other operations are not automatically cancelled. Use a cancellation mechanism such as AbortController when supported and appropriate.
+- The speed improvement depends on the operations and runtime; it is not guaranteed to be exactly twice as fast.
 
 ### Promise chains and error handling
 
