@@ -9,6 +9,7 @@ Topic-wise Angular notes based on the supplied material, with version-aware corr
 | [Standalone Components and Control Flow](#standalone-components-and-control-flow) | Standalone components, template control flow and version notes. |
 | [Signals and Change Detection](#signals-and-change-detection) | Signals, computed state, effects and zoneless change detection. |
 | [Deferred Loading and Hydration](#deferred-loading-and-hydration) | @defer, SSR and hydration. |
+| [Version-Specific Angular Features](#version-specific-angular-features) | Release-dependent APIs and status notes. |
 | [Lifecycle Hooks](#lifecycle-hooks) | Component lifecycle sequence and hook purpose. |
 | [Template Composition and Queries](#template-composition-and-queries) | ng-content, ng-template, ng-container and query decorators. |
 | [Angular Forms](#angular-forms) | Template-driven, reactive forms, controls, validators and observables. |
@@ -397,7 +398,8 @@ HttpClient observables are generally cold: the request is sent when the returned
 | CanActivateChild | Controls activation of child routes. |
 | CanDeactivate | Controls whether a user can leave a route. |
 | Resolve | Fetches required data before route activation. |
-| CanMatch | Controls whether a route matches and can be selected. |\n| CanLoad | Legacy guard for lazy route loading; prefer CanMatch for new code where it fits. |
+| CanMatch | Controls whether a route matches and can be selected. |
+| CanLoad | Legacy guard for lazy route loading; prefer CanMatch for new code where it fits. |
 
 Guards are client-side navigation controls, not a substitute for authorization on the server.
 
