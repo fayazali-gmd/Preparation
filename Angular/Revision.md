@@ -42,6 +42,10 @@ Quick revision of the Angular concepts from the supplied notes, with corrections
 | Zoneless | Runs without depending on Zone.js for change-detection scheduling. |
 | Angular 21+ | Zoneless is the default according to current Angular documentation. |
 
+## Version-specific features
+
+linkedSignal, resource, selector-less components, Signal Forms, Vitest support, builder/HMR changes, Material/CDK updates and profiling APIs were mentioned in the source notes as Angular 20-era features. Their current maturity and availability depend on the Angular version; verify before using preview or experimental APIs.
+
 ## Lifecycle and template APIs
 
 | API | Remember |
