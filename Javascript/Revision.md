@@ -139,6 +139,8 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 | `map()` | Transform into a new array. | No |
 | `filter()` | Keep matching elements. | No |
 | `find()` | First matching element. | No |
+| `findIndex()` | Index of first matching element; -1 if none. | No |
+| `at()` | Access by index; negative index counts from the end. | No |
 | `Array.from()` | Creates an array from an iterable/array-like value; optional map callback. | No |
 | `Set` | Stores unique values; `[...new Set(array)]` removes duplicate values. | No |
 | `includes()` | Checks whether an element is present; returns a Boolean. | No |
@@ -218,6 +220,8 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 - **Babel:** transforms source syntax/features according to configuration.
 - **TypeScript:** adds static type checking; type annotations are generally erased when emitting JavaScript.
 - **Webpack:** bundles modules and assets.
+- **Webpack loader:** Transforms a source module/file before bundling.
+- **Webpack plugin:** Hooks into the wider build lifecycle for tasks such as HTML generation or optimization.
 - Modern browsers support many ES2015+ features; transpilation depends on target environments.
 
 ### Strict mode, polyfills and event-rate control
@@ -381,6 +385,14 @@ console.log("done");
 Output order: `hello` → `done` → `world`. The timer becomes eligible after about 1 second, but the synchronous loop holds the call stack for about 3 seconds.
 
 **Zero-delay example:** `setTimeout(() => console.log("world"), 0)` still runs after the current synchronous statements.
+
+### Sequential await vs Promise.all
+
+- **Sequential:** `const user = await getUser(); const products = await getProducts();` — second call starts after the first finishes.
+- **Concurrent:** `const [user, products] = await Promise.all([getUser(), getProducts()]);` — independent calls are started before waiting for both.
+- Use sequential `await` when the second operation depends on the first result.
+- Promise.all rejects when an input rejects; it does not automatically cancel sibling operations.
+- Concurrency is not the same as CPU parallelism.
 
 ### Promise combinators
 
@@ -563,6 +575,10 @@ JavaScript
 | What does Promise.race() return? | The outcome of the first input Promise to settle, whether fulfilled or rejected. |
 | What does Promise.any() return? | The first fulfilled result; rejects with AggregateError if all inputs reject. |
 | What does Promise.allSettled() return? | An array describing every input's fulfilled/rejected outcome. |
+| What does Array.prototype.findIndex() return? | The index of the first element matching the predicate, or -1 if no element matches. |
+| What does Array.prototype.at(-1) return? | The last element of the array. |
+| When should independent asynchronous calls use Promise.all()? | When all results are needed and none of the calls depends on another's result. |
+| What is the difference between a Webpack loader and plugin? | A loader transforms a module; a plugin extends the broader build/compilation process. |
 | What does response.blob() return? | A Promise for a Blob representing the response body. |
 | What is CORS? | Browser-enforced cross-origin access control based on server response headers. |
 | What is the DOM? | A tree representation of an HTML document exposed through browser APIs. |
