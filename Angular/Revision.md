@@ -5,6 +5,12 @@ Quick revision of the Angular concepts from the supplied notes, with corrections
 ## Table of Contents
 
 - [Components and templates](#components-and-templates)
+- [Angular data binding](#angular-data-binding)
+- [Class and style binding](#class-and-style-binding)
+- [Built-in pipes](#built-in-pipes)
+- [Structural directives and control flow](#structural-directives-and-control-flow)
+- [Component inputs, outputs and host bindings](#component-inputs-outputs-and-host-bindings)
+- [Router outlet and route parameters](#router-outlet-and-route-parameters)
 - [Signals, loading and hydration](#signals-loading-and-hydration)
 - [Lifecycle and template APIs](#lifecycle-and-template-apis)
 - [Forms, DI and HTTP](#forms-di-and-http)
@@ -28,6 +34,72 @@ Quick revision of the Angular concepts from the supplied notes, with corrections
 | ng-content | Projects parent-provided content into a child component. |
 | ng-template | Defines a template block that is not rendered automatically. |
 | ng-container | Groups template nodes without creating a DOM wrapper. |
+
+## Angular Data Binding
+
+| Type | Syntax | Remember |
+|---|---|---|
+| Interpolation | {{ title }} | Displays dynamic text. |
+| Property | [value]="name" | Sets a DOM property or component input. |
+| Attribute | [attr.aria-label]="label" | Sets an HTML attribute, e.g. ARIA. |
+| Event | (click)="save()" | Responds to an event; $event provides event data. |
+| Two-way | [(ngModel)]="name" | Keeps input and component value synchronized; requires FormsModule. |
+
+## Class and Style Binding
+
+- **[class.active]="isActive":** Toggle one CSS class.
+- **[class]="classNames":** Bind a string, array or object of classes.
+- **[style.color]="color":** Bind one style property.
+- **[style.width.px]="width":** Bind a style value with a unit.
+- **[style]="styles":** Bind a style string/object.
+- **[ngClass] / [ngStyle]:** Existing directive syntax; prefer direct class/style bindings for normal new code.
+
+## Built-in Pipes
+
+| Pipe | Purpose | Example |
+|---|---|---|
+| lowercase | Lowercase text. | {{ name | lowercase }} |
+| uppercase | Uppercase text. | {{ name | uppercase }} |
+| date | Format date. | {{ today | date:'medium' }} |
+| currency | Format currency. | {{ amount | currency:'INR' }} |
+| percent | Format percentage. | {{ ratio | percent:'1.0-0' }} |
+
+Pipes transform values for display. A ratio of 0.5 displays as 50% with the percent pipe.
+
+## Structural Directives and Control Flow
+
+| Legacy syntax | Modern control flow |
+|---|---|
+| *ngIf | @if / @else |
+| *ngFor | @for (use track) |
+| [ngSwitch] + *ngSwitchCase + *ngSwitchDefault | @switch / @case / @default |
+
+Angular deprecated NgIf, NgFor and NgSwitch starting in Angular 20. Prefer built-in @if, @for and @switch for new code. Know the older syntax to understand existing applications.
+
+## Component Inputs, Outputs and Host Bindings
+
+| API | Purpose |
+|---|---|
+| @Input() | Receives data from parent component. |
+| input() | Signal-based input API recommended for new code. |
+| @Output() + EventEmitter | Emits a custom event to the parent. |
+| output() | Newer output API recommended for new code. |
+| @HostBinding | Binds a class value to a host property/class/style/attribute. |
+| @HostListener | Listens to an event on the host element. |
+| host metadata | Preferred way to declare host bindings/listeners in new code. |
+| @ContentChild / @ContentChildren | Query projected content. |
+| @ViewChild / @ViewChildren | Query the component's own view. |
+
+## Router Outlet and Route Parameters
+
+- **router-outlet:** Placeholder where Angular displays the routed component.
+- **Named outlet:** An outlet with name="aux" or another unique name; route config targets it with outlet: 'aux'.
+- **Path parameter:** Part of the route path, e.g. /products/42; read using ActivatedRoute.
+- **Query parameter:** Follows ?, e.g. /products?page=2; useful for filters and paging.
+- **Matrix parameter:** Belongs to one URL segment and uses ;, e.g. /products;view=grid.
+- **Fragment:** URL anchor after #, e.g. /products#details.
+- **RouterLink:** Declarative navigation in a template.
+- **Router.navigate():** Programmatic navigation in TypeScript.
 
 ## Signals, loading and hydration
 
@@ -198,7 +270,7 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 - **Development proxy:** Can route frontend development requests through the dev server to avoid local CORS setup.
 - **Build outputs:** inline.bundle.js, vendor.bundle.js and similar names are legacy/build-tool-specific, not universal.
 
-## Security and interview recall
+### Security and interview recall
 
 ### Quick interview questions
 
@@ -212,3 +284,8 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 8. **combineLatest vs forkJoin?** combineLatest emits whenever an input changes after all have emitted; forkJoin emits final values when all inputs complete.
 9. **routerLink vs navigate()?** Template directive vs TypeScript method.
 10. **Why is CORS not fixed only in Angular?** The API must send the appropriate CORS response headers for the browser to allow access.
+11. **What is the difference between interpolation and property binding?** Interpolation displays a value as text; property binding sets a DOM property or component input.
+12. **What is the difference between @Input and @Output?** Input passes data from parent to child; Output emits a custom event from child to parent.
+13. **What is the purpose of router-outlet?** It marks where the Router inserts the active routed component.
+14. **What is the difference between query and matrix parameters?** Query parameters apply through the query string; matrix parameters are attached to an individual URL segment.
+15. **Why prefer @if and @for over *ngIf and *ngFor in new Angular code?** Built-in control flow is the modern syntax; the structural directives are deprecated starting in Angular 20.
