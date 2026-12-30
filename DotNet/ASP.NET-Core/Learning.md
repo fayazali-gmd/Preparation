@@ -10,6 +10,11 @@ Topic-wise notes for ASP.NET Core concepts, dependency injection and application
 | [Scoped Services Inside Singletons](#scoped-services-inside-singletons) | Why direct injection is dangerous and how to use IServiceScopeFactory safely. |
 | [Using Scoped Services in Background Services](#using-scoped-services-in-background-services) | Creating and disposing a scope for each background operation. |
 | [Scope Validation](#scope-validation) | Detecting lifetime mismatches during development. |
+| [Hosting and Program.cs](#hosting-and-programcs) | Generic Host, minimal hosting model and app startup. |
+| [Middleware and Request Pipeline](#middleware-and-request-pipeline) | Middleware ordering, routing, authentication and authorization. |
+| [Controllers and Minimal APIs](#controllers-and-minimal-apis) | Attribute routing, endpoints and minimal APIs. |
+| [Configuration and Logging](#configuration-and-logging) | Configuration providers and ILogger. |
+| [Dependency Injection Patterns](#dependency-injection-patterns) | Constructor and action-parameter injection. |
 
 ---
 
@@ -210,3 +215,153 @@ Scope validation helps detect invalid lifetime combinations.
 | Where should a scoped service be resolved? | From the `ServiceProvider` of an active scope. |
 | What is a captive dependency? | A longer-lived service holds a shorter-lived dependency beyond its intended lifetime. |
 
+## Hosting and Program.cs
+
+ASP.NET Core applications run on the **Generic Host** infrastructure, which provides application lifetime management, configuration, logging and dependency injection. The web host adds the HTTP server and web application pipeline.
+
+From .NET 6 onward, new templates commonly use the **minimal hosting model** in Program.cs. A separate Startup.cs class is optional; it can still be used when a team prefers that organization.
+
+### Typical Program.cs structure
+
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Register framework and application services.
+    builder.Services.AddControllers();
+    builder.Services.AddDbContext<AppDbContext>();
+
+    var app = builder.Build();
+
+    // Configure middleware and endpoints.
+    app.UseHttpsRedirection();
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapControllers();
+
+    app.Run();
+
+### Main stages
+
+| Stage | Purpose |
+|---|---|
+| CreateBuilder | Sets up host defaults, configuration, logging and DI. |
+| builder.Services | Registers application and framework services. |
+| Build | Builds the configured application. |
+| Use... | Adds middleware to the HTTP pipeline. |
+| Map... | Maps routes/endpoints to handlers. |
+| Run | Starts the web application and its server. |
+
+## Middleware and Request Pipeline
+
+**Middleware** is software composed into the HTTP request/response pipeline. Each middleware can inspect or modify the request, call the next middleware, short-circuit the pipeline, or process the response on the way back.
+
+Example:
+
+    app.Use(async (context, next) =>
+    {
+        Console.WriteLine("Before next middleware");
+        await next();
+        Console.WriteLine("After next middleware");
+    });
+
+Middleware order matters. A simplified common arrangement is:
+
+    app.UseExceptionHandler("/error");
+    app.UseHttpsRedirection();
+    app.UseRouting();
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.MapControllers();
+
+- Exception handling should be early enough to catch failures from later middleware.
+- Authentication establishes the caller's identity.
+- Authorization evaluates whether the caller is allowed to access the resource.
+- Endpoint mapping connects matched routes to controllers or handlers.
+
+Use the middleware order required by the application features; the complete pipeline can include CORS, static files, session, antiforgery and other middleware.
+
+## Controllers and Minimal APIs
+
+### Controllers / Web API
+
+Controllers group endpoint actions into classes. Attribute routing defines the URL and HTTP verb.
+
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ProductsController : ControllerBase
+    {
+        [HttpGet("{id:int}")]
+        public IActionResult Get(int id)
+        {
+            return Ok(new { Id = id });
+        }
+    }
+
+- [ApiController] enables API-specific behaviours such as automatic model-validation responses.
+- [Route] defines a route template.
+- [HttpGet], [HttpPost], [HttpPut] and [HttpDelete] associate actions with HTTP methods.
+- Controller actions return IActionResult, ActionResult<T> or another supported result type.
+
+### Minimal API
+
+Minimal APIs define endpoints directly on the application builder.
+
+    app.MapGet("/api/hello", () => Results.Ok("Hello from Minimal API"));
+
+They are useful for small services and focused endpoints. Minimal APIs can also be organized into endpoint extension methods or route groups as applications grow.
+
+## Configuration and Logging
+
+### Configuration
+
+ASP.NET Core configuration can read values from sources such as appsettings.json, environment variables, command-line arguments and registered configuration providers.
+
+    var setting = builder.Configuration["AppSettings:Key"];
+
+For typed settings, bind a configuration section to an options class and register it through the options pattern. Keep secrets out of source-controlled configuration files; use an approved secret store or environment-specific secret mechanism.
+
+### Logging
+
+Use the built-in logging abstraction through ILogger<T>:
+
+    public class ProductService
+    {
+        private readonly ILogger<ProductService> _logger;
+
+        public ProductService(ILogger<ProductService> logger)
+        {
+            _logger = logger;
+        }
+    }
+
+Logging providers determine where log events are written, for example console, debug output or an external telemetry platform.
+
+## Dependency Injection Patterns
+
+### Constructor injection
+
+Constructor injection is the normal preferred approach for required dependencies:
+
+    public class ProductsController : ControllerBase
+    {
+        private readonly IProductService _service;
+
+        public ProductsController(IProductService service)
+        {
+            _service = service;
+        }
+    }
+
+### Action-parameter injection
+
+For a dependency used by only one MVC action, ASP.NET Core supports [FromServices] on the action parameter:
+
+    public IActionResult Export(
+        [FromServices] IExportService exportService)
+    {
+        return Ok(exportService.Export());
+    }
+
+Prefer constructor injection for required dependencies used across a class. Action-parameter injection can be useful for an occasional dependency.
+
+**Correction:** Do not assume the built-in DI container automatically performs arbitrary property injection on every class. Use supported framework injection points or constructor injection rather than relying on a public property being populated automatically.
