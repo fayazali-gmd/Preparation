@@ -149,6 +149,49 @@ Guards are not a replacement for server-side authorization.
 
 ## Security and interview recall
 
+
+## Updating an Input on Button Click
+
+Initial value: 123. Button click changes it to 456.
+
+### State/property binding
+
+    <input [value]="inputValue" />
+    <button (click)="updateInput()">Update</button>
+
+    inputValue = '123';
+
+    updateInput() {
+      this.inputValue = '456';
+    }
+
+Angular updates the input when the component property changes.
+
+### Two-way form binding
+
+    <input [(ngModel)]="inputValue" />
+
+Use FormsModule. The input and component property stay synchronized.
+
+### ViewChild
+
+Use ViewChild and ElementRef only when direct DOM access is needed:
+
+    @ViewChild('inputRef') input!: ElementRef<HTMLInputElement>;
+
+    update() {
+      this.input.nativeElement.value = '456';
+    }
+
+### Remember
+
+- Prefer component state/property binding for UI updates.
+- Use [(ngModel)] or Reactive Forms for editable form values.
+- Use ViewChild for imperative DOM work, not as the default state-management approach.
+- Avoid document.getElementById() for normal Angular component code.
+
+
+
 - **TLS/HTTPS:** Secure transport between browser and server. SSL is obsolete terminology.
 - **CORS:** Browser-enforced cross-origin response policy controlled by server response headers.
 - **Development proxy:** Can route frontend development requests through the dev server to avoid local CORS setup.
