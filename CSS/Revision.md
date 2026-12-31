@@ -112,5 +112,3 @@ selector {
 
 ### Related notes
 
-- [Detailed CSS learning notes](Learning.md#basic-css)
-- [CSS practical programs](Programs.md#basic-css-practice)
