@@ -963,3 +963,26 @@ END CATCH;
 ~~~
 
 Do not blindly retry every error. Retry only known transient failures (such as a deadlock victim) with bounded attempts and backoff, and ensure the operation is safe to repeat.
+
+## Entity-Relationship (ER) Diagrams
+
+An ER diagram models the data requirements of a system before tables are implemented. It shows:
+
+- **Entity:** a real-world object or concept, commonly represented by a rectangle (for example, Employee).
+- **Attribute:** a property of an entity, commonly represented by an oval (for example, EmployeeId or Name).
+- **Relationship:** an association between entities, represented by a connecting line and relationship notation.
+
+ER modelling helps identify entities, their attributes, keys and relationship cardinalities before translating the model into relational tables.
+
+## SQL Injection
+
+SQL injection occurs when untrusted input is concatenated into a SQL statement and interpreted as SQL code. An attacker may change query logic, read or modify data, or bypass authentication.
+
+**Prevention:**
+
+- Use parameterized queries or properly parameterized ORM APIs; never build SQL by concatenating raw user input.
+- Validate input according to expected type, format and business rules. Validation is additional protection, not a replacement for parameterization.
+- Apply least-privilege database permissions.
+- Avoid exposing detailed database errors to clients; log security events safely.
+- Review dynamic SQL carefully and parameterize values with `sp_executesql` where applicable.
+
