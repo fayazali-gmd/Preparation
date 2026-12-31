@@ -658,3 +658,131 @@ static async Task<int> GetNumberAsync(int number)
 - For `Task<T>` inputs, the result is an array of results in the same order as the input tasks.
 - If one or more tasks fail, the combined task faults after all supplied tasks finish; handle the exception with `try/catch`.
 - Use it for independent work. If one operation depends on another, await them in the required sequence.
+
+
+## CLR, IL, JIT, Classes, Namespaces and Assemblies
+
+### What is CLR?
+
+The **Common Language Runtime (CLR)** is the execution environment for managed .NET applications. It provides services such as memory management and garbage collection, exception handling, type safety, and support for executing managed code.
+
+### How C# code runs
+
+A simplified execution flow:
+
+1. You write C# source code in `.cs` files.
+2. The C# compiler compiles the source into **Intermediate Language (IL)** and metadata, usually stored in a .NET assembly such as a `.dll` or `.exe`.
+3. When the application runs, the CLR loads the assembly and its runtime uses a **Just-in-Time (JIT) compiler** to compile IL into native machine code for the current environment.
+4. The processor executes the native machine code.
+
+```text
+C# source code (.cs)
+        |
+        v
+C# compiler
+        |
+        v
+IL + metadata (assembly: .dll / .exe)
+        |
+        v
+CLR loads and manages execution
+        |
+        v
+JIT compiler
+        |
+        v
+Native machine code
+        |
+        v
+Processor executes
+```
+
+**Important corrections:**
+- IL is CPU-independent, which supports portability across supported .NET environments. The required .NET runtime and compatible dependencies must still be available.
+- The CLR does not simply compile the entire application to native code in one step. JIT compilation commonly compiles methods as they are needed.
+- .NET also supports other deployment and compilation modes, such as ReadyToRun and Native AOT; JIT is the common runtime model, not the only one.
+
+### What is a class?
+
+A **class** is a reference type that defines the data and behaviour of objects. It can contain fields, properties, methods, constructors, events and nested types.
+
+```csharp
+public class Employee
+{
+    // Data / state
+    public string Name { get; set; }
+    public int Age { get; set; }
+
+    // Behaviour
+    public void Introduce()
+    {
+        Console.WriteLine($"I am {Name} and I am {Age} years old.");
+    }
+}
+
+var employee = new Employee
+{
+    Name = "Asha",
+    Age = 30
+};
+
+employee.Introduce();
+```
+
+**Output:**
+
+```text
+I am Asha and I am 30 years old.
+```
+
+- **State:** Data held by an object, such as Name and Age.
+- **Behaviour:** Operations provided by the class, such as Introduce().
+- **Object:** A runtime instance created from a class.
+
+### What is a namespace?
+
+A **namespace** is a logical naming and organization mechanism for types such as classes, interfaces, structs and enums. It helps group related types and prevents naming conflicts in larger applications.
+
+```csharp
+namespace MyApp.Employees
+{
+    public class Employee
+    {
+        public string Name { get; set; }
+    }
+}
+
+namespace MyApp.Payroll
+{
+    public class SalaryCalculator
+    {
+        public decimal Calculate(decimal monthlySalary)
+        {
+            return monthlySalary * 12;
+        }
+    }
+}
+```
+
+You can refer to a type using its fully qualified name, or import its namespace with a `using` directive.
+
+**Remember:** A namespace is a logical organization in code; it is not necessarily a separate physical file or assembly.
+
+### What is an assembly?
+
+An **assembly** is a compiled and deployable unit in .NET. It commonly has a `.dll` or `.exe` extension and contains IL or native code (depending on compilation mode), metadata and, optionally, resources.
+
+- An assembly can contain multiple namespaces and types.
+- A namespace can contain types that are spread across multiple assemblies.
+- Assemblies are important for deployment, versioning, loading and defining type identity.
+- A project commonly builds into an assembly, but the project name, namespace and assembly name do not have to be identical.
+
+### Class vs Namespace vs Assembly
+
+| Term | Meaning | Example |
+|---|---|---|
+| Class | Defines the state and behaviour of objects. | `Employee` |
+| Namespace | Logically groups related types and avoids naming conflicts. | `MyApp.Employees` |
+| Assembly | Compiled .NET unit containing types, metadata and possibly resources. | `MyApp.dll` |
+
+**Interview summary:** A class defines objects, a namespace organizes types logically, and an assembly is a compiled deployment unit that can contain multiple namespaces and types.
