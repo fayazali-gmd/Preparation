@@ -256,3 +256,8 @@ No. LINQ-to-Objects executes in .NET. With IQueryable<T>, a provider such as EF 
 ### 30. What happens if you enumerate a deferred query multiple times?
 
 It may execute again each time. If the source changes between enumerations, results can change. Use ToList() when you need to reuse a sequence snapshot.
+
+
+### 31. How do you find employees with the Nth highest distinct salary?
+
+Group by Salary, order the groups descending, skip N-1 groups, take one group and use SelectMany to return every employee tied at that salary. Validate that N is positive and the rank exists.
