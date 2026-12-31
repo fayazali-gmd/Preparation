@@ -204,3 +204,10 @@ The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file 
 - **rowversion:** Binary change token, not a timestamp. Use it for optimistic concurrency checks.
 - **XACT_STATE():** 1 = active and committable, -1 = active but uncommittable, 0 = no active user transaction.
 - **TRY...CATCH:** Roll back when XACT_STATE() is nonzero, then THROW to preserve the error.
+
+## ER Diagrams and SQL Injection
+
+- **ER diagram:** models entities, their attributes and relationships before relational table implementation.
+- **Entity:** object/concept; **attribute:** its property; **relationship:** association between entities.
+- **SQL injection:** untrusted input changes the meaning of a SQL statement when concatenated into query text.
+- **Prevention:** parameterized queries, least-privilege permissions, input validation, safe error handling and careful parameterized dynamic SQL.
