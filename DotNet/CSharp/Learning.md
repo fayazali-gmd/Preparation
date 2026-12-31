@@ -523,3 +523,52 @@ ref passes a variable by reference and allows the method to read and modify it. 
 For example, if email validation is needed by both profile updates and confirmation-email workflows, put the validation rule in one reusable validator and call it from both workflows. A rule change then has one implementation to update.
 
 Avoid over-abstraction: two similar-looking code blocks are not always the same business rule. Extract shared logic when it represents the same responsibility and is likely to evolve together.
+
+
+### Singleton pattern
+
+The **Singleton** pattern ensures that a class exposes one shared instance and controls how that instance is created.
+
+The original example uses a private constructor and a static `GetInstance()` method. The idea is correct, but a plain null check is **not thread-safe**: two threads could both see `instance == null` and create separate objects. Also, C# uses `class`, not `Class`, and statements need semicolons.
+
+**Recommended C# implementation using Lazy<T>:**
+
+```csharp
+public sealed class Singleton
+{
+    private static readonly Lazy<Singleton> instance =
+        new Lazy<Singleton>(() => new Singleton());
+
+    private Singleton()
+    {
+    }
+
+    public static Singleton GetInstance()
+    {
+        return instance.Value;
+    }
+}
+```
+
+**Usage:**
+
+```csharp
+Singleton first = Singleton.GetInstance();
+Singleton second = Singleton.GetInstance();
+
+Console.WriteLine(ReferenceEquals(first, second)); // True
+```
+
+**Output:**
+
+```text
+True
+```
+
+**Logic:**
+- `private Singleton()` prevents callers from creating an object with `new`.
+- `static readonly Lazy<Singleton>` holds the one lazily created instance.
+- `GetInstance()` returns the same instance every time.
+- `Lazy<T>` uses thread-safe initialization by default.
+
+**Interview note:** In modern .NET applications, prefer registering a service with the DI container's Singleton lifetime when application-wide sharing is needed. A DI singleton is scoped to the service provider/container, whereas a classic static Singleton is controlled by the type itself. Avoid storing request-specific or mutable user data in a shared singleton.
