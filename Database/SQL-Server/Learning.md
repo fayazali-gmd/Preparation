@@ -986,3 +986,36 @@ SQL injection occurs when untrusted input is concatenated into a SQL statement a
 - Avoid exposing detailed database errors to clients; log security events safely.
 - Review dynamic SQL carefully and parameterize values with `sp_executesql` where applicable.
 
+
+
+## Find the Nth Highest Distinct Salary
+
+Use `DISTINCT` to remove duplicate salaries, sort them from highest to lowest, then skip the first `N - 1` rows and return one row.
+
+```sql
+DECLARE @N int = 3;
+
+SELECT DISTINCT Salary
+FROM dbo.EMT
+WHERE Salary IS NOT NULL
+ORDER BY Salary DESC
+OFFSET (@N - 1) ROWS
+FETCH NEXT 1 ROW ONLY;
+```
+
+**Example data:** `90000, 80000, 80000, 70000, 60000`
+
+**Output for N = 3:**
+
+```text
+70000
+```
+
+**Logic:** Distinct salaries are `90000, 80000, 70000, 60000`. OFFSET 2 skips the first two distinct values; FETCH NEXT 1 returns the third.
+
+**Important:**
+- `N` must be greater than or equal to 1.
+- `ORDER BY` is required when using OFFSET/FETCH.
+- `DISTINCT` means ties count as one salary rank.
+- If fewer than N distinct non-NULL salaries exist, the query returns no rows.
+- Replace `dbo.EMT` with the actual table name in your database.
