@@ -17,6 +17,7 @@ Quick revision of C# fundamentals, OOP, SOLID and design patterns.
 - [ref / out / in](#ref--out--in)
 - [GC and Resource Cleanup](#gc-and-resource-cleanup)
 - [Latest Language Version](#latest-language-version)
+- [Constructors and Initialization Order](#constructors-and-initialization-order)
 - [Interview Q&A](Interview-QA.md)
 - [Coding Programs](Programs.md)
 ---
@@ -203,3 +204,32 @@ MemberwiseClone is shallow; a deep copy explicitly copies the object graph. prot
 ## Latest Language Version
 
 As of Dec 31, 2026, C# 15 is the default for .NET 11 (net11.0); C# 14 is the default for .NET 10 (net10.0). .NET 11 is STS; .NET 10 is LTS. The target framework determines the default language version.
+
+
+## Constructors and Initialization Order
+
+- Static constructor: runs once per type before first required use.
+- Instance constructor: runs for each object.
+- Static members belong to the type; instance members belong to an object.
+- Base static initialization precedes derived static initialization.
+- Base instance initialization and constructor run before derived instance initialization and constructor.
+
+## Static vs Instance Access
+
+A static method cannot directly access an instance field. Create an object to access it, or make the field static only when it truly represents shared type-level state.
+
+## try / finally
+
+finally executes when leaving the try/catch construct, whether or not an exception was handled. Use it for cleanup; prefer using for IDisposable resources.
+
+## ref / out / in
+
+- ref: caller initializes; method can read/write.
+- out: method assigns before normal return.
+- in: readonly by-reference parameter.
+
+## Interview Quick Checks
+
+- **Why does a static method fail to access a non-static field directly?** It has no current object instance.
+- **How often does a static constructor run?** At most once per type in an application domain/load context.
+- **What is deferred execution?** A LINQ query such as Where/Select runs when enumerated, not when the query variable is declared.
