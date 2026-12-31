@@ -341,3 +341,40 @@ Configure forwarded headers from trusted proxies/networks so the application can
 - [Antiforgery/CSRF](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery)
 - [Integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests)
 - [Web server implementations](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/)
+
+## Supplemental interview questions from the C# interview material
+
+### 66. What is the difference between AddControllers, AddControllersWithViews and AddMvc?
+AddControllers registers services for controller-based APIs without Razor view support. AddControllersWithViews adds MVC controller and Razor view services. AddRazorPages registers Razor Pages services. AddMvc is the broader MVC registration API that combines controller/view and Razor Pages capabilities. Choose the smallest registration set that matches the application.
+
+### 67. What are the three built-in DI service lifetimes?
+- Transient: a new service instance each time the container resolves it.
+- Scoped: one instance per DI scope; in a typical web app, one scope per HTTP request.
+- Singleton: one instance for the lifetime of the root service provider/application.
+
+Do not inject a scoped service directly into a singleton. Create an explicit scope with IServiceScopeFactory when a singleton or hosted service needs scoped work.
+
+### 68. What is the difference between IActionResult and ActionResult<T>?
+IActionResult allows an action to return different HTTP result types, but its declared signature does not express the success payload type. ActionResult<T> can return either T or an MVC action result such as NotFound(), while retaining a declared response type for API tooling and documentation.
+
+~~~csharp
+[HttpGet("{id:int}")]
+public async Task<ActionResult<EmployeeDto>> Get(int id)
+{
+    var employee = await repository.FindAsync(id);
+
+    if (employee is null)
+        return NotFound();
+
+    return employee;
+}
+~~~
+
+### 69. How does JWT bearer authentication work, and what must the API validate?
+A trusted identity provider issues a signed access token after authentication. The client sends it in the Authorization: Bearer header. The API validates the signature, issuer, audience, expiry and relevant claims before authorizing the request. A signed JWT is not encrypted by default. Avoid storing long-lived bearer tokens in browser-accessible storage without a threat-model review; localStorage is exposed to tokens-stealing XSS.
+
+### 70. How does async/await improve API scalability?
+For I/O-bound work such as database or HTTP calls, await yields control while the operation is pending, so a request thread is not blocked waiting for I/O. The continuation runs when the operation completes. For CPU-bound work, consider Task.Run only when offloading computation is appropriate; do not wrap ordinary asynchronous I/O in Task.Run. Avoid sync-over-async patterns such as .Result and .Wait in request processing.
+
+### 71. What is the difference between ASP.NET Core middleware and classic HTTP Modules/Handlers?
+ASP.NET Core middleware is an ordered, composable request/response pipeline that works with Kestrel and other supported hosting options. Classic ASP.NET HTTP Modules and Handlers belong to the System.Web/IIS-era pipeline. They are different hosting models and should not be mixed in new ASP.NET Core code.
