@@ -260,3 +260,18 @@ finally executes when leaving the try/catch construct, whether or not an excepti
 - **Task.WhenAll with Task<T>:** Returns results in the same order as the input tasks.
 - **When to use:** Start independent asynchronous operations, then await them together.
 - **Failure:** The combined task faults if one or more supplied tasks fault; use try/catch when awaiting.
+
+
+## CLR, IL, JIT, Class, Namespace and Assembly
+
+- **CLR:** .NET execution environment; provides services such as garbage collection, exception handling and managed-code execution.
+- **IL:** CPU-independent intermediate instructions produced by the C# compiler.
+- **JIT:** Compiles IL into native machine code at runtime, commonly as methods are needed.
+- **Execution flow:** C# source → compiler → IL + metadata in assembly → CLR/runtime → JIT → native code.
+- **Class:** Reference type that defines object state and behaviour.
+- **Namespace:** Logical grouping and naming scope for related types.
+- **Assembly:** Compiled .NET deployment unit, commonly a DLL or EXE, containing metadata and types.
+- **Can one assembly contain many namespaces?** Yes.
+- **Can one namespace span multiple assemblies?** Yes.
+- **Are namespace and assembly the same?** No; namespace is logical, assembly is a compiled unit.
+- **Is JIT the only .NET compilation mode?** No; ReadyToRun and Native AOT are also available.
