@@ -181,3 +181,104 @@ console.log(updated.props.disabled);  // true
 - [ ] Add an Error Boundary and explain what it cannot catch.
 - [ ] Build a small render-prop component.
 - [ ] Compare createElement and cloneElement.
+
+
+## Debounced Search Component (500 ms)
+
+**Task:** Search users as the user types, wait 500 ms after the last keystroke before calling the API, show loading state and render matching users.
+
+```jsx
+import { useEffect, useState } from "react";
+
+export default function DebouncedUserSearch() {
+  const [query, setQuery] = useState("John");
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const trimmedQuery = query.trim();
+
+    if (!trimmedQuery) {
+      setUsers([]);
+      setLoading(false);
+      setError("");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timerId = setTimeout(async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(
+          `https://dummyjson.com/users/search?q=${encodeURIComponent(trimmedQuery)}`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setUsers(data.users ?? []);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Unable to load users.");
+          setUsers([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }, 500);
+
+    return () => {
+      clearTimeout(timerId);
+      controller.abort();
+    };
+  }, [query]);
+
+  return (
+    <section>
+      <label htmlFor="user-search">Search users</label>
+      <input
+        id="user-search"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Type a name..."
+      />
+
+      {loading && <p>Loading...</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {!loading && !error && users.length === 0 && query.trim() && (
+        <p>No users found.</p>
+      )}
+
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>
+            {user.firstName} {user.lastName} — {user.email}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+**How it works:**
+1. Every query change schedules a 500 ms timer.
+2. If another keystroke arrives before 500 ms, cleanup clears the previous timer.
+3. When the timer fires, Fetch calls the DummyJSON search endpoint.
+4. Loading is displayed during the request; returned `data.users` are rendered.
+5. Cleanup aborts an in-flight request when the query changes or the component unmounts, preventing stale results from replacing newer ones.
+
+**Important:** This is debounce, not throttle. The API is called after typing pauses for 500 ms. The initial query is `John`, so the sample searches John on mount; use `useState("")` if the field should start empty.
+
+**Interview points:** Debounce reduces unnecessary API calls. `clearTimeout()` cancels a pending call; `AbortController` cancels an in-flight Fetch request. The effect cleanup handles both.
