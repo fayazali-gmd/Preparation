@@ -11,6 +11,7 @@ Quick reference for SQL Server database concepts and interview questions.
 - [Interview Questions](#interview-questions)
 - [SQL Server Interview Question Bank](Interview-QA.md)
 
+- [Conversion and Query Tuning](#conversion-and-query-tuning-reminders)
 ---
 
 ## Core Terms
@@ -161,3 +162,12 @@ The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file 
 - Use sp_executesql parameters for dynamic SQL values; do not concatenate untrusted input.
 - Use an actual execution plan and measured I/O/CPU before tuning. Avoid blanket claims that EXISTS, JOIN or a CTE is always faster.
 - Do not use NOLOCK as a generic performance or deadlock fix.
+
+## Conversion and Query-Tuning Reminders
+
+- CONVERT raises an error when a value cannot be converted.
+- TRY_CONVERT returns NULL for ordinary conversion failures; available in SQL Server 2012+.
+- COALESCE(TRY_CONVERT(int, value), 0) is only appropriate when zero is a valid fallback, not merely to hide bad data.
+- Composite index key order should reflect predicates, join patterns and ordering.
+- INCLUDE adds non-key columns to help cover a query; it does not guarantee that the index is useful.
+- Check actual execution plans and logical reads before changing indexes.
