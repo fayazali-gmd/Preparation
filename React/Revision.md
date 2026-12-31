@@ -10,6 +10,12 @@ Quick revision: update an input from 123 to 456 when a button is clicked.
 - [Interview questions](#interview-questions)
 - [React Hooks](#react-hooks--quick-definitions)
 - [Redux Concepts](#redux-concepts--quick-definitions)
+- [React Fundamentals](#react-fundamentals)
+- [Props, State and Components](#props-state-and-components)
+- [Rendering and Composition](#rendering-and-composition)
+- [Lifecycle and Errors](#lifecycle-and-errors)
+- [Tooling and Related Frameworks](#tooling-and-related-frameworks)
+- [Interview Quick Answers](#interview-quick-answers)
 
 ---
 
@@ -97,3 +103,66 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 4. **What is useRef used for?** Persisting a mutable reference across renders, including references to DOM elements.
 5. **Does changing ref.current trigger a render?** No.
 6. **Why should you avoid mixing state and direct ref mutation for the same controlled input?** A later render can restore the value held in React state.
+
+
+## React Fundamentals
+
+- **React:** JavaScript library for building component-based user interfaces.
+- **JSX:** JavaScript syntax extension for writing markup-like UI descriptions.
+- **Element:** Immutable description of what to render.
+- **Component:** Function or class that returns React elements.
+- **Virtual DOM:** In-memory UI description used in React's rendering process.
+- **Reconciliation:** Determines what changed between previous and next UI descriptions.
+- **Fiber:** React's internal rendering and scheduling architecture.
+- **Key:** Stable identity for an item among siblings in a rendered list.
+
+## Props, State and Components
+
+- **Props:** Read-only inputs supplied by a parent.
+- **State:** Component-owned data that changes over time and affects UI.
+- **Function component:** Recommended default; can use Hooks.
+- **Class component:** Supported, commonly found in legacy code and Error Boundaries.
+- **PureComponent:** Class component with shallow prop/state comparison.
+- **React.memo:** Memoizes a function component based on props comparison.
+- **Context:** Shares a value through a component subtree without passing props at every level.
+- **Prop drilling:** Passing props through intermediate components that do not use them.
+- **Default function prop:** Use a JavaScript default parameter, e.g. `function Hello({name = 'Guest'})`.
+
+## Rendering and Composition
+
+- **createElement:** Creates a React element description.
+- **cloneElement:** Creates a new element from an existing element with adjusted props/children.
+- **Render prop:** Function prop that returns UI.
+- **HOC:** Function that takes a component and returns an enhanced component.
+- **Event handler:** Pass a function, e.g. `onClick={handleClick}`; don't call it during render.
+- **render purity:** Render should not perform side effects.
+
+## Lifecycle and Errors
+
+- **Mounting:** constructor → render → componentDidMount (among other lifecycle steps).
+- **Updating:** render and componentDidUpdate; shouldComponentUpdate can skip eligible updates.
+- **Unmounting:** componentWillUnmount performs cleanup.
+- **Legacy lifecycle methods:** componentWillMount, componentWillReceiveProps and componentWillUpdate are unsafe/deprecated.
+- **Error Boundary:** Catches descendant render errors and displays fallback UI; class implementation uses getDerivedStateFromError and/or componentDidCatch.
+- Error Boundaries do not catch event-handler or general asynchronous callback errors.
+
+## Tooling and Related Frameworks
+
+- **Create React App:** Deprecated for new projects; use current React setup guidance, often a framework or Vite.
+- **createRoot:** Modern React DOM client entry point; ReactDOM.render is legacy.
+- **React Native:** React-based native mobile UI, not browser DOM.
+- **Next.js:** React framework with routing and server/static rendering features.
+- **PropTypes:** Runtime prop validation; TypeScript provides compile-time type checking.
+
+## Interview Quick Answers
+
+1. **What are keys used for?** To give sibling elements stable identity across renders, especially when lists change.
+2. **What is reconciliation?** React's process for determining the UI updates needed after elements, props or state change.
+3. **What is Fiber?** React's internal architecture for scheduling and managing rendering work.
+4. **What is the difference between an element and a component?** An element describes UI; a component produces elements.
+5. **Why use Context?** To share a value across a component subtree without manually threading props through every level.
+6. **What is a render prop?** A function passed as a prop that returns UI.
+7. **What is an Error Boundary?** A component that catches descendant rendering errors and shows fallback UI.
+8. **What is the purpose of componentWillUnmount?** Clean up subscriptions, timers and event listeners before removal.
+9. **Is CRA recommended for a new app?** No; it is deprecated. Follow current React setup guidance.
+10. **What is the difference between React and React Native?** React DOM renders web UI; React Native renders native mobile UI.
