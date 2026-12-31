@@ -4,6 +4,8 @@ Concise answers based on the subject index in the supplied **2019 ASP.NET Core I
 
 > **Version context:** As of December 31, 2026, .NET 10 is LTS and .NET 11 is STS. .NET 8 support ended November 10, 2026. Verify the target runtime and installed packages before applying version-specific details.
 
+For practical backend case studies, see [Scenario-Based.md](Scenario-Based.md).
+
 ## ASP.NET Core fundamentals
 
 ### 1. What is ASP.NET Core?
