@@ -211,3 +211,21 @@ The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file 
 - **Entity:** object/concept; **attribute:** its property; **relationship:** association between entities.
 - **SQL injection:** untrusted input changes the meaning of a SQL statement when concatenated into query text.
 - **Prevention:** parameterized queries, least-privilege permissions, input validation, safe error handling and careful parameterized dynamic SQL.
+
+
+## Nth Highest Distinct Salary
+
+```sql
+SELECT DISTINCT Salary
+FROM dbo.EMT
+WHERE Salary IS NOT NULL
+ORDER BY Salary DESC
+OFFSET (@N - 1) ROWS
+FETCH NEXT 1 ROW ONLY;
+```
+
+- `DISTINCT`: removes duplicate salaries.
+- `ORDER BY Salary DESC`: highest salary first.
+- `OFFSET N - 1`: skips the first N-1 distinct salaries.
+- `FETCH NEXT 1 ROW ONLY`: returns the Nth value.
+- Requires SQL Server 2012+ and an `ORDER BY` clause.
