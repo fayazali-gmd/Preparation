@@ -572,3 +572,89 @@ True
 - `Lazy<T>` uses thread-safe initialization by default.
 
 **Interview note:** In modern .NET applications, prefer registering a service with the DI container's Singleton lifetime when application-wide sharing is needed. A DI singleton is scoped to the service provider/container, whereas a classic static Singleton is controlled by the type itself. Avoid storing request-specific or mutable user data in a shared singleton.
+
+
+## Virtual Method Dispatch: Base Reference and Derived Object
+
+A base-class reference can point to a derived-class object. When a virtual method is called, the **overridden implementation on the actual object type** runs.
+
+```csharp
+class Program
+{
+    static void Main()
+    {
+        A obj = new B();
+        obj.Show();
+
+        // B obj1 = new A(); // Compile-time error
+        A obj2 = new A();
+        obj2.Show();
+    }
+}
+
+class A
+{
+    public virtual void Show()
+    {
+        Console.WriteLine("A.Show()");
+    }
+}
+
+class B : A
+{
+    public override void Show()
+    {
+        Console.WriteLine("B.Show()");
+    }
+}
+```
+
+**Output:**
+
+```text
+B.Show()
+A.Show()
+```
+
+**Why?**
+- `A obj = new B();` is valid: a derived object can be stored in a base-class reference.
+- `obj.Show()` prints `B.Show()` because virtual dispatch uses the runtime object type.
+- `B obj1 = new A();` is invalid: a base-class object is not automatically a derived-class object.
+- `A obj2 = new A();` calls the base implementation.
+
+**Interview takeaway:** Reference type controls which members are accessible at compile time; runtime object type determines the overridden virtual implementation.
+
+## Task.WhenAll
+
+`Task.WhenAll` creates a task that completes when **all supplied tasks** have completed. It is useful when independent asynchronous operations can run concurrently.
+
+```csharp
+static async Task Main()
+{
+    Task<int> task1 = GetNumberAsync(2);
+    Task<int> task2 = GetNumberAsync(3);
+
+    int[] results = await Task.WhenAll(task1, task2);
+
+    Console.WriteLine(string.Join(", ", results));
+}
+
+static async Task<int> GetNumberAsync(int number)
+{
+    await Task.Delay(500);
+    return number * 10;
+}
+```
+
+**Output:**
+
+```text
+20, 30
+```
+
+**Key points:**
+- Both operations are started before awaiting the combined task.
+- `Task.WhenAll` does not create a thread for each task; asynchronous I/O can progress without blocking the calling thread.
+- For `Task<T>` inputs, the result is an array of results in the same order as the input tasks.
+- If one or more tasks fail, the combined task faults after all supplied tasks finish; handle the exception with `try/catch`.
+- Use it for independent work. If one operation depends on another, await them in the required sequence.
