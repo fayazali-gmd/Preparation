@@ -72,3 +72,12 @@ Query submission → parsing → candidate retrieval from indexes → ranking �
 - **N+1 problem:** One query loads parents, then one extra query runs for each parent.
 - **N+1 fix:** Use suitable eager loading, joins, projection or batched queries; verify generated SQL.
 - **Key caution:** Caching can improve speed but introduces stale-data and invalidation concerns.
+
+
+## Entity Framework Core vs Dapper
+
+- **EF Core:** Full ORM; LINQ, change tracking, relationships, migrations and SaveChanges.
+- **Dapper:** Micro-ORM; developer writes SQL and maps results; no built-in change tracker.
+- **EF Core fit:** Domain-centric CRUD and relationship-heavy applications.
+- **Dapper fit:** Explicit SQL control and selected performance-sensitive queries.
+- **Together:** Can coexist; manage shared connections and transactions carefully.
