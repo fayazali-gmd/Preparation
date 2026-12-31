@@ -11,6 +11,14 @@ Core C# language concepts and object-oriented programming notes based on the sup
 - [SOLID Principles](#solid-principles)
 - [Common Design Patterns](#common-design-patterns)
 
+- [Value and Reference Types](#value-types-and-reference-types)
+- [Strings and StringBuilder](#strings-and-stringbuilder)
+- [Boxing and Unboxing](#boxing-and-unboxing)
+- [ref, out and in](#ref-out-and-in)
+- [Generics and Collection Interfaces](#generics-and-collection-interfaces)
+- [Garbage Collection](#garbage-collection-and-generations)
+- [Dispose and Finalizers](#idisposable-dispose-finalizers-and-using)
+- [Current C# / .NET Features](#current-c-and-net-versions)
 ---
 
 ## C# Fundamentals
@@ -270,3 +278,143 @@ Design patterns are reusable approaches to recurring design problems. They are n
 - Dependency Injection is a design technique/pattern; it is not one of the original Gang of Four design patterns.
 - Avoid treating a database connection or DbContext as a general-purpose Singleton. Their lifetimes and concurrency requirements must be respected.
 
+## Value Types and Reference Types
+
+A value-type variable contains its value; assignment copies that value. A reference-type variable contains a reference; assignment copies the reference, so two variables can point to the same object.
+
+| Value type | Reference type |
+|---|---|
+| int, bool, enum, struct, record struct | class, string, array, delegate |
+| Assignment copies the value. | Assignment copies the reference. |
+
+**Memory correction:** Value types are not always stored on the stack. A struct field can be stored inline inside a heap object; a struct array stores its elements inline in the array object; locals may be held in registers or optimized by the JIT. Type category describes copy semantics, not a fixed memory location.
+
+### Class vs struct
+
+A class is a reference type and supports class inheritance. A struct is a value type and can implement interfaces but cannot derive from another class/struct. Structs are useful for small value-like data; they are not automatically faster. Prefer immutable/readonly struct designs when appropriate.
+
+## Strings and StringBuilder
+
+string is immutable. Repeated concatenation in a large loop can allocate intermediate strings. StringBuilder is useful for many incremental appends; fixed/small concatenations can be optimized by the compiler/runtime.
+
+~~~csharp
+using System.Text;
+var builder = new StringBuilder();
+for (int i = 0; i < 10_000; i++)
+    builder.Append(i);
+string result = builder.ToString();
+~~~
+
+## Boxing and Unboxing
+
+- Boxing converts a value type to object or an implemented interface reference, creating a boxed object containing a copy.
+- Unboxing explicitly extracts the value; the cast must match the boxed type.
+- Generic collections avoid many boxing operations associated with non-generic collections.
+
+## ref, out and in
+
+| Modifier | Caller initialization | Behaviour |
+|---|---|---|
+| ref | Required | Method can read and modify the variable. |
+| out | Not required | Method must assign it before returning normally. |
+| in | Required | Read-only by-reference parameter. |
+
+The in modifier can help with large structs when measured, but it is not a guaranteed speed optimization.
+
+## Generics and Collection Interfaces
+
+| Interface | Contract |
+|---|---|
+| IEnumerable<T> | Enumerates a sequence; does not expose collection mutation methods. |
+| ICollection<T> | Adds Count, Add, Remove, Clear and Contains. |
+| IReadOnlyCollection<T> | Count and enumeration without mutation operations. |
+| IList<T> | Ordered, index-based access and mutation. |
+| IQueryable<T> | Provider-backed query with an expression tree and query provider. |
+
+IQueryable can allow a provider such as EF Core to translate supported expressions into SQL. Query execution generally occurs during enumeration or materialization (ToList, First, etc.). AsEnumerable changes subsequent LINQ operators to LINQ-to-Objects but does not itself materialize. IQueryable does not guarantee efficient translation; check generated SQL and execution plans.
+
+~~~csharp
+IQueryable<Employee> query = db.Employees
+    .Where(e => e.Salary > 50_000);
+
+// Query is executed when materialized.
+List<Employee> employees = await query.ToListAsync();
+~~~
+
+## Garbage Collection and Generations
+
+.NET GC reclaims unreachable managed objects. It does not replace deterministic disposal of external resources.
+
+| Generation | Typical contents |
+|---|---|
+| Gen 0 | New, short-lived objects; collected most frequently. |
+| Gen 1 | Survivors from Gen 0; buffer between short- and long-lived objects. |
+| Gen 2 | Long-lived objects; a Gen 2 collection is a full collection of managed generations. |
+| Large Object Heap | Large allocations, commonly arrays around 85,000 bytes or larger; collected with Gen 2. |
+
+Objects are promoted when they survive collections. A local variable is not itself a “Gen 0 object”; generations describe managed-heap objects.
+
+## IDisposable, Dispose, Finalizers and using
+
+Dispose provides deterministic cleanup through IDisposable. A finalizer is nondeterministic fallback cleanup for types that directly own unmanaged resources. Prefer SafeHandle for native handles rather than writing a finalizer yourself. using/using var ensures Dispose on scope exit; await using awaits IAsyncDisposable cleanup.
+
+~~~csharp
+using var stream = File.OpenRead(path);
+// Dispose runs when the scope exits, including exceptional exits.
+~~~
+
+A finalizer is not a replacement for Dispose and its execution time is not predictable.
+
+## Extension Methods and Null Operators
+
+Traditional extension methods are static methods in a static class, with this on the first parameter. C# 14 adds broader extension-member syntax.
+
+Nullable value types use T? (Nullable<T>). The ?. operator performs conditional member access, ?? supplies a fallback, and ??= assigns only when the left side is null. C# 14 also supports null-conditional assignment.
+
+~~~csharp
+int? age = null;
+int displayAge = age ?? 18;
+Employee? employee = null;
+string? department = employee?.DepartmentName ?? "Unassigned";
+~~~
+
+## Shallow Copy and Deep Copy
+
+A shallow copy creates a new outer object but shares referenced child objects. A deep copy creates independent copies according to an explicit copying policy. MemberwiseClone is shallow. ICloneable does not specify whether a clone must be shallow or deep.
+
+## Access Modifiers
+
+| Modifier | Accessibility |
+|---|---|
+| public | Any code that can access the containing type. |
+| private | Containing type only (subject to nested-type rules). |
+| protected | Containing type and derived types. |
+| internal | Same assembly. |
+| protected internal | Same assembly OR derived types in another assembly. |
+| private protected | Derived types in the same assembly. |
+
+## Current C# and .NET Versions
+
+As of **December 31, 2026**, .NET 11 is generally available and uses C# 15 by default for net11.0 projects; .NET 10 is LTS and uses C# 14 by default for net10.0 projects. SDK/target framework determine the default language version. Avoid LangVersion=latest in shared production builds because compiler versions can differ between machines.
+
+### C# 14 highlights
+- Extension members, including extension properties and static extension members.
+- field keyword for field-backed properties.
+- Null-conditional assignment.
+- Implicit conversions involving Span<T> and ReadOnlySpan<T>.
+- More partial members, expanded nameof support, lambda parameter modifiers and user-defined compound assignment operators.
+
+### C# 15 highlights
+- Collection expression arguments, union types and closed hierarchies.
+- Extension indexers and labeled break/continue.
+- Non-virtual static interface members on older runtimes.
+- Memory-safety features; the memory-safety feature set is preview-only.
+
+Do not use C# 15 syntax in a project targeting .NET 10 or an older TFM without checking language/runtime compatibility.
+
+### Official references
+- [What's new in C# 15](https://learn.microsoft.com/dotnet/csharp/whats-new)
+- [C# language versioning](https://learn.microsoft.com/dotnet/csharp/language-reference/language-versioning)
+- [Value types](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/value-types)
+- [Garbage collection fundamentals](https://learn.microsoft.com/dotnet/standard/garbage-collection/fundamentals)
+- [Dispose pattern](https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern)
