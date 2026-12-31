@@ -2987,3 +2987,106 @@ Interview styles vary. Large multinational companies such as Google and Amazon m
 A related next area to explore is **Node.js**, including its event loop and how application parts such as controllers, services, models and middleware fit together in a small project.
 
 **Key takeaway:** Let target roles and interview questions guide your study, and practise explaining code and project decisions in your own words.
+
+
+## Function Context and Event Loop Scheduling
+
+### call(), apply() and bind()
+
+All three methods let you control the `this` value used by a function. The key difference is when the function runs and how arguments are supplied.
+
+| Method | Invokes the function immediately? | Arguments |
+|---|---|---|
+| `call(thisArg, arg1, arg2)` | Yes | Comma-separated |
+| `apply(thisArg, [arg1, arg2])` | Yes | Array (or array-like object) |
+| `bind(thisArg, arg1, arg2)` | No | Returns a new function; optional arguments can be pre-filled |
+
+```js
+function introduce(city, country) {
+  return `${this.name} lives in ${city}, ${country}`;
+}
+
+const person = { name: "Fayaz" };
+
+console.log(introduce.call(person, "Hyderabad", "India"));
+console.log(introduce.apply(person, ["Hyderabad", "India"]));
+
+const introduceFayaz = introduce.bind(person, "Hyderabad");
+console.log(introduceFayaz("India"));
+```
+
+**Output:**
+```text
+Fayaz lives in Hyderabad, India
+Fayaz lives in Hyderabad, India
+Fayaz lives in Hyderabad, India
+```
+
+- `call()` and `apply()` execute the original function immediately.
+- `bind()` returns a new function with `this` and optionally some arguments pre-bound.
+- In strict mode, a supplied `null` or `undefined` remains the `this` value; in non-strict mode, it is substituted with the global object. Primitive `thisArg` values are boxed in non-strict calls.
+- Arrow functions have lexical `this`; call, apply and bind cannot change it.
+
+### Microtasks and macrotasks (tasks)
+
+JavaScript runs synchronous code first. Asynchronous callbacks are scheduled into queues and run when the current execution stack is clear.
+
+| Queue / category | Examples |
+|---|---|
+| **Microtasks** | Promise `then/catch/finally` callbacks, `queueMicrotask()`, and mutation observer callbacks in browsers |
+| **Tasks (often called macrotasks)** | `setTimeout()`, `setInterval()`, UI events and message events |
+
+The runtime drains the microtask queue after the current task's JavaScript finishes and before it moves on to another task. Newly queued microtasks are also processed before the next task. A long chain of microtasks can therefore delay rendering or other tasks.
+
+```js
+console.log("Start");
+
+setTimeout(() => console.log("Timeout task"), 0);
+
+Promise.resolve().then(() => console.log("Promise microtask"));
+queueMicrotask(() => console.log("queueMicrotask"));
+
+console.log("End");
+```
+
+**Typical browser output:**
+```text
+Start
+End
+Promise microtask
+queueMicrotask
+Timeout task
+```
+
+The two microtasks run in the order they were queued. A zero-millisecond timer does not run immediately; it becomes eligible as a later task.
+
+### process.nextTick() vs setImmediate() in Node.js
+
+These are Node.js scheduling APIs, not standard browser JavaScript APIs.
+
+| API | When its callback runs |
+|---|---|
+| `process.nextTick()` | After the current operation completes, before the event loop continues to its next phase. Node drains the next-tick queue before continuing. |
+| `setImmediate()` | In the event loop's check phase, after the poll phase. |
+
+```js
+console.log("Start");
+
+setImmediate(() => console.log("setImmediate"));
+
+process.nextTick(() => console.log("nextTick"));
+
+console.log("End");
+```
+
+**Typical output:**
+```text
+Start
+End
+nextTick
+setImmediate
+```
+
+- `process.nextTick()` is not technically an event-loop phase; its queue is processed before the loop proceeds.
+- Excessive recursive `process.nextTick()` calls can starve I/O because the event loop cannot progress while the queue keeps refilling.
+- Do not assume a universal ordering between `setTimeout(fn, 0)` and `setImmediate(fn)` when both are scheduled from the main module; context and runtime version can affect the order.
