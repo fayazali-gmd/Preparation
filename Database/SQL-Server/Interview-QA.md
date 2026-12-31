@@ -1249,3 +1249,22 @@ An operational application may feed a separate analytical store or warehouse; OL
 - [Clustered and nonclustered indexes](https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described)
 - [SET SHOWPLAN_XML (Transact-SQL)](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-showplan-xml-transact-sql)
 - [JSON_VALUE (Transact-SQL)](https://learn.microsoft.com/en-us/sql/t-sql/functions/json-value-transact-sql)
+
+## Additional questions from the uploaded C# interview material
+
+### 101. What is the difference between CONVERT and TRY_CONVERT?
+CONVERT raises a conversion error when a value cannot be converted. TRY_CONVERT returns NULL for ordinary conversion failures, allowing invalid values to be handled explicitly. TRY_CONVERT is available in SQL Server 2012 and later.
+
+~~~sql
+SELECT TRY_CONVERT(int, DurationString) AS ParsedDuration
+FROM dbo.TourDetails;
+~~~
+
+### 102. What is a composite index and when would you use INCLUDE?
+A composite index has more than one key column and can support queries that filter, join or sort on those columns. INCLUDE adds non-key columns at the leaf level to help cover a query without changing the index key order. Choose key order from the workload and validate with actual plans and measured reads.
+
+~~~sql
+CREATE NONCLUSTERED INDEX IX_Orders_UserId_CreatedAt
+ON dbo.Orders (UserId, CreatedAt)
+INCLUDE (Status, OrderTotal);
+~~~
