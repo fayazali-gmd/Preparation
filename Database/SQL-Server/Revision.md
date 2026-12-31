@@ -171,3 +171,17 @@ The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file 
 - Composite index key order should reflect predicates, join patterns and ordering.
 - INCLUDE adds non-key columns to help cover a query; it does not guarantee that the index is useful.
 - Check actual execution plans and logical reads before changing indexes.
+
+
+## Additional SQL Query Reminders
+
+- **LIKE:** `%` matches zero or more characters; `_` matches exactly one character. Case sensitivity depends on collation.
+- **BETWEEN:** Includes both endpoints. For datetime ranges, use `>= start AND < next-period-start`.
+- **TRIM:** Removes leading/trailing spaces (SQL Server 2017+); older versions can use `LTRIM(RTRIM(value))`.
+- **SUBSTRING:** Extracts a portion of a string; start position is 1-based.
+- **REPLACE:** Replaces all occurrences of a substring.
+- **LEN vs DATALENGTH:** LEN excludes trailing spaces; DATALENGTH returns bytes.
+- **Conditional aggregate:** `SUM(CASE WHEN condition THEN 1 ELSE 0 END)` counts rows meeting a condition.
+- **NTILE(n):** Divides ordered rows into roughly equal buckets; ties can be split between buckets.
+- **Self join:** Join a table to itself, e.g. employee to manager using ManagerID.
+- **Duplicate cleanup:** Use ROW_NUMBER over a confirmed business key, preview the rows and define which row to keep before deleting.
