@@ -384,3 +384,67 @@ React Native is not simply React running inside a mobile browser. React web comp
 ## Next.js
 
 Next.js is a React framework that provides routing, server rendering, static generation, server/client component patterns, data-fetching conventions and production build features. It is not the same thing as React itself; it builds on React and supplies application-level structure.
+
+
+## Rendering Strategies: CSR, SSR and SSG
+
+Rendering strategy describes where and when HTML is produced. The best choice depends on SEO, freshness, interactivity, infrastructure and page-load requirements.
+
+| Strategy | When HTML is generated | Strengths | Trade-offs / common fit |
+|---|---|---|---|
+| **CSR (Client-Side Rendering)** | Mainly in the browser using JavaScript. | Rich interaction after the app loads; useful for application-like experiences. | Initial content may depend on JavaScript execution; SEO and first-load performance need attention. |
+| **SSR (Server-Side Rendering)** | On the server for each request (or as configured). | Sends meaningful HTML early; useful for dynamic, indexable pages. | Adds server work and requires hydration for interactive client components. |
+| **SSG (Static Site Generation)** | At build time. | Prebuilt HTML can be served quickly and cached efficiently. | Content can become stale until regenerated or rebuilt; suitable for content that does not change on every request. |
+
+A framework may combine these approaches on different routes or even within one application. SSR does not automatically guarantee good performance; data fetching, caching and hydration cost still matter.
+
+### Hydration
+
+Hydration attaches the client-side framework's behaviour to HTML that was already rendered on the server. React can then handle events and update the UI interactively.
+
+Typical flow:
+
+1. Server renders HTML and sends it to the browser.
+2. Browser displays the HTML.
+3. Client JavaScript loads and hydrates the relevant React tree.
+4. Event handlers and client-side updates become active.
+
+**Hydration mismatch** occurs when the initial client render does not match the server-rendered HTML. Common causes include rendering different values on server and client (for example, reading the current time or browser-only state during the initial render). Keep the initial output deterministic and move browser-only work into an appropriate client-side effect.
+
+### React 19: Interview Notes
+
+- **React Compiler:** can automatically optimize component rendering and reduce the need for manual memoization in supported setups; it is not a replacement for understanding render behaviour.
+- **Actions and form actions:** support common asynchronous form workflows, including pending and error states.
+- **use and Suspense:** React 19 supports reading resources such as promises with `use` in supported component contexts, integrating with Suspense.
+- **Server Components:** allow supported components to render on the server and reduce the amount of JavaScript sent for those components. They are distinct from Client Components and depend on framework/build support.
+- **Streaming SSR:** can progressively send rendered content rather than waiting for the entire page to be ready.
+
+Do not describe every React 19 feature as automatically enabled in every React app; availability and setup depend on the framework and build environment.
+
+## Web Components
+
+Web Components are browser-native standards for creating reusable custom HTML elements. The main building blocks are:
+
+- **Custom Elements:** define a new HTML element and its lifecycle callbacks.
+- **Shadow DOM:** provides an encapsulated DOM subtree and scoped styles.
+- **HTML Templates:** define markup that can be cloned and reused.
+
+A custom element name must contain a hyphen:
+
+```js
+class UserBadge extends HTMLElement {
+  connectedCallback() {
+    this.textContent = this.getAttribute("name") ?? "Guest";
+  }
+}
+
+customElements.define("user-badge", UserBadge);
+```
+
+Usage:
+
+```html
+<user-badge name="Fayaz"></user-badge>
+```
+
+Web Components can be used with different frameworks because they are based on browser standards. They are useful for design systems and framework-independent UI, but data binding, event conventions and styling integration should be considered when adopting them.
