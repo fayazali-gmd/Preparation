@@ -104,3 +104,57 @@ Each task should contain:
 - Does DELETE handle an unknown ID appropriately?
 - Do invalid requests return meaningful HTTP status codes and error messages?
 - Does the in-memory data reset when the server restarts?
+ 
+
+## Custom Express Middleware: Log Request Method, URL and Response Time
+
+**Task:** Create middleware that logs the HTTP method, request URL and total response time.
+
+```js
+const logMiddleware = (req, res, next) => {
+  const start = Date.now();
+
+  res.on("finish", () => {
+    const responseTime = Date.now() - start;
+
+    console.log(
+      `${req.method} ${req.originalUrl} - ${responseTime} ms`
+    );
+  });
+
+  next();
+};
+
+module.exports = logMiddleware;
+```
+
+**Register it before the routes:**
+
+```js
+const express = require("express");
+const logMiddleware = require("./logMiddleware");
+
+const app = express();
+
+app.use(logMiddleware);
+
+app.get("/users", (req, res) => {
+  res.json([{ id: 1, name: "John" }]);
+});
+
+app.listen(3000);
+```
+
+**Example log:**
+
+```text
+GET /users - 12 ms
+```
+
+**Logic:**
+1. Capture the start time with `Date.now()`.
+2. Register a `finish` listener; it fires when the response has been sent.
+3. Calculate elapsed milliseconds and log method, original URL and duration.
+4. Call `next()` so Express can continue to the next middleware or route.
+
+**Corrections to remember:** Use `Date.now()`, not `Date.Now().Time()`. Use `req.originalUrl` (or `req.url`), not an undefined `url` variable. The `finish` event is emitted by the response; it does not mean the client has necessarily received every byte.
