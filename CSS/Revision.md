@@ -112,3 +112,14 @@ selector {
 
 ### Related notes
 
+
+
+## Sass — Quick Revision
+
+- **Sass:** CSS preprocessor; compiles to standard CSS.
+- **Variable:** Reusable value, e.g. `$primary: blue;`.
+- **Nesting:** Groups related selectors inside a parent selector.
+- **Parent selector (`&`):** Refers to the outer selector, useful for states such as `&:hover`.
+- **Mixin:** Reusable group of declarations; include it with `@include`.
+- **Why use Sass?** Helps organize and reuse styles in larger codebases.
+- **Does the browser execute Sass?** No, Sass is compiled to CSS first.
