@@ -166,3 +166,24 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 8. **What is the purpose of componentWillUnmount?** Clean up subscriptions, timers and event listeners before removal.
 9. **Is CRA recommended for a new app?** No; it is deprecated. Follow current React setup guidance.
 10. **What is the difference between React and React Native?** React DOM renders web UI; React Native renders native mobile UI.
+
+
+## Rendering and Web Components — Quick Revision
+
+| Term | One-line answer |
+|---|---|
+| CSR | Browser builds the UI mainly by executing JavaScript. |
+| SSR | Server generates HTML for a request; client hydration enables interaction. |
+| SSG | HTML is generated at build time and served as static output. |
+| Hydration | Attaching client-side React behaviour to server-rendered HTML. |
+| Hydration mismatch | Server HTML and the client's initial render do not match. |
+| React Compiler | Automatically optimizes supported React components and reduces some manual memoization. |
+| Server Component | Component rendered on the server; it does not send its component implementation to the browser. |
+| Streaming SSR | Sends rendered page content progressively as it becomes ready. |
+| Web Component | Reusable custom HTML element based on browser standards. |
+| Custom Element | User-defined HTML tag registered with `customElements.define()`. |
+| Shadow DOM | Encapsulated DOM subtree with scoped styles. |
+
+**SSR vs SSG:** SSR generates HTML per request; SSG generates HTML at build time.
+
+**Hydration tip:** Keep the initial server and client output consistent; avoid browser-only or time-dependent values during the initial render.
