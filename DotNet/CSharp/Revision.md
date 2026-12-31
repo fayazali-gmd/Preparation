@@ -233,3 +233,9 @@ finally executes when leaving the try/catch construct, whether or not an excepti
 - **Why does a static method fail to access a non-static field directly?** It has no current object instance.
 - **How often does a static constructor run?** At most once per type in an application domain/load context.
 - **What is deferred execution?** A LINQ query such as Where/Select runs when enumerated, not when the query variable is declared.
+
+## DRY Principle
+
+- **DRY:** Don't Repeat Yourself; keep one authoritative implementation of a shared rule.
+- Extract genuinely shared validation/business logic into a reusable method or service.
+- Avoid unnecessary abstractions for code that only looks similar but represents different rules.
