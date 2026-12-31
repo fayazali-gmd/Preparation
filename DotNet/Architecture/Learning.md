@@ -194,3 +194,63 @@ A typical search-engine request can be described as:
 
 At scale, the system also uses load balancing, caching, monitoring and security controls. Crawling and indexing generally happen before an individual user submits a search; they are not repeated from scratch for every query.
 
+
+
+## CDN and Edge Delivery
+
+A **Content Delivery Network (CDN)** is a distributed network of edge locations that serves cached content closer to users.
+
+- Static assets such as images, CSS, JavaScript and fonts are common CDN candidates.
+- Serving content from a nearby edge location can reduce network latency and load on the origin server.
+- Cache-control headers and asset versioning help control freshness.
+- Personalized or sensitive responses should not be publicly cached without a carefully designed cache key and access policy.
+
+A CDN improves delivery of cacheable content; it does not automatically make slow database queries or backend business logic faster.
+
+## Caching
+
+Caching stores a reusable copy of data or a response so repeated requests can avoid expensive work.
+
+| Cache location | Example | Consideration |
+|---|---|---|
+| Browser cache | Static JS, CSS and images | Use correct cache headers and versioned asset names. |
+| CDN / edge cache | Public static assets and eligible responses | Define freshness, invalidation and cache keys. |
+| Distributed cache | Redis shared by application instances | Useful when multiple servers need shared cached data. |
+| In-memory application cache | Frequently used reference data | Fast, but each application instance has its own copy. |
+
+Important design questions:
+- **TTL:** How long can the cached value be reused?
+- **Invalidation:** How is stale data removed or refreshed after an update?
+- **Cache key:** Does it include all values that affect the response, such as tenant or locale?
+- **Stampede:** Can many requests simultaneously rebuild an expired entry? Use techniques such as request coalescing or staggered expiry where appropriate.
+
+Caching is a trade-off: it can reduce latency and backend load, but introduces freshness and consistency concerns.
+
+## Database Connection Pooling
+
+Connection pooling reuses a managed set of database connections instead of creating a brand-new physical connection for every operation.
+
+In .NET, ADO.NET providers commonly pool connections. With SQL Server, closing or disposing a connection usually returns it to the pool; it does not necessarily close the physical database connection.
+
+Good practices:
+- Open a connection close to the database operation and dispose it promptly.
+- Avoid holding connections while waiting for user input or performing unrelated work.
+- Keep connection strings consistent where possible because pool grouping can depend on connection-string details.
+- Monitor pool exhaustion, connection timeouts and long-running queries.
+- Configure pool limits based on workload and database capacity rather than increasing them blindly.
+
+Connection pooling reduces connection setup overhead; it does not increase the database's unlimited capacity.
+
+## The N+1 Query Problem
+
+The N+1 problem occurs when an application runs one query to retrieve a list of parent records and then runs an additional query for each parent to retrieve related data.
+
+For example, loading 100 orders and then querying each order's customer separately can result in 1 + 100 database round trips.
+
+Ways to reduce it:
+- Fetch related data in a bounded number of queries using joins or ORM eager loading when appropriate.
+- Use projection to select only the fields required by the response.
+- Batch related lookups instead of querying inside a loop.
+- Check generated SQL and query counts; eager loading can also over-fetch or create large joins if used carelessly.
+
+The goal is not always one SQL query; it is to avoid unnecessary per-record round trips while keeping the returned data and query cost appropriate.
