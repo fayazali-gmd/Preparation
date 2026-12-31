@@ -487,3 +487,66 @@ GROUP BY e.EmployeeName;
 
 **Logic:** JOIN matches employee rows to their addresses; STRING_AGG combines each employee's address values into one comma-separated string.
 
+
+
+## 19. Demonstrate virtual method overriding
+
+```csharp
+class Program
+{
+    static void Main()
+    {
+        A obj = new B();
+        obj.Show();
+
+        A obj2 = new A();
+        obj2.Show();
+    }
+}
+
+class A
+{
+    public virtual void Show() => Console.WriteLine("A.Show()");
+}
+
+class B : A
+{
+    public override void Show() => Console.WriteLine("B.Show()");
+}
+```
+
+**Output:**
+
+```text
+B.Show()
+A.Show()
+```
+
+**Logic:** The first reference points to a B object, so the overridden B.Show() executes. The second object is an A, so A.Show() executes. `B obj1 = new A();` would not compile.
+
+## 20. Run independent tasks with Task.WhenAll
+
+```csharp
+static async Task Main()
+{
+    Task<int> first = GetValueAsync(10);
+    Task<int> second = GetValueAsync(20);
+
+    int[] values = await Task.WhenAll(first, second);
+    Console.WriteLine(string.Join(", ", values));
+}
+
+static async Task<int> GetValueAsync(int value)
+{
+    await Task.Delay(100);
+    return value;
+}
+```
+
+**Output:**
+
+```text
+10, 20
+```
+
+**Logic:** Both tasks are started before Task.WhenAll is awaited. The combined task completes after both operations finish.
