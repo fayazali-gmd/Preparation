@@ -272,3 +272,37 @@ END CATCH;
 ```
 
 **Logic:** XACT_STATE identifies whether a transaction exists and whether it can be committed. THROW re-raises the original error after rollback.
+
+
+## 16. Find the Nth highest distinct salary using OFFSET/FETCH
+
+**Sample data:**
+
+| Salary |
+|---:|
+| 90000 |
+| 80000 |
+| 80000 |
+| 70000 |
+| 60000 |
+
+```sql
+DECLARE @N int = 3;
+
+SELECT DISTINCT Salary
+FROM dbo.EMT
+WHERE Salary IS NOT NULL
+ORDER BY Salary DESC
+OFFSET (@N - 1) ROWS
+FETCH NEXT 1 ROW ONLY;
+```
+
+**Output:**
+
+```text
+70000
+```
+
+**Logic:** DISTINCT removes duplicate salary values. DESC sorts the unique salaries highest first. OFFSET skips N-1 values and FETCH returns the next one.
+
+**Note:** Validate that `@N >= 1`; no row is returned when fewer than N distinct non-NULL salaries exist. Replace `dbo.EMT` with your actual table name.
