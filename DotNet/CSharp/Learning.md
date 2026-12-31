@@ -19,6 +19,10 @@ Core C# language concepts and object-oriented programming notes based on the sup
 - [Garbage Collection](#garbage-collection-and-generations)
 - [Dispose and Finalizers](#idisposable-dispose-finalizers-and-using)
 - [Current C# / .NET Features](#current-c-and-net-versions)
+- [Shallow Copy and Deep Copy](#shallow-copy-and-deep-copy)
+- [Access Modifiers](#access-modifiers)
+- [Interview Q&A](Interview-QA.md)
+- [Coding Programs](Programs.md)
 ---
 
 ## C# Fundamentals
