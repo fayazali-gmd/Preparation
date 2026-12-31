@@ -1470,3 +1470,16 @@ No architecture-specific JavaScript design questions have been covered in the re
 - Choose practice based on the target role: frontend, backend or full-stack.
 - Product-company interviews may emphasize **DSA**; some remote-role interviews may focus more on project decisions, implementation and trade-offs.
 - Use AI to clarify concepts, then practise explaining them independently.
+
+
+## Function Context and Event Loop — Quick Revision
+
+- **call()**: invokes now; arguments are comma-separated; sets `this`.
+- **apply()**: invokes now; arguments are passed as an array/array-like value; sets `this`.
+- **bind()**: does not invoke now; returns a new function with bound `this` and optional preset arguments.
+- **Arrow function caveat**: call/apply/bind cannot override an arrow function's lexical `this`.
+- **Microtasks**: Promise handlers and `queueMicrotask()`; drained after current synchronous work and before the next task.
+- **Tasks/macrotasks**: timers such as `setTimeout()` and `setInterval()`, plus events; run after microtasks are drained.
+- **process.nextTick()**: Node.js queue processed before the event loop proceeds to its next phase; can starve I/O if abused.
+- **setImmediate()**: Node.js callback in the check phase, after poll.
+- **Typical Node order**: synchronous code → `process.nextTick()` → `setImmediate()` (for the simple example scheduled from the main module).
