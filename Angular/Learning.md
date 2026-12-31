@@ -357,7 +357,7 @@ Angular release features and defaults change over time. The current handbook inc
 | Material/CDK updates | Component styling, design tokens and accessibility APIs depend on the installed Material/CDK version. |
 | enableProfiling and DevTools | Profiling APIs and DevTools integrations are version-dependent diagnostics features. |
 
- **Angular 22 note (December 2026):** OnPush is the default change-detection strategy for new applications. The previous eager strategy is named Eager; Default is a deprecated alias. Angular 22 is the active major release in the current support schedule. See the [official release table](https://angular.dev/reference/releases).
+**Angular 22 note (December 2026):** OnPush is the default change-detection strategy for new applications. The previous eager strategy is named Eager; Default is a deprecated alias. Angular 22 is the active major release in the current support schedule. See the [official release table](https://angular.dev/reference/releases).
 
 **Learning rule:** Keep release notes separate from core concepts. A feature described as preview, beta or experimental in one release may have changed status or API shape later.
 
@@ -895,9 +895,9 @@ Change detection checks bound state and refreshes affected views. The strategy i
 
 | Strategy | Meaning |
 |---|---|
-| \`OnPush\` | Checks the subtree when relevant inputs, events, signals or explicit marking make it eligible. |
-| \`Eager\` | Checks eagerly when the change-detection traversal reaches the view. |
-| \`Default\` | Deprecated alias for \`Eager\` in current Angular documentation. |
+| \`ChangeDetectionStrategy.OnPush\` | Checks the subtree when relevant inputs, events, signals or explicit marking make it eligible. |
+| \`ChangeDetectionStrategy.Eager\` | Checks eagerly when the change-detection traversal reaches the view. |
+| \`ChangeDetectionStrategy.Default\` | Deprecated alias for \`ChangeDetectionStrategy.Eager\` in current Angular documentation. |
 
 **Angular 22 update:** OnPush is the default for new applications. Earlier applications and explicitly configured components can behave differently; check the version and metadata in the actual project. Use ChangeDetectorRef APIs such as \`markForCheck()\` or \`detectChanges()\` only when normal state updates and signals do not solve the problem.
 
