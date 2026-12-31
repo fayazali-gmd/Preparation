@@ -185,3 +185,22 @@ The full [100 SQL Server Interview Questions and Answers](Interview-QA.md) file 
 - **NTILE(n):** Divides ordered rows into roughly equal buckets; ties can be split between buckets.
 - **Self join:** Join a table to itself, e.g. employee to manager using ManagerID.
 - **Duplicate cleanup:** Use ROW_NUMBER over a confirmed business key, preview the rows and define which row to keep before deleting.
+
+
+## Advanced SQL Interview Reminders
+
+- **CROSS APPLY:** Keeps left rows only when the applied expression returns rows.
+- **OUTER APPLY:** Keeps all left rows; missing applied results become NULL.
+- **LAG / LEAD:** Read a previous / next row's value based on the window order.
+- **Running total:** Use `SUM(value) OVER (ORDER BY ... ROWS UNBOUNDED PRECEDING)`.
+- **Moving average:** Define a frame such as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`.
+- **CUME_DIST:** Fraction of rows with values less than or equal to the current ordered value.
+- **PERCENT_RANK:** `(rank - 1) / (row_count - 1)`; returns 0 for a single-row partition.
+- **PERCENTILE_CONT(0.5):** Calculates an interpolated median; PERCENTILE_DISC returns an actual observed value.
+- **Gaps and islands:** Group consecutive dates/values, often by subtracting ROW_NUMBER from the ordered value.
+- **Overlapping closed intervals:** `a.start <= b.end AND b.start <= a.end`; use strict comparisons for half-open intervals.
+- **SNAPSHOT:** Transaction-level row-versioned consistent view; update conflicts can still occur.
+- **READ COMMITTED SNAPSHOT:** Statement-level row-versioned reads under READ COMMITTED.
+- **rowversion:** Binary change token, not a timestamp. Use it for optimistic concurrency checks.
+- **XACT_STATE():** 1 = active and committable, -1 = active but uncommittable, 0 = no active user transaction.
+- **TRY...CATCH:** Roll back when XACT_STATE() is nonzero, then THROW to preserve the error.
