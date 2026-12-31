@@ -2,6 +2,11 @@
 
 Quick reference for the CSS techniques collected so far.
 
+## Table of Contents
+
+- [Basic CSS](#basic-css)
+- [Layout Debugging](#layout-debugging)
+
 ## Layout Debugging
 
 ```css
@@ -55,3 +60,57 @@ Quick reference for the CSS techniques collected so far.
 | filter | Changes the element itself. |
 | backdrop-filter | Changes pixels behind a translucent element. |
 
+
+
+## Basic CSS
+
+### Core definitions
+
+- **CSS:** Cascading Style Sheets; describes the presentation of HTML documents.
+- **Purpose:** Controls colours, fonts, spacing, borders, sizing and layout.
+- **CSS rule:** A selector followed by a declaration block.
+- **Declaration:** A property-value pair, usually ending with a semicolon.
+
+### Three ways to apply CSS
+
+| Type | Where it is written | Scope / use |
+|---|---|---|
+| Inline | HTML `style` attribute | One element; avoid for reusable styling. |
+| Internal | `<style>` in the HTML document | That document. |
+| External | Separate `.css` file linked with `<link rel="stylesheet">` | Reusable across documents; preferred for maintainability. |
+
+### CSS syntax
+
+```css
+selector {
+  property: value;
+}
+```
+
+- Selector: chooses elements.
+- Property: what to style.
+- Value: how to style it.
+- Semicolon: separates declarations.
+
+### Class vs ID
+
+| Class | ID |
+|---|---|
+| `.card` | `#main` |
+| Reusable across elements | Unique within the document |
+| Lower specificity | Higher specificity |
+| Element can have multiple classes | One ID value per element |
+
+### Quick interview answers
+
+- **CSS stands for?** Cascading Style Sheets.
+- **Why use CSS?** To separate presentation from HTML structure.
+- **How to link external CSS?** `<link rel="stylesheet" href="styles.css">`.
+- **What is `rel`?** It identifies the relationship of the linked resource.
+- **How to apply several styles?** Put multiple property-value declarations in one rule, separated by semicolons.
+- **Which selector is reusable?** Class selector.
+
+### Related notes
+
+- [Detailed CSS learning notes](Learning.md#basic-css)
+- [CSS practical programs](Programs.md#basic-css-practice)
