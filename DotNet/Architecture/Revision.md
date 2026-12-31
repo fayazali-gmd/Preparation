@@ -42,3 +42,19 @@ Use appsettings files for non-secret config, environment variables for deploymen
 - CQRS does not require separate databases or microservices.
 - One EF Core SaveChanges is transactional for a single relational database operation; cross-service workflows need distributed-workflow patterns.
 - Microservices are not automatically faster or cheaper than a modular monolith.
+
+## Scaling
+
+- **Horizontal / scale out:** add instances or nodes; distribute requests; supports resilience but needs load balancing and distributed-state design.
+- **Vertical / scale up:** add CPU, RAM or storage to one machine; simpler initially but bounded by machine capacity and may retain a single point of failure.
+
+## CAP Theorem
+
+- **Consistency:** reads see the latest successful write / agreed value.
+- **Availability:** each request receives a response from a non-failing node.
+- **Partition tolerance:** system continues despite node-to-node network failures.
+- During a partition, affected operations trade consistency against availability. CP may reject/delay requests; AP may return stale data and reconcile later.
+
+## Search Request Lifecycle
+
+Query submission → parsing → candidate retrieval from indexes → ranking → response construction → browser rendering. Crawling/indexing normally occur before the user's search request. Load balancing and caching help at scale.
