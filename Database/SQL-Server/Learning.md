@@ -23,6 +23,8 @@ Database fundamentals and SQL Server concepts from the supplied notes, with impo
 - [Query Plans and Performance](#query-plans-and-performance)
 - [100 Interview Questions and Answers](#100-interview-questions-and-answers)
 
+- [TRY_CONVERT vs CONVERT](#try_convert-vs-convert)
+- [Composite Indexes](#composite-indexes-and-included-columns)
 ---
 
 ## Database Fundamentals
@@ -577,3 +579,40 @@ Do not use NOLOCK as a generic deadlock fix. It permits dirty and inconsistent r
 ## 100 Interview Questions and Answers
 
 See [Interview-QA.md](Interview-QA.md) for the complete 100-question bank, including SQL Server-specific answers and corrected T-SQL examples.
+
+## TRY_CONVERT vs CONVERT
+
+CONVERT performs a type conversion and raises an error if the input cannot be converted. TRY_CONVERT attempts the conversion and returns NULL for ordinary conversion failures.
+
+~~~sql
+SELECT
+    TourId,
+    TRY_CONVERT(int, DurationString) AS ParsedDuration
+FROM dbo.TourDetails;
+~~~
+
+Use COALESCE only when a fallback value is meaningful:
+
+~~~sql
+SELECT
+    TourId,
+    COALESCE(TRY_CONVERT(int, DurationString), 0) AS DurationDays
+FROM dbo.TourDetails;
+~~~
+
+Do not silently replace invalid values with zero unless that matches the business meaning. Consider identifying and reporting invalid source rows. TRY_CONVERT is available in SQL Server 2012 and later.
+
+## Composite Indexes and Included Columns
+
+A composite index contains multiple key columns. Its usefulness depends on the query predicates, join keys, ordering and the order of the index columns.
+
+~~~sql
+CREATE NONCLUSTERED INDEX IX_Orders_UserId_CreatedAt
+ON dbo.Orders (UserId, CreatedAt)
+INCLUDE (Status, OrderTotal);
+~~~
+
+- Put key columns in an order that supports common predicates and ordering; equality predicates are often placed before range predicates, but verify the real workload.
+- INCLUDE columns can cover a query without becoming part of the index key.
+- A covering index may reduce key lookups but increases storage and write cost.
+- Confirm benefit using the actual execution plan and measured logical reads/CPU. Do not blindly create every missing-index suggestion.
