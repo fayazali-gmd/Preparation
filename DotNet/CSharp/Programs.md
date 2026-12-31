@@ -284,3 +284,206 @@ public static bool IsPrime(int number)
 - [ ] Remove duplicate characters while preserving order.
 - [ ] Generate Fibonacci numbers without integer overflow.
 - [ ] Check primes, including negative numbers, 0, 1, 2 and large odd composites.
+
+
+## 11. Static and instance constructor output
+
+```csharp
+public class TestStatic
+{
+    public static int TestValue;
+
+    static TestStatic()
+    {
+        if (TestValue == 0) TestValue = 2;
+    }
+
+    public TestStatic()
+    {
+        if (TestValue == 0) TestValue = 1;
+    }
+
+    public void Print()
+    {
+        if (TestValue == 1) TestValue = 3;
+        Console.WriteLine("TestValue : " + TestValue);
+    }
+}
+
+var item = new TestStatic();
+item.Print();
+```
+
+**Output**
+```text
+TestValue : 2
+```
+
+**Logic:** The explicit static constructor sets the shared field to 2 before the instance constructor runs. The instance constructor and Print condition therefore do not change it.
+
+## 12. ref parameter
+
+```csharp
+static void Print(ref int value)
+{
+    value = 20;
+    Console.WriteLine(value);
+}
+
+int number = 10;
+Print(ref number);
+Console.WriteLine(number);
+```
+
+**Output**
+```text
+20
+20
+```
+
+**Logic:** ref allows the method to update the caller's variable.
+
+## 13. Accessing an instance field from Main
+
+```csharp
+class Program
+{
+    int x = 10;
+
+    static void Main()
+    {
+        var program = new Program();
+        if (program.x % 2 == 0)
+            Console.WriteLine("Even");
+    }
+}
+```
+
+**Output:** `Even`
+
+**Logic:** Main is static, so the instance field is accessed through a Program object. Accessing x directly from Main causes CS0120.
+
+## 14. Base and derived initialization order
+
+```csharp
+public class Base
+{
+    static int sb = Init("Static Base");
+    int ib = Init("Instance Base");
+
+    public Base() => Console.WriteLine("Ctor Base");
+
+    protected static int Init(string message)
+    {
+        Console.WriteLine(message);
+        return 0;
+    }
+}
+
+public class Derived : Base
+{
+    static int sd = Init("Static Derived");
+    int id = Init("Instance Derived");
+
+    public Derived() => Console.WriteLine("Ctor Derived");
+}
+
+var item = new Derived();
+```
+
+**Output**
+```text
+Static Base
+Static Derived
+Instance Base
+Ctor Base
+Instance Derived
+Ctor Derived
+```
+
+**Logic:** Base static, derived static, base instance fields/constructor, then derived instance fields/constructor.
+
+## 15. Remove duplicate characters from a string
+
+```csharp
+string input = "aabcdafd";
+var seen = new HashSet<char>();
+var result = new StringBuilder();
+
+foreach (char character in input)
+{
+    if (seen.Add(character))
+        result.Append(character);
+}
+
+Console.WriteLine(result);
+```
+
+**Output:** `abcdf`
+
+**Logic:** HashSet.Add returns true only for the first occurrence, preserving the original order in the StringBuilder.
+
+## 16. Electricity bill using progressive slabs
+
+Rates: first 100 units ₹10/unit, next 100 ₹15/unit, next 100 ₹20/unit, remaining units ₹25/unit.
+
+```csharp
+int units = 250;
+int remaining = units;
+int total = 0;
+
+int first = Math.Min(remaining, 100);
+total += first * 10;
+remaining -= first;
+
+int second = Math.Min(remaining, 100);
+total += second * 15;
+remaining -= second;
+
+int third = Math.Min(remaining, 100);
+total += third * 20;
+remaining -= third;
+
+if (remaining > 0)
+    total += remaining * 25;
+
+Console.WriteLine($"Total bill for {units} units = Rs.{total}");
+```
+
+**Output:** `Total bill for 250 units = Rs.3500`
+
+**Logic:** Each rate applies only to the units inside its own slab.
+
+## 17. Find words that are anagrams of the input
+
+```csharp
+string[] words = { "act", "apple", "tact", "grape" };
+string input = "cat";
+
+string sortedInput = new string(input.OrderBy(c => c).ToArray());
+
+var matches = words
+    .Where(word => new string(word.OrderBy(c => c).ToArray()) == sortedInput)
+    .ToArray();
+
+Console.WriteLine($"[{string.Join(", ", matches)}]");
+```
+
+**Output:** `[act, tact]`
+
+**Logic:** Sort the characters in each word and compare with the sorted input word.
+
+## 18. SQL: employee names with comma-separated addresses
+
+```sql
+SELECT
+    e.EmployeeName,
+    STRING_AGG(ea.Address, ', ') AS Addresses
+FROM Employee AS e
+INNER JOIN EmployeeAddress AS ea
+    ON e.EmployeeId = ea.EmployeeId
+GROUP BY e.EmployeeName;
+```
+
+**Logic:** JOIN matches employee rows to their addresses; STRING_AGG combines each employee's address values into one comma-separated string.
+
