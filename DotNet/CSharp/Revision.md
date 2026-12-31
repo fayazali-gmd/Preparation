@@ -17,6 +17,8 @@ Quick revision of C# fundamentals, OOP, SOLID and design patterns.
 - [ref / out / in](#ref--out--in)
 - [GC and Resource Cleanup](#gc-and-resource-cleanup)
 - [Latest Language Version](#latest-language-version)
+- [Interview Q&A](Interview-QA.md)
+- [Coding Programs](Programs.md)
 ---
 
 ## C# Fundamentals
