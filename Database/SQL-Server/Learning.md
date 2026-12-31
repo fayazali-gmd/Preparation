@@ -25,6 +25,7 @@ Database fundamentals and SQL Server concepts from the supplied notes, with impo
 
 - [TRY_CONVERT vs CONVERT](#try_convert-vs-convert)
 - [Composite Indexes](#composite-indexes-and-included-columns)
+- [Additional Query Patterns](#additional-query-patterns-from-practice-notes)
 ---
 
 ## Database Fundamentals
@@ -616,3 +617,136 @@ INCLUDE (Status, OrderTotal);
 - INCLUDE columns can cover a query without becoming part of the index key.
 - A covering index may reduce key lookups but increases storage and write cost.
 - Confirm benefit using the actual execution plan and measured logical reads/CPU. Do not blindly create every missing-index suggestion.
+
+
+## Additional Query Patterns from Practice Notes
+
+This section adds practical details not covered by the existing fundamentals above.
+
+### LIKE wildcards
+
+SQL Server LIKE supports:
+- `%` — zero or more characters.
+- `_` — exactly one character.
+- `[abc]` — one character from the listed set.
+- `[a-z]` — one character from a range.
+- `[^abc]` — one character not in the listed set.
+
+~~~sql
+-- Names ending in 'son'
+SELECT FirstName
+FROM dbo.Employees
+WHERE FirstName LIKE N'%son';
+
+-- Names with exactly one character before 'an'
+SELECT FirstName
+FROM dbo.Employees
+WHERE FirstName LIKE N'_an';
+~~~
+
+Case sensitivity depends on collation. Escape wildcard characters when they should be matched literally.
+
+### BETWEEN and inclusive ranges
+
+BETWEEN includes both boundary values. For date/time columns, prefer a half-open range so all times on the final day are included:
+
+~~~sql
+SELECT *
+FROM dbo.Sales
+WHERE SaleDate >= '20260101'
+  AND SaleDate <  '20260201';
+~~~
+
+### String functions
+
+| Function | Purpose |
+|---|---|
+| TRIM() | Removes leading and trailing spaces (SQL Server 2017+). |
+| LTRIM() | Removes leading spaces. |
+| RTRIM() | Removes trailing spaces. |
+| SUBSTRING(value, start, length) | Extracts part of a string; start position is 1-based. |
+| REPLACE(value, old, new) | Replaces every occurrence of a substring. |
+| UPPER() / LOWER() | Converts text to upper/lower case. |
+| LEN() | Returns character count excluding trailing spaces. |
+| DATALENGTH() | Returns bytes used by an expression. |
+
+~~~sql
+SELECT
+    TRIM(FirstName) AS CleanName,
+    UPPER(FirstName) AS UpperName,
+    SUBSTRING(FirstName, 1, 3) AS FirstThree,
+    REPLACE(LastName, N'-', N' ') AS NormalizedLastName
+FROM dbo.Employees;
+~~~
+
+For SQL Server versions before 2017, use LTRIM(RTRIM(value)) for ordinary leading/trailing space removal.
+
+### Conditional aggregation
+
+CASE can be used inside aggregates to calculate multiple conditional totals in one pass:
+
+~~~sql
+SELECT
+    DepartmentID,
+    COUNT(*) AS EmployeeCount,
+    SUM(CASE WHEN Salary >= 50000 THEN 1 ELSE 0 END) AS HigherPaidCount,
+    AVG(CASE WHEN Salary >= 50000 THEN Salary END) AS HigherPaidAverage
+FROM dbo.Employees
+GROUP BY DepartmentID;
+~~~
+
+### Window aggregates and NTILE
+
+Window aggregates retain each row while calculating a value across a partition. NTILE(n) divides the ordered rows into n groups that are as equal in size as possible. It does not group equal salary values together; ties can be split across buckets.
+
+~~~sql
+SELECT
+    EmployeeID,
+    JobTitle,
+    Salary,
+    COUNT(*) OVER (PARTITION BY JobTitle) AS EmployeesInRole,
+    AVG(Salary) OVER (PARTITION BY JobTitle) AS RoleAverage,
+    NTILE(4) OVER (ORDER BY Salary DESC, EmployeeID) AS SalaryQuartile
+FROM dbo.Employees;
+~~~
+
+Use RANK or DENSE_RANK when equal sort values should share a rank. Use NTILE when you want row buckets of roughly equal size.
+
+### Remove duplicate rows safely
+
+Use ROW_NUMBER to mark duplicates according to a business key and a deterministic survivor rule. Preview first; only delete after confirming the key and retained row:
+
+~~~sql
+WITH Ranked AS
+(
+    SELECT
+        EmployeeID,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY Email
+            ORDER BY EmployeeID
+        ) AS rn
+    FROM dbo.Employees
+    WHERE Email IS NOT NULL
+)
+SELECT *
+FROM Ranked
+WHERE rn > 1;
+~~~
+
+To delete, join the CTE back to the base table and delete rows where rn > 1 inside a transaction. Do not assume rows are duplicates merely because one displayed column matches.
+
+### Self join for employee-manager hierarchy
+
+~~~sql
+SELECT
+    e.EmployeeID,
+    e.FirstName AS EmployeeName,
+    m.FirstName AS ManagerName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Employees AS m
+    ON m.EmployeeID = e.ManagerID;
+~~~
+
+Use LEFT JOIN to keep employees who do not currently have a manager.
+
