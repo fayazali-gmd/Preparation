@@ -14,6 +14,9 @@ Study notes for Clean Architecture, layered applications, repositories, DTOs, CQ
 - [Environment Configuration](#environment-configuration)
 - [Object Mapping](#object-mapping)
 - [Design Trade-offs](#design-trade-offs)
+- [Horizontal vs Vertical Scaling](#horizontal-vs-vertical-scaling)
+- [CAP Theorem](#cap-theorem)
+- [Backend Search Request Lifecycle](#backend-search-request-lifecycle)
 
 ## Clean Architecture
 
@@ -150,4 +153,44 @@ var results = await db.Employees
 - Separate read and write models only when there is a clear CQRS benefit.
 - Use transactions for atomic database work; use an outbox/saga-style approach for workflows spanning independent systems.
 - Design microservices around business capabilities and data ownership, not merely technical layers.
+
+## Horizontal vs Vertical Scaling
+
+| Aspect | Horizontal scaling (scale out) | Vertical scaling (scale up) |
+|---|---|---|
+| Approach | Add more instances/nodes. | Add CPU, RAM or storage to one machine. |
+| Capacity | Distributes workload across nodes. | One machine handles a larger workload. |
+| Resilience | Can improve availability when instances are redundant. | A single machine can remain a single point of failure. |
+| Complexity | Requires load balancing and distributed coordination. | Usually simpler to operate initially. |
+| Typical fit | Traffic spikes, high availability and growing workloads. | Smaller workloads or quick capacity increases. |
+
+Choose based on workload, budget, application design and availability targets. Horizontal scaling generally requires stateless application instances or shared/externalized state.
+
+## CAP Theorem
+
+CAP describes a trade-off in a distributed data system when a network partition occurs:
+
+- **Consistency (C):** reads observe the latest successful write or an agreed consistent value.
+- **Availability (A):** every request to a non-failing node receives a response, even if that response may not contain the latest data.
+- **Partition tolerance (P):** the system continues operating despite communication failures between nodes.
+
+When a partition occurs, a distributed system must choose how to trade consistency against availability for affected operations. CAP is not a general rule that every database permanently provides only two properties; the trade-off is specifically relevant during a partition.
+
+- **CP behaviour:** preserve consistency, potentially rejecting or delaying some requests.
+- **AP behaviour:** continue responding, potentially returning stale or conflicting data that must later be reconciled.
+
+Do not classify an entire database product simplistically as always CP or AP; behaviour depends on configuration, operation and failure conditions.
+
+## Backend Search Request Lifecycle
+
+A typical search-engine request can be described as:
+
+1. **Submit query:** the browser sends an HTTP request containing the search terms and request metadata.
+2. **Parse query:** backend services interpret terms, intent and relevant entities.
+3. **Retrieve candidates:** search/index services find documents matching the query.
+4. **Rank results:** ranking logic orders candidates using relevance and other signals.
+5. **Build response:** the service retrieves result metadata and creates an HTML or API response.
+6. **Return and render:** the browser receives the response and displays the results.
+
+At scale, the system also uses load balancing, caching, monitoring and security controls. Crawling and indexing generally happen before an individual user submits a search; they are not repeated from scratch for every query.
 
