@@ -249,3 +249,14 @@ finally executes when leaving the try/catch construct, whether or not an excepti
 - **Thread safety:** A simple `if (instance == null)` check is not thread-safe.
 - **Modern C# option:** Use `Lazy<Singleton>`; its default initialization is thread-safe.
 - **DI Singleton vs Singleton pattern:** DI lifetime gives one instance per service provider; a static Singleton is controlled by the type.
+
+
+## Virtual Dispatch and Task.WhenAll
+
+- **Base reference to derived object:** `A item = new B();` is valid.
+- **Derived reference to base object:** `B item = new A();` is a compile-time error.
+- **Virtual/override:** The runtime object type selects the overridden implementation.
+- **Task.WhenAll:** Completes when every supplied task has completed.
+- **Task.WhenAll with Task<T>:** Returns results in the same order as the input tasks.
+- **When to use:** Start independent asynchronous operations, then await them together.
+- **Failure:** The combined task faults if one or more supplied tasks fault; use try/catch when awaiting.
