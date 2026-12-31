@@ -337,7 +337,3 @@ The same element can also match multiple CSS rules. The cascade determines which
 8. **Can multiple elements share a class?** Yes.
 9. **Should an ID be reused across elements?** No; IDs should be unique within a document.
 10. **How do you apply multiple declarations?** Put them in one declaration block and separate them with semicolons.
-
-### Source coverage
-
-This section is based on the uploaded *CSS Interview Questions* PDF, page 2 (Basic CSS questions 1–9) and page 3 (question 10). Explanations have been clarified where the PDF uses older or simplified wording.
