@@ -1019,3 +1019,61 @@ FETCH NEXT 1 ROW ONLY;
 - `DISTINCT` means ties count as one salary rank.
 - If fewer than N distinct non-NULL salaries exist, the query returns no rows.
 - Replace `dbo.EMT` with the actual table name in your database.
+
+
+## Get the Most Recent Record for Each Employee
+
+When an employee has multiple rows, use `ROW_NUMBER()` partitioned by `EmpId` and ordered by `CreatedDate` descending. Keep only row number 1.
+
+```sql
+WITH RankedEmployees AS
+(
+    SELECT
+        Id,
+        EmpId,
+        EmpName,
+        CreatedDate,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY EmpId
+            ORDER BY CreatedDate DESC, Id DESC
+        ) AS RowNum
+    FROM dbo.Employee
+)
+SELECT Id, EmpId, EmpName, CreatedDate
+FROM RankedEmployees
+WHERE RowNum = 1;
+```
+
+**Logic:** PARTITION BY creates a separate ranking for each employee. The newest date gets RowNum = 1. Id DESC is a deterministic tie-breaker when two rows have the same CreatedDate; replace it with the actual unique key if named differently.
+
+Do not use `DISTINCT EmpId, EmpName, CreatedDate` for this requirement: DISTINCT removes identical combinations but does not select the latest row per employee.
+
+## Fetch All Customers and Their Order Counts
+
+Use a LEFT JOIN so customers with no matching orders remain in the result. Count a non-nullable order key, not `COUNT(*)`.
+
+```sql
+SELECT
+    c.CustomerId,
+    c.CustomerName,
+    COUNT(o.OrderId) AS OrderCount
+FROM dbo.Customers AS c
+LEFT JOIN dbo.Orders AS o
+    ON o.CustomerId = c.CustomerId
+GROUP BY
+    c.CustomerId,
+    c.CustomerName
+ORDER BY
+    c.CustomerId;
+```
+
+**Example output:**
+
+| CustomerId | CustomerName | OrderCount |
+|---:|---|---:|
+| 1 | Asha | 2 |
+| 2 | Ravi | 0 |
+| 3 | Sara | 1 |
+
+**Logic:** LEFT JOIN preserves every customer. COUNT(o.OrderId) ignores NULL values from customers without orders, returning zero. GROUP BY produces one row per customer.
