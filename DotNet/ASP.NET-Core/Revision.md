@@ -232,3 +232,20 @@ Typical ordering includes exception handling early, followed by routing, authent
 - .NET 8 is out of support as of November 10, 2026. Plan a supported runtime upgrade; don't change a target framework without testing compatibility.
 
 See [Interview-QA.md](Interview-QA.md) for concise answers and code examples.
+
+## API Security and Rate Limiting
+
+- Authentication verifies identity; authorization checks permissions for the requested resource/action.
+- Use HTTPS/TLS, validated inputs, parameterized queries, secure secret storage, least privilege and safe logging.
+- Apply quotas and throttling to protect APIs from abuse and traffic spikes.
+- **429 Too Many Requests** indicates the client exceeded a rate limit; provide retry guidance when appropriate.
+
+| Algorithm | Quick recall |
+|---|---|
+| Token bucket | Tokens refill at a fixed rate; each request consumes one. Allows bursts up to bucket capacity. |
+| Leaky bucket | Smooths incoming requests to a steady processing rate; excess requests wait or are rejected. |
+| Fixed window | Counter resets at each fixed interval; simple but allows boundary bursts. |
+| Sliding window log | Counts timestamps in the rolling interval; accurate but stores request history. |
+| Sliding window counter | Estimates rolling usage from adjacent fixed-window counters. |
+
+For multi-instance APIs, consider a shared limiter; independent per-instance limits can multiply the effective quota.
