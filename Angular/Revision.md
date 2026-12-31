@@ -18,6 +18,8 @@ Quick revision of the Angular concepts from the supplied notes, with corrections
 - [NgRx and RxJS](#ngrx-and-rxjs)
 - [Updating an input on button click](#updating-an-input-on-button-click)
 - [Security and interview recall](#security-and-interview-recall)
+- [Interview gaps and modern API updates](#interview-gaps-from-the-2018-question-collection)
+- [Angular interview Q&A](Interview-QA.md)
 
 ---
 
@@ -267,6 +269,47 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 - **Development proxy:** Can route frontend development requests through the dev server to avoid local CORS setup.
 - **Build outputs:** inline.bundle.js, vendor.bundle.js and similar names are legacy/build-tool-specific, not universal.
 
+## Interview Gaps from the 2018 Question Collection
+
+| Topic | Quick recall |
+|---|---|
+| ViewEncapsulation | Emulated scopes styles; ShadowDom uses native Shadow DOM; None applies styles globally. |
+| Angular 22 change detection | OnPush is the default for new apps; Eager is the eager-check strategy; Default is deprecated. |
+| Dynamic components | Use ViewContainerRef.createComponent(ComponentType). ComponentFactoryResolver is legacy; entryComponents are obsolete with Ivy. |
+| Structural directive shorthand | * expands to an ng-template wrapper; one * directive per host element. |
+| *ngIf vs hidden | *ngIf creates/removes the view; hidden keeps the element in the DOM. Prefer @if for new code. |
+| List tracking | Legacy *ngFor uses identity by default and supports trackBy; @for uses an explicit track expression. |
+| Pure pipe | Default; recalculates when primitive input or object reference changes. |
+| Impure pipe | Runs on each relevant change-detection check; use sparingly. |
+| AsyncPipe | Subscribes, emits latest value to the template, marks view for check and auto-unsubscribes. |
+| ElementRef / Renderer2 | Direct host-element reference / renderer abstraction. Prefer template bindings for normal UI updates. |
+| Promise vs Observable | Promise is one eventual result; Observable can emit many values and supports unsubscribe. |
+| PUT vs PATCH | PUT replaces a resource representation; PATCH applies a partial update. Backend contract decides exact behaviour. |
+| RouterState | Tree of ActivatedRoute nodes representing current route state. |
+| Router events | NavigationStart, RoutesRecognized, NavigationEnd, NavigationCancel, NavigationError, etc. |
+| Wildcard route | path: '**'; normally last, for not-found/fallback handling. |
+| pathMatch | full requires full remaining URL match; prefix matches a path prefix. |
+| CanLoad | Deprecated; prefer CanMatch where appropriate. |
+| Form states | pristine/dirty, untouched/touched, valid/invalid, pending. |
+| TestBed | Configures Angular testing injector/environment and creates component/service under test. |
+| ComponentFixture | Test wrapper exposing instance, DOM/debug element and change detection. |
+| Current Angular testing | Vitest is default in new CLI projects; Karma/Jasmine remain in older projects. |
+| Workspace config | angular.json = CLI config; package.json = scripts/dependencies; package-lock = resolved npm tree; tsconfig = TypeScript settings. |
+| Bootstrap | Standalone apps commonly use bootstrapApplication; older NgModule apps use bootstrapModule. |
+
+### Current-version corrections
+
+- Angular 22 is the active major release as of December 2026.
+- OnPush is the default change-detection strategy for new Angular 22 applications; Eager is the eager-check strategy and Default is deprecated.
+- Vitest is the default test runner in newly generated Angular CLI projects; Karma remains supported.
+- \`ComponentFactoryResolver\` is deprecated and unnecessary for ordinary dynamic creation with \`ViewContainerRef.createComponent()\`.
+- \`entryComponents\` is not needed in Ivy applications.
+- \`CanLoad\` is deprecated in favour of \`CanMatch\` where appropriate.
+- \`NgIf\` and \`NgFor\` are deprecated since Angular 20; use \`@if\` and \`@for\` in new templates.
+- Old Angular CLI filenames and Webpack bundle names are historical, not universal project requirements.
+
+See [Angular Interview-QA.md](Interview-QA.md) for the 49-question concise Q&A.
+
 ## Security and interview recall
 
 ### Quick interview questions
@@ -286,3 +329,8 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 13. **What is the purpose of router-outlet?** It marks where the Router inserts the active routed component.
 14. **What is the difference between query and matrix parameters?** Query parameters apply through the query string; matrix parameters are attached to an individual URL segment.
 15. **Why prefer @if and @for over *ngIf and *ngFor in new Angular code?** Built-in control flow is the modern syntax; the structural directives are deprecated starting in Angular 20.
+16. **What is the difference between pure and impure pipes?** Pure pipes rerun when inputs change; impure pipes run during relevant change-detection checks and can be costly.
+17. **What is the difference between TestBed and ComponentFixture?** TestBed configures the test environment; ComponentFixture wraps a created component and its host view.
+18. **What is the current default Angular test runner?** Vitest for new Angular CLI projects; Karma/Jasmine are still found in existing apps.
+19. **How do you create a component dynamically?** Use ViewContainerRef.createComponent(ComponentType); ComponentFactoryResolver is legacy.
+20. **What does AsyncPipe do?** It subscribes to an async source in the template, exposes the latest value and cleans up on view destruction.
