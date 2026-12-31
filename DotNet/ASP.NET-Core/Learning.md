@@ -693,3 +693,31 @@ The ASP.NET Core Module (ANCM) integrates ASP.NET Core applications with IIS and
 - [Integration testing](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests)
 - [Web server implementations](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/)
 - [.NET release and support policy](https://learn.microsoft.com/en-us/dotnet/core/releases-and-support)
+
+## API Rate Limiting
+
+Rate limiting controls how many requests a client, user or API key can make within a defined period. It protects service capacity, reduces abuse and helps distribute resources fairly.
+
+Common algorithms:
+
+| Algorithm | How it works | Trade-off |
+|---|---|---|
+| Fixed window counter | Counts requests in fixed intervals and resets at each boundary. | Simple, but bursts can occur across adjacent window boundaries. |
+| Sliding window log | Stores request timestamps and counts those inside the rolling interval. | Accurate, but timestamp storage can be expensive. |
+| Sliding window counter | Estimates a rolling count using current and previous window counters. | Lower storage than a full log, with an approximation. |
+| Token bucket | Tokens refill at a configured rate; each request consumes a token. | Allows controlled bursts up to bucket capacity. |
+| Leaky bucket | Queues or processes requests at a steady rate; excess requests are delayed or rejected. | Smooths traffic, but may add queueing latency. |
+
+ASP.NET Core provides rate-limiting middleware and endpoint policies. Configure limits deliberately, apply policies by endpoint or identity where appropriate, and return a clear 429 Too Many Requests response when a client exceeds its quota. Distributed deployments may need a shared/distributed limiter so each instance does not enforce an isolated full quota.
+
+## API Security Checklist
+
+- **Authentication:** verify who is calling the API; use a suitable token-based scheme such as OAuth 2.0 / OpenID Connect where applicable.
+- **Authorization:** check what the authenticated identity is allowed to do, including resource-level access.
+- **Transport security:** require HTTPS/TLS to protect data in transit.
+- **Input validation:** validate types, ranges, formats and business rules; use parameterized database access to prevent SQL injection.
+- **Secrets:** store signing keys, credentials and connection secrets in a secure secret store; rotate them appropriately.
+- **Abuse protection:** apply rate limits, quotas, request-size limits and monitoring.
+- **API gateway:** centralize routing and cross-cutting policies such as authentication, throttling and telemetry when the architecture needs it.
+- **Logging:** record security-relevant events without logging passwords, access tokens or sensitive payloads.
+
