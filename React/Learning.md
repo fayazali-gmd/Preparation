@@ -10,6 +10,17 @@ Topic-wise notes for updating an input field when a button outside the input is 
 - [Choosing the Approach](#choosing-the-approach)
 - [React Hooks](#react-hooks--definitions)
 - [Redux Concepts](#redux-concepts--definitions)
+- [React Fundamentals and Rendering](#react-fundamentals-and-rendering)
+- [Components, Props and State](#components-props-and-state)
+- [Context and Prop Drilling](#context-and-prop-drilling)
+- [Component Lifecycle](#component-lifecycle)
+- [Error Boundaries](#error-boundaries)
+- [Render Props and Higher-Order Components](#render-props-and-higher-order-components)
+- [Event Handling](#event-handling-and-arrow-functions)
+- [PropTypes](#proptypes)
+- [Tooling and Modern Setup](#tooling-create-react-app-and-modern-setup)
+- [React vs Angular and React Native](#react-vs-angular-and-react-native)
+- [Next.js](#nextjs)
 
 ---
 
@@ -147,3 +158,229 @@ Do not mix a state-controlled value and direct ref mutation on the same input. T
 - Redux is a state-management library; React-Redux is the official binding used to connect React components to a Redux store.
 - useSelector and useDispatch are React-Redux Hooks, not built-in React Hooks.
 - Reducers should remain pure. Side effects belong in middleware or other appropriate async logic.
+
+
+## React Fundamentals and Rendering
+
+### What is React?
+
+React is a JavaScript library for building user interfaces from reusable components. A component receives inputs (props), may manage state, and returns a description of the UI. React is commonly used for single-page applications, but it can also be used with server-rendering frameworks.
+
+### Why use React?
+
+- Component composition and reuse.
+- Declarative UI: describe what should appear for the current state.
+- One-way data flow through props.
+- Efficient UI updates through React's rendering and reconciliation.
+- A broad ecosystem for routing, data fetching, testing and state management.
+
+React primarily handles the UI layer; routing, server data, global state and build tooling are selected separately or supplied by a framework.
+
+### JSX
+
+JSX is a syntax extension that lets us write markup-like expressions in JavaScript. It is transformed by a build tool into JavaScript calls that create React elements. JSX is optional.
+
+```jsx
+const userName = 'Fayaz';
+
+function Greeting() {
+  return <h1 className="heading">Hello, {userName}</h1>;
+}
+```
+
+- Use `className` for CSS classes and `htmlFor` for label associations.
+- JavaScript expressions go inside braces.
+- A component must return one enclosing element or a Fragment.
+- JSX attributes use camelCase for most DOM event/property names.
+- JSX is not HTML text interpreted directly by the browser; tooling transforms it.
+
+### React elements vs components
+
+- **Element:** an immutable description of what React should render, usually created with JSX or `createElement`.
+- **Component:** a function or class that returns React elements.
+- **DOM node:** the actual browser object created/updated by the renderer.
+
+```jsx
+const element = <h1>Hello</h1>; // React element
+
+function Welcome({ name }) {   // Component
+  return <h1>Hello, {name}</h1>;
+}
+```
+
+### Virtual DOM, reconciliation and Fiber
+
+React elements describe the desired UI. During reconciliation, React compares the new element tree with the previous one and determines what work is needed. The renderer then commits necessary changes to the host environment, such as the browser DOM.
+
+- The virtual DOM is a useful description of React's in-memory UI tree; it is not a second browser DOM.
+- Keys and element types help React identify which children can be preserved, moved or replaced.
+- Fiber is React's internal architecture for representing and scheduling rendering work. It supports interruptible and prioritized rendering.
+- Avoid saying every update simply diffs two complete DOM trees or that Virtual DOM automatically makes every app faster.
+
+### Keys in lists
+
+Keys give siblings stable identities when rendering arrays. Use a stable unique ID from the data where possible.
+
+```jsx
+function UserList({ users }) {
+  return (
+    <ul>
+      {users.map(user => (
+        <li key={user.id}>{user.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Avoid array indexes as keys when items can be inserted, deleted or reordered. Keys are used by React and are not passed to the component as ordinary props.
+
+### createElement and cloneElement
+
+- `createElement(type, props, ...children)` creates a React element description.
+- `cloneElement(element, props, ...children)` creates a new element based on an existing one, with merged/replaced props and optionally new children.
+- Both return element descriptions; neither directly updates the DOM.
+- Prefer normal component composition when it is clearer than cloning children.
+
+## Components, Props and State
+
+### Function and class components
+
+Function components are the recommended default for new React code. They can use Hooks for state and other React features. Class components remain supported and are often encountered in legacy code and Error Boundary implementations.
+
+```jsx
+function Greeting({ name }) {
+  return <h2>Hello, {name}</h2>;
+}
+```
+
+### Props vs state
+
+| Props | State |
+|---|---|
+| Inputs supplied by a parent. | Data managed by a component or Hook. |
+| Read-only from the receiving component's perspective. | Updated using the setter or state update API. |
+| Used to configure/reuse components. | Used for data that changes over time and affects UI. |
+
+Do not mutate props or state directly. In function components, use the setter returned by useState. In class components, use setState.
+
+### Default prop values
+
+For function components, JavaScript default parameters are a straightforward option:
+
+```jsx
+function Greeting({ name = 'Guest' }) {
+  return <p>Hello, {name}</p>;
+}
+```
+
+Class components can use static defaultProps where appropriate. Avoid treating defaultProps as a required modern pattern for function components.
+
+### State updates in class components
+
+Class `setState` schedules an update and shallowly merges the supplied object into state. When the next state depends on the previous state, use the updater function:
+
+```jsx
+this.setState(prevState => ({
+  count: prevState.count + 1
+}));
+```
+
+State updates may be batched; do not assume the state variable changes immediately after calling setState. `replaceState` is not a public API on modern React components.
+
+### Pure components and render purity
+
+A pure component should render the same output for the same props, state and context, without side effects during render. `React.PureComponent` uses shallow comparison of props and state to skip some class-component updates. `React.memo` provides a similar memoization option for function components. These optimizations are not substitutes for correct state design.
+
+## Context and Prop Drilling
+
+Prop drilling means passing data through intermediate components that do not use it, just so a deeply nested component can receive it. Context lets a component read a value from the nearest matching provider without manually passing it through every level.
+
+```jsx
+import { createContext, useContext } from 'react';
+
+const ThemeContext = createContext('light');
+
+function Toolbar() {
+  const theme = useContext(ThemeContext);
+  return <button className={theme}>Save</button>;
+}
+
+function App() {
+  return (
+    <ThemeContext.Provider value="dark">
+      <Toolbar />
+    </ThemeContext.Provider>
+  );
+}
+```
+
+Context is useful for values shared across a subtree, such as theme or locale. It is not automatically a replacement for every state-management solution. A context consumer is the older render-prop API; useContext is the common function-component API.
+
+## Component Lifecycle
+
+Class component lifecycle is commonly grouped into mounting, updating and unmounting.
+
+| Phase | Important methods | Purpose |
+|---|---|---|
+| Mounting | constructor, render, componentDidMount | Initialize state, render and set up subscriptions or initial work. |
+| Updating | render, componentDidUpdate, shouldComponentUpdate | Render changes, compare previous values and perform post-update work. |
+| Unmounting | componentWillUnmount | Clean up subscriptions, timers and listeners. |
+
+Important points:
+- `render` should be pure; do not fetch data or mutate external state inside it.
+- `componentDidMount` is commonly used for subscriptions or initial client-side work.
+- `componentDidUpdate(prevProps, prevState)` runs after an update; compare previous and current values to avoid loops.
+- `componentWillUnmount` cleans up resources created by the component.
+- `componentWillMount`, `componentWillReceiveProps` and `componentWillUpdate` are legacy/unsafe lifecycle methods. Avoid them in new code.
+- Function components typically express lifecycle-like synchronization with Hooks such as useEffect, including cleanup functions.
+
+## Error Boundaries
+
+Error Boundaries catch errors thrown while rendering descendant components and show a fallback UI. They are commonly implemented with class components using `static getDerivedStateFromError` and optionally `componentDidCatch`.
+
+They do not catch errors in event handlers, most asynchronous callbacks, server-rendering, or errors thrown by the boundary itself. Handle those through normal error handling.
+
+## Render Props and Higher-Order Components
+
+- **Render prop:** a prop whose value is a function that returns UI, allowing a component to share behaviour while the caller controls rendering.
+- **Higher-order component (HOC):** a function that takes a component and returns an enhanced component.
+- Both are reusable composition patterns. Hooks often provide a simpler alternative for sharing stateful logic in modern function components.
+
+## Event Handling and Arrow Functions
+
+React event handlers are passed as functions, not called during render.
+
+```jsx
+function SaveButton() {
+  function handleSave(event) {
+    console.log('Saved', event.type);
+  }
+
+  return <button onClick={handleSave}>Save</button>;
+}
+```
+
+In class components, regular methods do not automatically bind `this`. Common approaches include binding in the constructor or using a class-field arrow function. Inline arrow callbacks are also valid, but avoid unnecessary work in hot render paths.
+
+## PropTypes
+
+PropTypes is a runtime prop validation library historically used with React. It can warn about invalid prop types during development. TypeScript provides compile-time type checking and is commonly used in larger applications; PropTypes can still be useful in JavaScript projects.
+
+## Tooling: Create React App and Modern Setup
+
+Create React App (CRA) was a popular starter tool, but it is deprecated for new applications. For new projects, follow the current React documentation's recommendations, commonly using a framework or a modern build tool such as Vite. Older snippets using `ReactDOM.render` are legacy; modern client entry points use `createRoot` from `react-dom/client`.
+
+## React vs Angular and React Native
+
+| React (web) | Angular | React Native |
+|---|---|---|
+| JavaScript UI library. | Full web application framework. | Framework for native mobile UI using React concepts. |
+| Uses React DOM to render browser elements. | Provides an integrated framework including routing and dependency injection. | Renders native platform components rather than browser DOM elements. |
+| Commonly uses one-way data flow. | Supports its own template and binding model. | Uses JSX, components, props, state and platform APIs. |
+
+React Native is not simply React running inside a mobile browser. React web components and React Native components target different rendering environments.
+
+## Next.js
+
+Next.js is a React framework that provides routing, server rendering, static generation, server/client component patterns, data-fetching conventions and production build features. It is not the same thing as React itself; it builds on React and supplies application-level structure.
