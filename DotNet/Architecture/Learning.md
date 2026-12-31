@@ -1,0 +1,153 @@
+# .NET Application Architecture Learning Notes
+
+Study notes for Clean Architecture, layered applications, repositories, DTOs, CQRS, Unit of Work, monoliths and microservices.
+
+## Table of Contents
+
+- [Clean Architecture](#clean-architecture)
+- [Layered Architecture](#layered-architecture)
+- [Repository Pattern](#repository-pattern)
+- [Entities and DTOs](#entities-and-dtos)
+- [CQRS](#cqrs)
+- [Unit of Work](#unit-of-work)
+- [Monolith vs Microservices](#monolith-vs-microservices)
+- [Environment Configuration](#environment-configuration)
+- [Object Mapping](#object-mapping)
+- [Design Trade-offs](#design-trade-offs)
+
+## Clean Architecture
+
+Clean Architecture aims to keep core business rules independent from frameworks, databases, UI and external services.
+
+A common separation is:
+
+| Layer | Responsibility |
+|---|---|
+| Domain | Enterprise entities, value objects, domain rules and domain events. |
+| Application | Use cases, application interfaces, orchestration and validation. |
+| Infrastructure | Implementations for databases, file systems, messaging and external services. |
+| Presentation | HTTP endpoints, controllers, request/response models and UI concerns. |
+
+### Dependency direction
+
+The key rule is that dependencies point inward toward stable policies:
+
+- Domain should not depend on Application, Infrastructure or Presentation.
+- Application depends on Domain and defines abstractions required by use cases.
+- Infrastructure implements interfaces declared by Application/Domain.
+- Presentation invokes Application use cases.
+- The composition root (usually the API host) references Infrastructure to register implementations, but core business code should not depend on Infrastructure.
+
+### Example dependency flow
+
+An API request reaches a controller, the controller calls an application use case, the use case uses a repository abstraction, and the Infrastructure project provides the concrete repository that talks to the database.
+
+Clean Architecture is a set of architectural principles, not a mandatory folder structure. Keep boundaries proportional to the size and complexity of the system.
+
+## Layered Architecture
+
+A traditional layered application commonly has:
+
+1. Presentation layer: UI, controllers, endpoints.
+2. Business/application layer: use cases, business rules and workflows.
+3. Data-access layer: repositories, ORM and SQL operations.
+
+Separate layers by responsibility and dependency direction. Avoid circular dependencies and avoid moving code into a new project only to create a project boundary without a real design benefit.
+
+## Repository Pattern
+
+A Repository provides a collection-like abstraction for retrieving and persisting domain objects. It can keep application/domain logic independent from the details of a data source.
+
+~~~csharp
+public interface IEmployeeRepository
+{
+    Task<Employee?> GetByIdAsync(int id, CancellationToken token);
+    Task AddAsync(Employee employee, CancellationToken token);
+}
+~~~
+
+The application layer depends on the abstraction. An Infrastructure implementation can use EF Core, Dapper or another persistence mechanism.
+
+### When to use it
+
+A repository can help when it represents meaningful domain queries, creates a persistence boundary or makes external data sources replaceable. Avoid adding a generic repository automatically over EF Core if it only duplicates DbSet, LINQ and SaveChanges without improving the design.
+
+## Entities and DTOs
+
+| Entity | DTO |
+|---|---|
+| Models domain or persistence identity and behaviour. | Models data crossing an application/API boundary. |
+| May include navigation properties and internal state. | Contains only fields needed by a particular request/response. |
+| Usually not a public API contract. | Can evolve independently as the API contract. |
+
+DTOs help prevent over-posting, hide sensitive/internal fields and avoid serializing complex persistence navigation graphs. Validate DTO input and map it to domain operations; do not trust a DTO merely because it is a separate class.
+
+## CQRS
+
+Command Query Responsibility Segregation separates operations that change state from operations that read state.
+
+- **Command:** expresses an intention to change state, such as CreateOrder or ApproveLeave.
+- **Query:** retrieves data without changing state, such as GetOrderDetails or GetTeamStatus.
+
+CQRS can be lightweight inside one application; it does not require separate databases or microservices. Separate read/write models only when the complexity or scaling needs justify it.
+
+## Unit of Work
+
+Unit of Work coordinates changes made during one business operation and commits them as a single unit.
+
+EF Core DbContext already tracks changes and SaveChanges/SaveChangesAsync persists them together. DbContext therefore provides Unit-of-Work-like behaviour and repository-like access through DbSet. A custom Unit of Work abstraction is useful only when it adds a meaningful application boundary or transaction coordination.
+
+Use an explicit database transaction when a business operation spans multiple SaveChanges calls or needs a defined transactional boundary. Do not assume a single SaveChanges call always covers independent databases or external services.
+
+## Monolith vs Microservices
+
+| Modular monolith | Microservices |
+|---|---|
+| One deployable application divided into internal modules. | Multiple independently deployed services aligned to business capabilities. |
+| In-process calls are simpler. | Network calls, retries and distributed failures must be handled. |
+| Often simpler for a small/medium team. | Can enable independent scaling and release ownership. |
+| Shared deployment and process lifecycle. | Each service owns its deployment and data boundary. |
+
+Microservices introduce operational costs: service discovery, observability, authentication between services, versioning, distributed tracing, eventual consistency, resilience, deployment automation and data ownership. Start with clear module boundaries; split services when independent ownership/scaling/deployment is worth that cost.
+
+## Environment Configuration
+
+Use configuration providers appropriate to the environment:
+- appsettings.json for non-secret defaults.
+- appsettings.Development.json / appsettings.Production.json for environment-specific overrides.
+- Environment variables and command-line configuration for deployment overrides.
+- Managed secret stores such as Azure Key Vault for production secrets.
+
+Do not commit passwords, signing keys or connection-string credentials. Use ASPNETCORE_ENVIRONMENT / DOTNET_ENVIRONMENT deliberately and validate required configuration at startup.
+
+## Object Mapping
+
+Object mappers such as AutoMapper can reduce repetitive property-copying between entities and DTOs.
+
+**Benefits:** less boilerplate for straightforward mappings and centralized mapping configuration.
+
+**Trade-offs:** configuration can hide transformations, mapping failures may be harder to debug, and implicit mapping can obscure performance or query behaviour.
+
+For EF Core read endpoints, project directly into DTOs with Select when practical. This can select only required columns instead of materializing a full entity graph and mapping it afterward.
+
+~~~csharp
+var results = await db.Employees
+    .AsNoTracking()
+    .Where(employee => employee.IsActive)
+    .Select(employee => new EmployeeDto
+    {
+        Id = employee.Id,
+        Name = employee.Name
+    })
+    .ToListAsync(cancellationToken);
+~~~
+
+## Design Trade-offs
+
+- Prefer the simplest architecture that meets current requirements.
+- Keep domain/application logic independent from infrastructure concerns.
+- Design API DTOs deliberately; do not expose database entities automatically.
+- Separate read and write models only when there is a clear CQRS benefit.
+- Use transactions for atomic database work; use an outbox/saga-style approach for workflows spanning independent systems.
+- Design microservices around business capabilities and data ownership, not merely technical layers.
+
