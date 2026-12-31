@@ -337,3 +337,67 @@ The same element can also match multiple CSS rules. The cascade determines which
 8. **Can multiple elements share a class?** Yes.
 9. **Should an ID be reused across elements?** No; IDs should be unique within a document.
 10. **How do you apply multiple declarations?** Put them in one declaration block and separate them with semicolons.
+
+
+## CSS Preprocessors: Sass
+
+Sass is a CSS preprocessor that adds features such as variables, nesting, mixins and functions. Sass source is compiled into ordinary CSS that browsers can understand.
+
+### Variables
+
+Variables store reusable values such as colours, spacing and font sizes.
+
+```scss
+$primary-color: #2563eb;
+$spacing: 16px;
+
+.button {
+  color: white;
+  background: $primary-color;
+  padding: $spacing;
+}
+```
+
+### Nesting
+
+Nesting groups related selectors. Keep nesting shallow so generated selectors remain easy to understand and do not become overly specific.
+
+```scss
+.card {
+  padding: 16px;
+
+  .title {
+    font-weight: 700;
+  }
+
+  &:hover {
+    box-shadow: 0 2px 8px #0002;
+  }
+}
+```
+
+The `&` refers to the parent selector.
+
+### Mixins
+
+Mixins package reusable style declarations and can accept parameters.
+
+```scss
+@mixin flex-center($gap: 8px) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $gap;
+}
+
+.toolbar {
+  @include flex-center(12px);
+}
+```
+
+### Sass vs CSS
+
+- CSS is understood directly by browsers; Sass must be compiled to CSS.
+- Sass adds authoring features such as variables, mixins and nesting.
+- Sass does not replace CSS; the browser ultimately receives CSS.
+- Modern CSS also supports native custom properties and nesting in current browsers, so use Sass where its build-time features add value.
