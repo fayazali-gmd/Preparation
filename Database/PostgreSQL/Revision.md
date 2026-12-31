@@ -73,3 +73,12 @@
 - Soft delete uses deleted_at/is_deleted; partial unique indexes can enforce uniqueness among active rows.
 - Job queues can claim work with FOR UPDATE SKIP LOCKED.
 - Idempotency keys should be protected by UNIQUE constraints.
+## Extra Interview Reminders
+
+- PostgreSQL uses WAL; physical replication streams WAL, while logical replication uses publications and subscriptions.
+- Monitor replication with `pg_stat_replication` (primary) and `pg_stat_wal_receiver` (standby).
+- Partition strategies: RANGE, LIST and HASH; partition pruning skips irrelevant partitions.
+- MySQL `AUTO_INCREMENT` → PostgreSQL IDENTITY; MySQL `ON DUPLICATE KEY` → PostgreSQL `ON CONFLICT`.
+- MySQL `LAST_INSERT_ID()` → PostgreSQL `RETURNING`.
+- MySQL `GROUP_CONCAT` → PostgreSQL `string_agg`; `IFNULL` → `COALESCE`.
+- PostgreSQL has no InnoDB/MyISAM engine selection and no MySQL `DELIMITER` command.
