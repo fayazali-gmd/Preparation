@@ -4,6 +4,8 @@ Practical CSS notes collected from layout, debugging and visual-effect cheat she
 
 ## Table of Contents
 
+- [Basic CSS](#basic-css)
+
 - [Layout Debugging](#layout-debugging)
 - [Centering with CSS Grid](#centering-with-css-grid)
 - [Background Blur with backdrop-filter](#background-blur-with-backdrop-filter)
@@ -175,3 +177,167 @@ See [MDN: filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Pro
 - [MDN: place-items](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/place-items)
 - [MDN: backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter)
 - [MDN: filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/filter)
+
+
+## Basic CSS
+
+### Table of Contents
+
+- [What is CSS?](#what-is-css)
+- [Purpose of CSS](#purpose-of-css)
+- [Ways to apply CSS](#ways-to-apply-css)
+- [CSS rule syntax](#css-rule-syntax)
+- [Applying multiple declarations](#applying-multiple-declarations)
+- [Class selector vs ID selector](#class-selector-vs-id-selector)
+
+### What is CSS?
+
+**CSS (Cascading Style Sheets)** is a stylesheet language used to describe how HTML elements should look on a webpage. It controls presentation such as colours, fonts, spacing and layout.
+
+- **HTML** defines the structure and content.
+- **CSS** controls presentation.
+- **JavaScript** adds behaviour and interactivity.
+
+### Purpose of CSS
+
+CSS separates presentation from document structure and gives developers control over the visual appearance of web pages.
+
+Common responsibilities include:
+- Colours, backgrounds and borders.
+- Typography and text formatting.
+- Spacing, sizing and alignment.
+- Page layout and responsive presentation.
+
+### Ways to apply CSS
+
+CSS can be applied in three common ways.
+
+#### 1. Inline CSS
+
+Styles are written directly on an HTML element using its `style` attribute.
+
+```html
+<p style="color: red; font-size: 16px;">Inline styled text</p>
+```
+
+Use sparingly: inline styles are difficult to reuse and maintain, and have high author-origin specificity compared with normal stylesheet rules.
+
+#### 2. Internal CSS
+
+Styles are written inside a `<style>` element, usually in the document's `<head>`.
+
+```html
+<head>
+  <style>
+    p {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <p>Styled by an internal stylesheet</p>
+</body>
+```
+
+An internal stylesheet applies to that HTML document.
+
+#### 3. External CSS
+
+Styles are stored in a separate `.css` file and linked using a `<link>` element.
+
+**index.html**
+```html
+<head>
+  <link rel="stylesheet" href="styles.css">
+</head>
+```
+
+**styles.css**
+```css
+p {
+  color: green;
+}
+```
+
+External stylesheets can be reused across multiple HTML documents and are generally preferred for maintainable applications.
+
+The PDF shows `rel="stylesheet"` and `type="text/css"`. The `rel` attribute identifies the relationship between the current document and the linked resource. For a CSS stylesheet, use `rel="stylesheet"`. In modern HTML, `type="text/css"` is optional because CSS is the default stylesheet language.
+
+### CSS rule syntax
+
+A CSS rule consists of a **selector** and a **declaration block**.
+
+```css
+p {
+  color: blue;
+  font-size: 16px;
+}
+```
+
+- **Selector (`p`)**: identifies the HTML elements to style.
+- **Declaration block (`{ ... }`)**: contains one or more declarations.
+- **Property (`color`)**: identifies what aspect to change.
+- **Value (`blue`)**: specifies the setting for the property.
+- **Semicolon (`;`)**: separates declarations.
+
+### Applying multiple declarations
+
+Multiple CSS declarations can be applied to one element by placing them in the same rule and separating each declaration with a semicolon.
+
+```css
+.card {
+  color: #222;
+  background-color: #f5f5f5;
+  padding: 16px;
+  border: 1px solid #ddd;
+}
+```
+
+The same element can also match multiple CSS rules. The cascade determines which declarations win based on origin, importance, cascade layer, specificity and source order.
+
+### Class selector vs ID selector
+
+| Class selector | ID selector |
+|---|---|
+| Starts with a dot, for example `.card`. | Starts with a hash, for example `#main`. |
+| Can be reused on multiple elements. | An ID value should be unique within the document. |
+| An element can have multiple classes. | An element should have only one ID value. |
+| Class selectors have lower specificity than ID selectors. | ID selectors have higher specificity than class selectors. |
+
+```html
+<div id="main" class="card highlighted">Content</div>
+<div class="card">Another card</div>
+```
+
+```css
+.card {
+  padding: 12px;
+}
+
+.highlighted {
+  background: lightyellow;
+}
+
+#main {
+  border: 1px solid black;
+}
+```
+
+**Practical guidance:** Prefer classes for reusable styling. Use IDs for unique document identification, fragment targets or JavaScript hooks when appropriate; avoid relying on IDs for routine styling because their high specificity makes overrides harder.
+
+### Interview quick checks
+
+1. **What does CSS stand for?** Cascading Style Sheets.
+2. **What is the purpose of CSS?** To control the presentation of HTML documents.
+3. **How many common ways can CSS be applied?** Inline, internal and external.
+4. **What does the `rel` attribute do in a stylesheet link?** It declares the relationship as a stylesheet.
+5. **What are the two main parts of a CSS rule?** A selector and a declaration block.
+6. **How do you write a class selector?** With a dot followed by the class name.
+7. **How do you write an ID selector?** With a hash followed by the ID name.
+8. **Can multiple elements share a class?** Yes.
+9. **Should an ID be reused across elements?** No; IDs should be unique within a document.
+10. **How do you apply multiple declarations?** Put them in one declaration block and separate them with semicolons.
+
+### Source coverage
+
+This section is based on the uploaded *CSS Interview Questions* PDF, page 2 (Basic CSS questions 1–9) and page 3 (question 10). Explanations have been clarified where the PDF uses older or simplified wording.
