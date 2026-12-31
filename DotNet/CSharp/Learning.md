@@ -515,3 +515,11 @@ Console.WriteLine(number); // 20
 
 ref passes a variable by reference and allows the method to read and modify it. The caller must initialize it before the call. out also passes by reference, but the method must assign it before returning normally. in passes a readonly reference.
 
+
+## DRY Principle
+
+**DRY** means **Don't Repeat Yourself**. Keep each piece of business logic or knowledge in one clear, reusable place rather than copying the same logic into multiple methods or classes.
+
+For example, if email validation is needed by both profile updates and confirmation-email workflows, put the validation rule in one reusable validator and call it from both workflows. A rule change then has one implementation to update.
+
+Avoid over-abstraction: two similar-looking code blocks are not always the same business rule. Extract shared logic when it represents the same responsibility and is likely to evolve together.
