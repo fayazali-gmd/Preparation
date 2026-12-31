@@ -306,3 +306,53 @@ FETCH NEXT 1 ROW ONLY;
 **Logic:** DISTINCT removes duplicate salary values. DESC sorts the unique salaries highest first. OFFSET skips N-1 values and FETCH returns the next one.
 
 **Note:** Validate that `@N >= 1`; no row is returned when fewer than N distinct non-NULL salaries exist. Replace `dbo.EMT` with your actual table name.
+
+
+## 17. Get the latest record for each employee
+
+```sql
+WITH RankedEmployees AS
+(
+    SELECT
+        Id,
+        EmpId,
+        EmpName,
+        CreatedDate,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY EmpId
+            ORDER BY CreatedDate DESC, Id DESC
+        ) AS RowNum
+    FROM dbo.Employee
+)
+SELECT Id, EmpId, EmpName, CreatedDate
+FROM RankedEmployees
+WHERE RowNum = 1;
+```
+
+**Logic:** Rank rows separately for each EmpId, newest first, and return only the first row. Id DESC breaks ties when CreatedDate values match.
+
+## 18. Get all customers with their order counts
+
+```sql
+SELECT
+    c.CustomerId,
+    c.CustomerName,
+    COUNT(o.OrderId) AS OrderCount
+FROM dbo.Customers AS c
+LEFT JOIN dbo.Orders AS o
+    ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.CustomerName
+ORDER BY c.CustomerId;
+```
+
+**Example output:**
+
+```text
+CustomerId  CustomerName  OrderCount
+1           Asha          2
+2           Ravi          0
+3           Sara          1
+```
+
+**Logic:** LEFT JOIN keeps customers with no orders. COUNT(o.OrderId) returns zero for those customers because NULL order IDs are not counted.
