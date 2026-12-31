@@ -139,3 +139,56 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20;
 ```
 Logic: continue after the last (created_at, id) pair. The comparison direction must match the sort direction.
+## 13. Create a range-partitioned audit table
+
+```sql
+CREATE TABLE audit_log (
+    event_id bigint GENERATED ALWAYS AS IDENTITY,
+    created_at timestamptz NOT NULL,
+    payload jsonb
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE audit_log_2026_12
+PARTITION OF audit_log
+FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+INSERT INTO audit_log (created_at, payload)
+VALUES (now(), '{"action":"login"}'::jsonb);
+```
+
+**Logic:** PostgreSQL routes inserted rows to the matching range partition. Queries filtering on created_at can benefit from partition pruning.
+
+## 14. Search text with PostgreSQL full-text search
+
+```sql
+CREATE TABLE articles (
+    article_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title text NOT NULL,
+    body text NOT NULL
+);
+
+CREATE INDEX idx_articles_fts
+ON articles USING GIN (
+    to_tsvector('english', title || ' ' || body)
+);
+
+SELECT article_id, title
+FROM articles
+WHERE to_tsvector('english', title || ' ' || body)
+      @@ websearch_to_tsquery('english', 'database performance');
+```
+
+**Logic:** to_tsvector converts text into searchable lexemes; websearch_to_tsquery parses a user-style search expression; GIN speeds matching.
+
+## 15. Inspect an execution plan
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, amount
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+**Logic:** EXPLAIN ANALYZE executes the query and reports actual row counts and timing; BUFFERS shows cache/disk buffer activity. Use caution with data-modifying statements because ANALYZE executes them.
