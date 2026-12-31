@@ -12,6 +12,11 @@ Quick revision of C# fundamentals, OOP, SOLID and design patterns.
 - [Design Patterns](#design-patterns)
 - [Interview Questions](#interview-questions)
 
+- [Value vs Reference Types](#value-vs-reference-types)
+- [Strings, Boxing and Generics](#strings-boxing-and-generics)
+- [ref / out / in](#ref--out--in)
+- [GC and Resource Cleanup](#gc-and-resource-cleanup)
+- [Latest Language Version](#latest-language-version)
 ---
 
 ## C# Fundamentals
@@ -154,3 +159,45 @@ Dependency Injection is a design technique, not an original Gang of Four pattern
 15. **Is Dependency Injection a Gang of Four design pattern?**  
     No. It is a design technique/pattern for providing dependencies.
 
+
+
+## Value vs Reference Types
+
+| Value type | Reference type |
+|---|---|
+| Assignment copies the value. | Assignment copies the reference. |
+| Examples: int, enum, struct. | Examples: class, string, array, delegate. |
+
+**Memory note:** Value types are not always on the stack. They can be fields inside heap objects or elements inside arrays. Type category is about value/copy semantics, not a fixed memory location.
+
+## Strings, Boxing and Generics
+
+- string is immutable; repeated loop concatenation can allocate intermediate strings.
+- StringBuilder is useful for many incremental appends; benchmark instead of assuming it is always better.
+- Boxing wraps a value type in an object/interface and can allocate. Unboxing extracts the boxed value.
+- Generic collections preserve type safety and avoid many boxing/casting costs of non-generic collections.
+
+## ref / out / in
+
+- ref: caller initializes; method can read/write.
+- out: method must assign before normal return.
+- in: readonly reference parameter; use for large structs only when measured.
+
+## IEnumerable / ICollection / IQueryable
+
+- IEnumerable<T>: enumeration contract.
+- ICollection<T>: adds Count and collection mutation operations.
+- IQueryable<T>: expression tree plus provider; translation and execution depend on the provider.
+- A query typically executes when enumerated or materialized. AsEnumerable changes subsequent operators to LINQ-to-Objects but does not itself materialize.
+
+## GC and Resource Cleanup
+
+Gen 0 = new/short-lived objects; Gen 1 = buffer; Gen 2 = long-lived objects and full managed-generation collection; LOH is collected with Gen 2. Dispose/using performs deterministic cleanup. Finalizers are nondeterministic fallback; prefer SafeHandle for native handles. Use await using for IAsyncDisposable.
+
+## Copy Semantics and Accessibility
+
+MemberwiseClone is shallow; a deep copy explicitly copies the object graph. protected internal means same assembly OR derived type in another assembly. private protected means derived type in the same assembly.
+
+## Latest Language Version
+
+As of Dec 31, 2026, C# 15 is the default for .NET 11 (net11.0); C# 14 is the default for .NET 10 (net10.0). .NET 11 is STS; .NET 10 is LTS. The target framework determines the default language version.
