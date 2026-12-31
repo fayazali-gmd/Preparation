@@ -253,3 +253,24 @@ A deferred query can execute again each time it is enumerated. If the source cha
 - Be aware of deferred execution and repeated enumeration.
 - With EF Core, compose filtering and projection while the query is IQueryable<T>; materialize when results are needed in application memory.
 - Do not assume every .NET method can be translated by every query provider.
+
+
+## Nth Highest Salary with LINQ
+
+To find the employees who share the Nth highest **distinct** salary, group employees by salary, sort the groups descending, skip the first N-1 groups and flatten the selected group.
+
+```csharp
+var employeesAtRank = employees
+    .GroupBy(employee => employee.Salary)
+    .OrderByDescending(group => group.Key)
+    .Skip(n - 1)
+    .Take(1)
+    .SelectMany(group => group)
+    .ToList();
+```
+
+- GroupBy makes equal salaries one group.
+- OrderByDescending ranks distinct salary values from highest to lowest.
+- Skip(n - 1) selects the Nth salary group.
+- SelectMany returns all employees in that group, including ties.
+- Validate that n is greater than zero and that the requested rank exists before relying on the result.
