@@ -187,3 +187,18 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 **SSR vs SSG:** SSR generates HTML per request; SSG generates HTML at build time.
 
 **Hydration tip:** Keep the initial server and client output consistent; avoid browser-only or time-dependent values during the initial render.
+
+
+## useMemo vs useCallback
+
+- **useMemo:** Caches the result of a calculation.
+- **useCallback:** Caches a function reference.
+- Both depend on a dependency array and are performance optimizations.
+- Use them when they prevent meaningful recalculation or unnecessary child renders—not automatically everywhere.
+
+## Fetch vs Axios
+
+- **Fetch:** Built into browsers; check `response.ok`; parse JSON with `response.json()`.
+- **Axios:** External library; response body is in `response.data`; non-2xx responses reject by default.
+- **Interceptors:** Built into Axios; Fetch requires a custom wrapper for similar behaviour.
+- **Cancellation:** Both support AbortController.
