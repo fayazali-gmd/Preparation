@@ -15,6 +15,7 @@ Topic-wise notes for ASP.NET Core concepts, dependency injection and application
 | [Controllers and Minimal APIs](#controllers-and-minimal-apis) | Attribute routing, endpoints and minimal APIs. |
 | [Configuration and Logging](#configuration-and-logging) | Configuration providers and ILogger. |
 | [Dependency Injection Patterns](#dependency-injection-patterns) | Constructor and action-parameter injection. |
+| [ASP.NET Core Interview Topics from the 2019 Guide](#aspnet-core-interview-topics-from-the-2019-guide) | Pipeline, routing, sessions, Razor, binding, validation, security, filters, testing and hosting. |
 
 ---
 
@@ -365,3 +366,330 @@ For a dependency used by only one MVC action, ASP.NET Core supports [FromService
 Prefer constructor injection for required dependencies used across a class. Action-parameter injection can be useful for an occasional dependency.
 
 **Correction:** Do not assume the built-in DI container automatically performs arbitrary property injection on every class. Use supported framework injection points or constructor injection rather than relying on a public property being populated automatically.
+
+## ASP.NET Core Interview Topics from the 2019 Guide
+
+The supplied PDF is a **2019 edition** whose introduction says it covers ASP.NET Core 1.0 through 3.0. The uploaded 17-page file contains the book's front matter and a topic index, rather than the full answer chapters. The sections below turn that index into current, independently written study notes.
+
+### Version and support awareness
+
+As of **December 31, 2026**:
+- **.NET 11** is the current Standard Term Support (STS) release.
+- **.NET 10** is the current Long Term Support (LTS) release.
+- **.NET 8** reached end of support on November 10, 2026. It may continue to run, but it no longer receives Microsoft security and servicing updates.
+
+For new production work, target a supported runtime such as .NET 10 LTS or .NET 11 STS according to the application's support and upgrade policy. For an existing .NET 8 application, plan and test an upgrade rather than changing TargetFramework without compatibility checks.
+
+### Middleware details and request flow
+
+Middleware components are invoked in registration order on the request path and unwind in reverse order on the response path.
+
+| API | Behaviour |
+|---|---|
+| Use | Runs logic and can call the next middleware. |
+| Run | Adds terminal middleware; it does not call the next component. |
+| Map | Branches the pipeline based on a path prefix. |
+| MapWhen | Branches when a supplied predicate is true. |
+| UseWhen | Conditionally creates a branch that rejoins the main pipeline when its branch completes normally. |
+
+Example custom middleware:
+
+```csharp
+app.Use(async (context, next) =>
+{
+    var started = Stopwatch.GetTimestamp();
+
+    await next();
+
+    var elapsed = Stopwatch.GetElapsedTime(started);
+    app.Logger.LogInformation(
+        "Request {Path} completed in {ElapsedMs} ms",
+        context.Request.Path,
+        elapsed.TotalMilliseconds);
+});
+```
+
+A typical API pipeline might be:
+
+```csharp
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+app.UseCors("FrontendPolicy");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+```
+
+The exact order depends on the features used:
+- Exception handling should be early enough to catch failures downstream.
+- Static file middleware can serve a file and short-circuit the rest of the pipeline.
+- CORS generally runs after routing and before authorization/endpoints when endpoint routing is used.
+- Authentication must establish the user before authorization evaluates policies.
+- Session middleware must be placed before the endpoints that read session state.
+- Antiforgery middleware is required for applicable endpoint types; MVC and Razor Pages also have built-in antiforgery filters.
+
+Do not memorize one order as universal. Read the middleware requirements for the features enabled by the application.
+
+### Routing and endpoint routing
+
+Routing maps an incoming URL and HTTP method to an endpoint.
+
+- **Conventional routing** uses route patterns configured centrally, often for MVC controllers.
+- **Attribute routing** uses attributes on controllers/actions, such as [Route], [HttpGet] and [HttpPost].
+- **Endpoint routing** separates route matching from endpoint execution. UseRouting selects an endpoint; endpoint execution occurs later.
+- Conventional and attribute routes can coexist where the application and endpoint conventions support them.
+- Route constraints disambiguate routes and validate route shape (for example, int or guid); they should not replace business/input validation.
+
+```csharp
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapGet("/health", () => Results.Ok("Healthy"));
+```
+
+Area routes are useful for grouping large MVC applications into feature areas such as Admin or Billing. Area controllers commonly use [Area("Admin")], and route/link generation must include the area value.
+
+### Static files, compression and Swagger/OpenAPI
+
+- Static files are usually stored under the configured web root, commonly wwwroot. UseStaticFiles serves eligible files from that location.
+- Static file middleware does not automatically apply every API authentication or authorization policy to files it serves. Protect sensitive files with an appropriate authenticated endpoint or secure storage design.
+- Response compression middleware can compress eligible responses when clients advertise support; configure it deliberately and consider HTTPS compression risks for secrets mixed with attacker-controlled input.
+- OpenAPI describes API operations, schemas and responses. Swagger UI is a browser interface that can display and try operations from an OpenAPI document. Do not expose an unprotected production API explorer unless intended.
+
+### Session and application state
+
+Session is a cache-backed, ephemeral store for small user-specific values across HTTP requests. The browser receives a session-ID cookie; the actual data is held by the server-side session store.
+
+```csharp
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = ".MyApp.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+});
+
+var app = builder.Build();
+
+app.UseRouting();
+app.UseSession();
+app.MapControllers();
+```
+
+- A distributed cache implementation is required. Distributed memory cache is suitable for a single process but is not shared between multiple app instances.
+- For a server farm, use a shared distributed cache and configure Data Protection keys consistently where applicable.
+- Session data is considered ephemeral. Do not store critical business records or durable user data only in session.
+- Session is non-locking; concurrent requests that modify the same session can overwrite each other's changes.
+- Session is not a general state mechanism for SignalR hub connections.
+
+Other state mechanisms include query strings, cookies, TempData, cache, database storage and client-side state. Choose based on sensitivity, size, lifetime and whether the data must be durable.
+
+### Environments and configuration files
+
+- appsettings.json contains baseline application settings.
+- appsettings.{Environment}.json provides environment-specific overrides.
+- Environment variables and command-line arguments can override earlier configuration providers.
+- launchSettings.json is primarily local development tooling configuration; it is not a production deployment configuration file.
+- ASPNETCORE_ENVIRONMENT commonly controls the hosting environment name.
+- Environment names are commonly Development, Staging and Production, but applications can define others.
+- Keep credentials and production secrets out of source control. Use a secret manager, managed identity or an approved secret store.
+
+Use the options pattern to bind related settings to a typed class, validate configuration during startup and inject IOptions<T>, IOptionsSnapshot<T> or IOptionsMonitor<T> according to the required lifetime and reload behaviour.
+
+### Areas, Tag Helpers, Razor Pages and View Components
+
+#### Areas
+
+Areas partition large MVC applications into functional groups. They can have their own controllers and views. Route values and link generation should include the Area value to navigate to the correct area.
+
+#### Tag Helpers vs HTML Helpers
+
+| Tag Helpers | HTML Helpers |
+|---|---|
+| Use HTML-like elements and attributes in Razor. | Use C# method calls inside Razor expressions. |
+| Often easier for designers to read alongside HTML. | Familiar in older MVC/Razor code. |
+| Example: asp-for, asp-controller, asp-action. | Example: Html.TextBoxFor(), Html.ValidationMessageFor(). |
+
+Tag Helpers are enabled in Razor views with an @addTagHelper directive, commonly in _ViewImports.cshtml. Built-in helpers include form, input, label, validation, anchor and environment helpers.
+
+#### Razor Pages
+
+Razor Pages is a page-focused server-rendered UI model. A PageModel handles request logic for a Razor page. Handler methods commonly include OnGet, OnPost and asynchronous variants such as OnPostAsync. Route data and form values can be bound to properties with BindProperty; SupportsGet controls whether property binding is allowed for GET requests.
+
+#### Partial Views vs View Components
+
+- A **partial view** renders reusable markup and receives a model from the caller. It is not designed to own substantial request/business logic.
+- A **View Component** encapsulates rendering logic and can execute asynchronous work and use dependency injection. It is useful for reusable UI sections that need their own data-loading logic.
+- A View Component is not an MVC controller action and does not use model binding in the same way as an action.
+
+### Model binding and validation
+
+Model binding maps incoming request data to action parameters or model properties. Binding sources include route values, query strings, form fields, request body, headers and uploaded files.
+
+Common attributes:
+- [FromRoute]: route values.
+- [FromQuery]: query-string values.
+- [FromForm]: form fields.
+- [FromBody]: request body, commonly JSON.
+- [FromHeader]: request headers.
+- [FromServices]: a dependency resolved from DI for a controller/action parameter.
+
+For API endpoints, [ApiController] enables API-specific conventions, including inference of binding sources and automatic HTTP 400 responses for invalid model state. It requires attribute routing.
+
+```csharp
+public sealed record CreateProductRequest(
+    [Required] string Name,
+    [Range(0.01, 100000)] decimal Price);
+
+[ApiController]
+[Route("api/products")]
+public sealed class ProductsController : ControllerBase
+{
+    [HttpPost]
+    public IActionResult Create(CreateProductRequest request)
+    {
+        // With [ApiController], invalid model state is automatically rejected.
+        return CreatedAtAction(nameof(Get), new { id = 1 }, request);
+    }
+
+    [HttpGet("{id:int}")]
+    public IActionResult Get(int id) => Ok(new { id });
+}
+```
+
+Validation options include DataAnnotations, custom validation attributes, IValidatableObject, custom model validators and application/domain validation. Model validation does not replace business-rule checks or authorization.
+
+### Localization and globalization
+
+- **Globalization** makes an application handle different cultures, languages, date/number formats and calendars.
+- **Localization** supplies culture-specific UI text and resources.
+- Resource (.resx) files hold localized strings.
+- RequestLocalizationMiddleware determines the current request culture using configured providers such as query string, cookie or Accept-Language.
+- Use IStringLocalizer<T> to retrieve localized strings in application code.
+- Configure supported cultures and default culture explicitly; do not rely on the server's OS culture.
+
+### Exception handling and logging
+
+In Development, the Developer Exception Page provides detailed diagnostic information and should not be exposed publicly in Production.
+
+In Production, configure centralized exception handling and return safe error responses without exposing stack traces, connection strings or secrets.
+
+Modern ASP.NET Core supports IExceptionHandler for centralized exception handling. Register the handler with AddExceptionHandler<T>() and include UseExceptionHandler() in the pipeline.
+
+```csharp
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+var app = builder.Build();
+app.UseExceptionHandler();
+```
+
+The built-in logging abstraction is ILogger<T>. Common levels are Trace, Debug, Information, Warning, Error, Critical and None. Use structured log templates:
+
+```csharp
+logger.LogInformation(
+    "Order {OrderId} submitted by {UserId}",
+    orderId,
+    userId);
+```
+
+Avoid logging passwords, access tokens, personal data or sensitive request bodies. Log scopes can attach shared contextual properties to a group of log messages.
+
+### Filters
+
+Filters run at particular stages of the MVC action-invocation pipeline. They are different from middleware: middleware applies broadly to HTTP requests, while MVC filters run within MVC processing.
+
+| Filter type | Purpose |
+|---|---|
+| Authorization | Runs early to enforce authorization or short-circuit an MVC request. |
+| Resource | Runs around most of the remaining MVC pipeline; useful for caching or resource preparation. |
+| Action | Runs before/after an action method. |
+| Exception | Handles exceptions from MVC action invocation; it does not catch every exception from the entire middleware pipeline. |
+| Result | Runs before/after execution of an MVC action result. |
+
+Filter scopes can be global, controller or action level. Order can be influenced by the filter Order property and scope rules. Use async filter interfaces when asynchronous work is required.
+
+Dependency injection in custom filters can be achieved using service-based filter mechanisms such as ServiceFilter or TypeFilter, or by registering filters globally through MVC options. Do not rely on arbitrary constructor injection into a plain attribute instance created by reflection.
+
+### Security: authentication, authorization, HTTPS, CORS and CSRF
+
+- **Authentication** establishes who the caller is and creates a ClaimsPrincipal.
+- **Authorization** decides whether the authenticated principal may perform an action, often through roles, claims or policies.
+- **HTTPS redirection** redirects HTTP requests to HTTPS. HSTS tells browsers to use HTTPS for future requests to the host.
+- **CORS** controls whether browser JavaScript from another origin may read a response. Configure explicit trusted origins, methods and headers. Avoid AllowAnyOrigin together with AllowCredentials.
+- **CSRF/antiforgery** protects cookie-authenticated browser requests from forged cross-site submissions by requiring an antiforgery token or applicable framework protection.
+- **Identity** provides user/account management, password hashing, sign-in and related identity services. It is not the same thing as an external identity provider.
+- Windows Authentication support depends on the chosen hosting server and environment.
+- Keep authorization enforced by the API/server even when the frontend hides controls.
+
+Example CORS policy:
+
+```csharp
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+        policy.WithOrigins("https://app.example.com")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
+var app = builder.Build();
+app.UseRouting();
+app.UseCors("FrontendPolicy");
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+CORS is not an API authentication mechanism and does not stop non-browser clients from calling an endpoint.
+
+### Unit testing and integration testing
+
+- A **unit test** verifies a small unit of code in isolation, often replacing dependencies with fakes or mocks.
+- An **integration test** verifies collaboration between multiple components, such as routing, middleware, serialization, DI and a test database.
+- Common .NET test frameworks include xUnit, NUnit and MSTest.
+- Moq is a popular library for creating mock dependencies.
+- WebApplicationFactory<TEntryPoint> from Microsoft.AspNetCore.Mvc.Testing bootstraps the application with a test host and exposes an HttpClient for HTTP-level integration tests.
+- Keep test databases and external service dependencies isolated from production.
+
+### Deployment and hosting
+
+| Server/hosting option | Key point |
+|---|---|
+| Kestrel | Default, cross-platform ASP.NET Core HTTP server. |
+| IIS in-process | App runs inside the IIS worker process using the IIS HTTP Server; generally the preferred IIS hosting model. |
+| IIS out-of-process | IIS forwards requests to the app running on Kestrel. |
+| HTTP.sys | Windows-only server based on the HTTP Server API; useful for specific Windows features. |
+| Windows Service | Runs a Generic Host application under Windows Service Control Manager. |
+| Reverse proxy | Nginx, IIS or another proxy can terminate TLS, forward requests and provide edge-level features. |
+
+When behind a reverse proxy or load balancer, configure forwarded headers only from trusted proxies/networks so the app can correctly interpret the original scheme and client address. Do not trust arbitrary forwarded headers from the public internet.
+
+The ASP.NET Core Module (ANCM) integrates ASP.NET Core applications with IIS and supports in-process and out-of-process hosting.
+
+### Official documentation
+
+- [ASP.NET Core middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/)
+- [Session and app state](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state)
+- [ASP.NET Core Web APIs](https://learn.microsoft.com/en-us/aspnet/core/web-api/)
+- [Model binding](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/model-binding)
+- [Filters](https://learn.microsoft.com/en-us/aspnet/core/mvc/controllers/filters)
+- [Localization](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/localization)
+- [Error handling](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling)
+- [CORS](https://learn.microsoft.com/en-us/aspnet/core/security/cors)
+- [Antiforgery and CSRF](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery)
+- [Integration testing](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests)
+- [Web server implementations](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/)
+- [.NET release and support policy](https://learn.microsoft.com/en-us/dotnet/core/releases-and-support)
