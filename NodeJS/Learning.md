@@ -1700,3 +1700,25 @@ CPU-intensive work can be moved to mechanisms such as **worker threads** or sepa
 
 **Key takeaway:** Node.js is especially effective for I/O-heavy backend applications. Frameworks such as Express, npm packages and modules help organize and extend those applications; CPU-heavy work needs a different execution strategy.
 
+
+
+## Express Middleware: Request Logging
+
+Middleware is a function that can inspect or modify the request and response objects, end the response, or pass control to the next middleware using `next()`.
+
+A request-logging middleware can measure elapsed time with `Date.now()` and listen for the response `finish` event:
+
+```js
+const logMiddleware = (req, res, next) => {
+  const start = Date.now();
+
+  res.on("finish", () => {
+    const durationMs = Date.now() - start;
+    console.log(`${req.method} ${req.originalUrl} - ${durationMs} ms`);
+  });
+
+  next();
+};
+```
+
+Register it with `app.use(logMiddleware)` before route handlers so it observes those requests. `res.on("finish")` runs when the response has been handed off for sending. For aborted connections, consider also listening for the response `close` event and distinguishing whether the response finished.
