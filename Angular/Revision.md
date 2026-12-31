@@ -274,7 +274,7 @@ Use ViewChild and ElementRef only when direct DOM access is needed:
 | Topic | Quick recall |
 |---|---|
 | ViewEncapsulation | Emulated scopes styles; ShadowDom uses native Shadow DOM; None applies styles globally. |
-| Angular 22 change detection | OnPush is the default for new apps; Eager is the eager-check strategy; Default is deprecated. |
+| Angular 22 change detection | `ChangeDetectionStrategy.OnPush` is the default for new apps; `ChangeDetectionStrategy.Eager` is the eager-check strategy; `Default` is deprecated. |
 | Dynamic components | Use ViewContainerRef.createComponent(ComponentType). ComponentFactoryResolver is legacy; entryComponents are obsolete with Ivy. |
 | Structural directive shorthand | * expands to an ng-template wrapper; one * directive per host element. |
 | *ngIf vs hidden | *ngIf creates/removes the view; hidden keeps the element in the DOM. Prefer @if for new code. |
