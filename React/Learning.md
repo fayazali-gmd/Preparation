@@ -448,3 +448,63 @@ Usage:
 ```
 
 Web Components can be used with different frameworks because they are based on browser standards. They are useful for design systems and framework-independent UI, but data binding, event conventions and styling integration should be considered when adopting them.
+
+
+## useMemo vs useCallback
+
+Both Hooks cache something between renders while their dependencies remain unchanged.
+
+| Hook | Caches | Typical use |
+|---|---|---|
+| `useMemo` | A calculated value | Avoid repeating an expensive calculation. |
+| `useCallback` | A function reference | Keep a callback stable when passing it to a memoized child or using it as a dependency. |
+
+```jsx
+const filteredUsers = useMemo(
+  () => users.filter(user => user.active),
+  [users]
+);
+
+const handleSelect = useCallback(
+  (id) => setSelectedId(id),
+  []
+);
+```
+
+**Remember:** `useMemo` returns the cached result; `useCallback` returns the cached function. They are performance optimizations, not correctness requirements. Do not add them everywhere without a reason.
+
+## Fetch API vs Axios
+
+Both Fetch and Axios make HTTP requests from JavaScript. Fetch is built into modern browsers; Axios is a third-party HTTP client.
+
+| Feature | Fetch | Axios |
+|---|---|---|
+| Availability | Built into modern browsers. | Requires installing/importing Axios. |
+| JSON response | Call `response.json()`. | Response data is available as `response.data`. |
+| HTTP errors | A 404/500 does not reject automatically; check `response.ok`. | Rejects the promise for non-2xx status codes by default. |
+| Interceptors | No built-in interceptor API. | Supports request and response interceptors. |
+| Timeout | Use AbortController. | Supports timeout configuration and AbortController signals. |
+| Request/response transforms | Usually handled explicitly. | Provides convenient transforms and configuration. |
+
+**Fetch example:**
+
+```js
+const response = await fetch("/api/users");
+
+if (!response.ok) {
+  throw new Error(`HTTP error: ${response.status}`);
+}
+
+const users = await response.json();
+```
+
+**Axios example:**
+
+```js
+import axios from "axios";
+
+const response = await axios.get("/api/users");
+const users = response.data;
+```
+
+**Interview takeaway:** Fetch is sufficient for many simple requests and avoids an extra dependency. Axios is useful when an application benefits from interceptors, shared configuration and its convenient error/response handling. Both support asynchronous requests and cancellation.
