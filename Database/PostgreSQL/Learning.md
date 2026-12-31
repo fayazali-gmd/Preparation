@@ -302,3 +302,58 @@ FROM next_job n WHERE j.id = n.id
 RETURNING j.*;
 COMMIT;
 ```
+## 16. PostgreSQL vs MySQL: Interview Syntax Corrections
+
+The supplied interview sheet is titled PostgreSQL, but its examples use MySQL syntax. Do not copy these MySQL commands into PostgreSQL interviews or projects.
+
+| MySQL in the source sheet | PostgreSQL equivalent |
+|---|---|
+| `AUTO_INCREMENT` | `GENERATED ... AS IDENTITY` (or legacy SERIAL) |
+| `TINYINT(1)` for Boolean | `BOOLEAN` |
+| `UNSIGNED` integer | Use an appropriate integer type and CHECK constraint if needed |
+| `ON DUPLICATE KEY UPDATE` | `ON CONFLICT (...) DO UPDATE` |
+| `LAST_INSERT_ID()` | `INSERT ... RETURNING id` |
+| `GROUP_CONCAT(...)` | `string_agg(..., delimiter ORDER BY ...)` |
+| `IFNULL(a,b)` | `COALESCE(a,b)` |
+| `DATE_ADD(date, INTERVAL ...)` | Date/time plus an INTERVAL, e.g. `date + INTERVAL '7 days'` |
+| `DATE_FORMAT` | `to_char(timestamp, format)` |
+| `MATCH ... AGAINST` | `tsvector @@ tsquery` |
+| `SHOW ENGINE INNODB STATUS` | PostgreSQL system views, logs and `pg_locks` for lock diagnosis |
+| `EXPLAIN ANALYZE query` | `EXPLAIN (ANALYZE, BUFFERS) query` |
+| `DELIMITER $$` | Not used; PostgreSQL function bodies use dollar quoting such as `AS $$ ... $$` |
+
+PostgreSQL does not have MySQL's InnoDB/MyISAM storage-engine choice. PostgreSQL transactions and MVCC are built into the database engine. MySQL-specific replication commands such as SHOW REPLICA STATUS are not PostgreSQL commands; PostgreSQL uses WAL-based physical replication and publication/subscription-based logical replication.
+
+## 17. Replication and Recovery
+
+PostgreSQL writes changes to the Write-Ahead Log (WAL). WAL supports crash recovery, physical replication and point-in-time recovery (PITR).
+
+- **Physical replication:** streams WAL records to a standby that maintains a physical copy of the cluster.
+- **Streaming replication:** continuously sends WAL from primary to standby.
+- **Logical replication:** publishes table changes and applies them through subscriptions; useful for selective replication and migrations.
+- **WAL archiving + base backup:** can support recovery to a chosen point in time when correctly configured.
+- **Replication lag:** standby data may be behind the primary; account for this when routing reads.
+
+Useful monitoring views include `pg_stat_replication` on the primary and `pg_stat_wal_receiver` on a standby. Replication setup, slots and failover need operational planning; do not assume a replica automatically provides a complete high-availability solution.
+
+## 18. Partitioning
+
+Declarative partitioning divides a large logical table into smaller physical partitions.
+
+- **RANGE:** date or numeric ranges, commonly monthly/annual partitions.
+- **LIST:** discrete values such as region or tenant group.
+- **HASH:** distributes rows using a hash of the partition key.
+
+```sql
+CREATE TABLE app.audit_log (
+    event_id bigint GENERATED ALWAYS AS IDENTITY,
+    created_at timestamptz NOT NULL,
+    payload jsonb
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE app.audit_log_2026_12
+PARTITION OF app.audit_log
+FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+```
+
+Partition pruning can skip irrelevant partitions when the query filters on the partition key. Choose partition keys based on access and retention patterns. Partitioning is not a substitute for indexes and does not automatically make every query faster.
