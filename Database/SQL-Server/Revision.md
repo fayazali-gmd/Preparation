@@ -229,3 +229,32 @@ FETCH NEXT 1 ROW ONLY;
 - `OFFSET N - 1`: skips the first N-1 distinct salaries.
 - `FETCH NEXT 1 ROW ONLY`: returns the Nth value.
 - Requires SQL Server 2012+ and an `ORDER BY` clause.
+
+
+## Latest Employee Record and Customer Order Count
+
+**Latest row per employee:**
+```sql
+WITH x AS
+(
+    SELECT *,
+           ROW_NUMBER() OVER
+           (PARTITION BY EmpId ORDER BY CreatedDate DESC, Id DESC) AS rn
+    FROM dbo.Employee
+)
+SELECT *
+FROM x
+WHERE rn = 1;
+```
+
+**All customers with order counts:**
+```sql
+SELECT c.CustomerId, c.CustomerName, COUNT(o.OrderId) AS OrderCount
+FROM dbo.Customers c
+LEFT JOIN dbo.Orders o ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.CustomerName;
+```
+
+- Use ROW_NUMBER partitioned by employee to select the latest row.
+- Use LEFT JOIN to retain customers without orders.
+- Use COUNT(o.OrderId), not COUNT(*), so customers with no orders return zero.
