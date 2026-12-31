@@ -58,3 +58,17 @@ Use appsettings files for non-secret config, environment variables for deploymen
 ## Search Request Lifecycle
 
 Query submission → parsing → candidate retrieval from indexes → ranking → response construction → browser rendering. Crawling/indexing normally occur before the user's search request. Load balancing and caching help at scale.
+
+
+## Web and Database Performance — Quick Revision
+
+- **CDN:** Edge network that serves cached content closer to users, reducing latency and origin load.
+- **Browser cache:** Stores eligible resources on the client according to caching headers.
+- **Distributed cache:** Shared cache (for example, Redis) used by multiple application instances.
+- **Cache TTL:** How long a cached entry can be considered fresh.
+- **Cache invalidation:** Removing or refreshing stale cached data after changes.
+- **Cache stampede:** Many requests rebuild the same expired cache entry at once.
+- **Connection pooling:** Reuses database connections to reduce connection setup overhead.
+- **N+1 problem:** One query loads parents, then one extra query runs for each parent.
+- **N+1 fix:** Use suitable eager loading, joins, projection or batched queries; verify generated SQL.
+- **Key caution:** Caching can improve speed but introduces stale-data and invalidation concerns.
