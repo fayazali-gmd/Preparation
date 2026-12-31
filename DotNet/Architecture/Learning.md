@@ -254,3 +254,41 @@ Ways to reduce it:
 - Check generated SQL and query counts; eager loading can also over-fetch or create large joins if used carelessly.
 
 The goal is not always one SQL query; it is to avoid unnecessary per-record round trips while keeping the returned data and query cost appropriate.
+
+
+## Entity Framework Core vs Dapper
+
+Entity Framework Core (EF Core) is a full-featured Object-Relational Mapper (ORM). Dapper is a lightweight micro-ORM that maps SQL query results to .NET objects while leaving SQL control largely with the developer.
+
+| Aspect | Entity Framework Core | Dapper |
+|---|---|---|
+| Query approach | LINQ and/or raw SQL. | SQL written explicitly by the developer. |
+| Change tracking | Supports change tracking and automatic persistence with SaveChanges. | No built-in change tracker; execute SQL explicitly. |
+| CRUD | Can generate SQL from entity changes. | Write INSERT, UPDATE and DELETE statements yourself. |
+| Relationships | Supports navigation properties and relationship mapping. | Usually map joins/results explicitly. |
+| Migrations | Supports schema migrations. | Does not provide an ORM migration system itself. |
+| Control | Higher-level abstraction; inspect generated SQL when tuning. | Fine-grained SQL control. |
+| Typical fit | Domain-oriented applications with complex entity relationships and CRUD. | Read-heavy or SQL-intensive paths where explicit query control is valuable. |
+
+**EF Core example:**
+
+```csharp
+var activeEmployees = await dbContext.Employees
+    .Where(e => e.IsActive)
+    .ToListAsync();
+
+```
+
+**Dapper example:**
+
+```csharp
+const string sql = "SELECT Id, Name FROM Employees WHERE IsActive = @IsActive";
+
+var activeEmployees = await connection.QueryAsync<Employee>(
+    sql,
+    new { IsActive = true });
+```
+
+**Can they be used together?** Yes. An application can use EF Core for normal entity operations and Dapper for selected SQL-heavy queries. Keep transaction and connection management deliberate when both share a unit of work.
+
+**Interview takeaway:** EF Core offers richer ORM features and productivity; Dapper offers lightweight mapping and direct SQL control. Neither is automatically faster for every workload—measure the real query and application path.
