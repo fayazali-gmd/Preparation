@@ -508,3 +508,17 @@ const users = response.data;
 ```
 
 **Interview takeaway:** Fetch is sufficient for many simple requests and avoids an extra dependency. Axios is useful when an application benefits from interceptors, shared configuration and its convenient error/response handling. Both support asynchronous requests and cancellation.
+
+
+## Debounced API Search
+
+**Debouncing** delays an operation until a specified quiet period has passed after the most recent call. In a search input, this prevents an API request from being sent for every keystroke.
+
+A React implementation typically:
+- Stores the input in state.
+- Schedules a `setTimeout` inside `useEffect` for 500 ms.
+- Clears the previous timer in the effect cleanup when the query changes.
+- Uses `AbortController` to cancel a previous Fetch request when a newer query starts or the component unmounts.
+- Tracks loading, error and result state separately.
+
+Debounce and cancellation solve different problems: clearing the timer prevents a request that has not started; aborting prevents an obsolete request from continuing after it has started. See the complete [Debounced Search Component](./Programs.md#debounced-search-component-500-ms) example.
