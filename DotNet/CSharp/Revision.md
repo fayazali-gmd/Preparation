@@ -239,3 +239,13 @@ finally executes when leaving the try/catch construct, whether or not an excepti
 - **DRY:** Don't Repeat Yourself; keep one authoritative implementation of a shared rule.
 - Extract genuinely shared validation/business logic into a reusable method or service.
 - Avoid unnecessary abstractions for code that only looks similar but represents different rules.
+
+
+## Singleton Pattern
+
+- **Purpose:** Ensure one shared instance is created and reused.
+- **Private constructor:** Prevents external object creation with `new`.
+- **Static accessor:** Returns the shared instance.
+- **Thread safety:** A simple `if (instance == null)` check is not thread-safe.
+- **Modern C# option:** Use `Lazy<Singleton>`; its default initialization is thread-safe.
+- **DI Singleton vs Singleton pattern:** DI lifetime gives one instance per service provider; a static Singleton is controlled by the type.
