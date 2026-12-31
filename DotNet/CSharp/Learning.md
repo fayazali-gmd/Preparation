@@ -21,6 +21,10 @@ Core C# language concepts and object-oriented programming notes based on the sup
 - [Current C# / .NET Features](#current-c-and-net-versions)
 - [Shallow Copy and Deep Copy](#shallow-copy-and-deep-copy)
 - [Access Modifiers](#access-modifiers)
+- [Static and Instance Constructors](#static-and-instance-constructors)
+- [Static and Instance Members](#static-members-and-instance-members)
+- [Constructor Initialization Order](#constructor-and-field-initialization-order-in-inheritance)
+- [try, catch and finally](#try-catch-and-finally-execution)
 - [Interview Q&A](Interview-QA.md)
 - [Coding Programs](Programs.md)
 ---
@@ -422,3 +426,92 @@ Do not use C# 15 syntax in a project targeting .NET 10 or an older TFM without c
 - [Value types](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/value-types)
 - [Garbage collection fundamentals](https://learn.microsoft.com/dotnet/standard/garbage-collection/fundamentals)
 - [Dispose pattern](https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern)
+
+
+## Static and Instance Constructors
+
+A **static constructor** initializes static state for a type. It runs automatically at most once per type, before the type is first used in a way that requires initialization. It has no access modifier, takes no parameters and cannot be called directly.
+
+An **instance constructor** runs whenever an object is created. It initializes that object's instance state.
+
+```csharp
+public class Counter
+{
+    public static int Total;
+    public int Value;
+
+    static Counter()
+    {
+        Total = 2;
+        Console.WriteLine("Static constructor");
+    }
+
+    public Counter()
+    {
+        Value = 10;
+        Console.WriteLine("Instance constructor");
+    }
+}
+```
+
+- Static fields belong to the type and are shared by instances.
+- Instance fields belong to each object.
+- A static constructor runs once; an instance constructor runs for each created object.
+- When an explicit static constructor exists, it runs before the first instance is created or static member is accessed.
+
+## Static Members and Instance Members
+
+A static method or field belongs to the type. An instance method or field belongs to an object.
+
+```csharp
+class Program
+{
+    private int value = 10;
+
+    static void Main()
+    {
+        var program = new Program();
+        Console.WriteLine(program.value); // Access through an object
+    }
+}
+```
+
+A static method cannot directly access an instance member because it has no implicit object instance. Create an object or make the member static if shared type-level state is intended.
+
+## Constructor and Field Initialization Order in Inheritance
+
+When a derived object is first created, the relevant static initialization runs before instance construction. Base type static initialization occurs before derived type static initialization. For instance construction, base instance field initializers and the base constructor execute before derived instance field initializers and the derived constructor.
+
+Typical output for the Base/Derived initializer example:
+
+```text
+Static Base
+Static Derived
+Instance Base
+Ctor Base
+Instance Derived
+Ctor Derived
+```
+
+## try, catch and finally Execution
+
+- The try block contains code that may throw.
+- A matching catch block handles an exception.
+- finally runs when control leaves the try/catch construct, including when an exception is handled or propagates (subject to process termination/runtime failure).
+- finally is commonly used for cleanup; prefer using/await using for disposable resources.
+
+## ref, out and in Parameters
+
+```csharp
+static void Update(ref int value)
+{
+    value = 20;
+}
+
+int number = 10;
+Update(ref number);
+Console.WriteLine(number); // 20
+```
+
+ref passes a variable by reference and allows the method to read and modify it. The caller must initialize it before the call. out also passes by reference, but the method must assign it before returning normally. in passes a readonly reference.
+
