@@ -620,6 +620,15 @@ INCLUDE (Status, OrderTotal);
 
 
 ## Additional Query Patterns from Practice Notes
+- [CROSS APPLY and OUTER APPLY](#cross-apply-and-outer-apply)
+- [Running totals and moving averages](#running-totals-and-moving-averages)
+- [LAG and LEAD](#lag-and-lead)
+- [Cumulative distribution and percent rank](#cumulative-distribution-and-percent-rank)
+- [Median using PERCENTILE_CONT](#median-using-percentile_cont)
+- [Gaps and islands](#gaps-and-islands-in-date-sequences)
+- [Overlapping date ranges](#detect-overlapping-date-ranges)
+- [Transaction isolation and concurrency](#transaction-isolation-and-concurrency-details)
+- [Safe TRY...CATCH transactions](#safe-trycatch-transaction-handling)
 
 This section adds practical details not covered by the existing fundamentals above.
 
@@ -750,3 +759,207 @@ LEFT JOIN dbo.Employees AS m
 
 Use LEFT JOIN to keep employees who do not currently have a manager.
 
+
+
+### CROSS APPLY and OUTER APPLY
+
+APPLY evaluates a table-valued expression for each row from the left input. It is especially useful for correlated subqueries and retrieving the top related rows per parent.
+
+- `CROSS APPLY` removes a left-side row when the applied expression returns no rows.
+- `OUTER APPLY` preserves the left-side row and returns NULLs for missing applied columns.
+- They are conceptually similar to INNER JOIN and LEFT JOIN respectively, but APPLY allows the right-side expression to reference columns from the left input.
+
+~~~sql
+-- Latest order for each customer, keeping customers with no orders
+SELECT c.CustomerID, latest.OrderID, latest.OrderDate
+FROM dbo.Customers AS c
+OUTER APPLY
+(
+    SELECT TOP (1) o.OrderID, o.OrderDate
+    FROM dbo.Orders AS o
+    WHERE o.CustomerID = c.CustomerID
+    ORDER BY o.OrderDate DESC, o.OrderID DESC
+) AS latest;
+~~~
+
+The unique tie-breaker in ORDER BY makes the selected latest row deterministic.
+
+### Running totals and moving averages
+
+A running total includes the current row and all earlier rows in the chosen order. A moving average uses a defined window frame.
+
+~~~sql
+SELECT
+    EmployeeID,
+    DepartmentID,
+    Salary,
+    SUM(Salary) OVER
+    (
+        PARTITION BY DepartmentID
+        ORDER BY EmployeeID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS RunningSalary,
+    AVG(Salary) OVER
+    (
+        PARTITION BY DepartmentID
+        ORDER BY EmployeeID
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS MovingAverage3Rows
+FROM dbo.Employees;
+~~~
+
+Always use a deterministic ORDER BY (include a unique tie-breaker) when row sequence matters. ROWS BETWEEN 2 PRECEDING AND CURRENT ROW means up to three physical rows, not three calendar days.
+
+### LAG and LEAD
+
+LAG reads a value from a preceding row; LEAD reads a value from a following row in the specified order. They are useful for comparing consecutive events without a self join.
+
+~~~sql
+SELECT
+    EmployeeID,
+    Salary,
+    LAG(Salary) OVER (ORDER BY EmployeeID) AS PreviousSalary,
+    Salary - LAG(Salary) OVER (ORDER BY EmployeeID) AS SalaryDifference,
+    LEAD(Salary) OVER (ORDER BY EmployeeID) AS NextSalary
+FROM dbo.Employees;
+~~~
+
+The first row has no previous value and returns NULL by default. Use the optional default argument or COALESCE only when a meaningful fallback is appropriate.
+
+### Cumulative distribution and percent rank
+
+- `CUME_DIST()` returns the fraction of rows whose ordered values are less than or equal to the current row's value (for ascending order).
+- `PERCENT_RANK()` returns ((rank - 1) / (row_count - 1)); a single-row partition returns 0.
+- Both return values between 0 and 1 and are analytic ranking functions.
+
+~~~sql
+SELECT
+    EmployeeID,
+    Salary,
+    CUME_DIST() OVER (ORDER BY Salary) AS CumulativeDistribution,
+    PERCENT_RANK() OVER (ORDER BY Salary) AS PercentRank
+FROM dbo.Employees;
+~~~
+
+### Median using PERCENTILE_CONT
+
+SQL Server supports `PERCENTILE_CONT(0.5)` as an analytic function. It may interpolate between the two middle values when the row count is even.
+
+~~~sql
+SELECT DISTINCT
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Salary)
+        OVER () AS MedianSalary
+FROM dbo.Employees;
+~~~
+
+Use `PERCENTILE_DISC(0.5)` when the median must be an actual value from the data set rather than an interpolated value.
+
+### Gaps and islands in date sequences
+
+The gaps-and-islands pattern groups consecutive dates or sequence values. For daily login streaks, subtract a row number from each date; consecutive dates share the same group key.
+
+~~~sql
+WITH LoginDays AS
+(
+    SELECT DISTINCT UserID, CAST(LoginAt AS date) AS LoginDate
+    FROM dbo.UserLogins
+),
+Numbered AS
+(
+    SELECT
+        UserID,
+        LoginDate,
+        DATEADD
+        (
+            DAY,
+            -ROW_NUMBER() OVER (PARTITION BY UserID ORDER BY LoginDate),
+            LoginDate
+        ) AS IslandKey
+    FROM LoginDays
+)
+SELECT
+    UserID,
+    MIN(LoginDate) AS StreakStart,
+    MAX(LoginDate) AS StreakEnd,
+    COUNT(*) AS ConsecutiveDays
+FROM Numbered
+GROUP BY UserID, IslandKey
+ORDER BY UserID, StreakStart;
+~~~
+
+Deduplicate dates first if multiple logins on the same day should count as one day. For missing numeric IDs, use a numbers/tally table or generate the expected range and anti-join it; checking only id + 1 finds gaps after existing rows, not necessarily leading or trailing gaps.
+
+### Detect overlapping date ranges
+
+Two closed intervals overlap when each starts on or before the other's end. Use a unique ID comparison to avoid returning each pair twice.
+
+~~~sql
+SELECT
+    a.BookingID AS Booking1,
+    b.BookingID AS Booking2
+FROM dbo.Bookings AS a
+JOIN dbo.Bookings AS b
+    ON a.BookingID < b.BookingID
+   AND a.StartDate <= b.EndDate
+   AND b.StartDate <= a.EndDate;
+~~~
+
+If the business treats end dates as exclusive (half-open intervals), use strict comparisons instead: `a.StartDate < b.EndDate AND b.StartDate < a.EndDate`.
+
+### Transaction isolation and concurrency details
+
+Isolation levels balance consistency and concurrency:
+
+| Isolation level | Prevents | Can still allow |
+|---|---|---|
+| READ UNCOMMITTED | No read anomaly guarantee | Dirty, non-repeatable and phantom reads |
+| READ COMMITTED | Dirty reads | Non-repeatable and phantom reads |
+| REPEATABLE READ | Dirty and non-repeatable reads | Phantom reads |
+| SERIALIZABLE | Dirty, non-repeatable and phantom reads | More blocking and reduced concurrency |
+| SNAPSHOT | Reads a transactionally consistent row-versioned snapshot | Update conflicts; not every business-level anomaly is automatically prevented |
+
+SQL Server also supports READ COMMITTED SNAPSHOT at the database level, which uses row versioning for statement-level read consistency under READ COMMITTED. SNAPSHOT isolation is transaction-level. Both require appropriate database configuration and tempdb/version-store consideration.
+
+Optimistic concurrency can use a `rowversion` column as a change token. Include the previously read token in the UPDATE predicate and treat zero affected rows as a concurrency conflict:
+
+~~~sql
+UPDATE dbo.Products
+SET Price = @NewPrice
+WHERE ProductID = @ProductID
+  AND VersionToken = @OriginalVersionToken;
+
+IF @@ROWCOUNT = 0
+    THROW 50001, 'The product was changed by another user.', 1;
+~~~
+
+A rowversion is an automatically generated binary version value, not a date/time. It detects that a row changed; it does not itself store when the change occurred.
+
+### Safe TRY...CATCH transaction handling
+
+Use `XACT_STATE()` in CATCH to determine whether a transaction is active and committable. An uncommittable transaction must be rolled back.
+
+~~~sql
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    UPDATE dbo.Accounts
+    SET Balance = Balance - 100
+    WHERE AccountID = 1;
+
+    UPDATE dbo.Accounts
+    SET Balance = Balance + 100
+    WHERE AccountID = 2;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+~~~
+
+Do not blindly retry every error. Retry only known transient failures (such as a deadlock victim) with bounded attempts and backoff, and ensure the operation is safe to repeat.
