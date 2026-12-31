@@ -202,3 +202,13 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 - **Axios:** External library; response body is in `response.data`; non-2xx responses reject by default.
 - **Interceptors:** Built into Axios; Fetch requires a custom wrapper for similar behaviour.
 - **Cancellation:** Both support AbortController.
+
+
+## Debounced Search
+
+- **Debounce:** Run the search after the user stops typing for 500 ms.
+- Use `useEffect` + `setTimeout()` to schedule the request.
+- Return cleanup that calls `clearTimeout()` to cancel the previous timer.
+- Use `AbortController` to cancel an outdated in-flight Fetch request.
+- Track `loading`, `error` and `users` with state.
+- DummyJSON returns the matching users in `data.users`.
