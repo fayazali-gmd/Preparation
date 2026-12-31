@@ -721,3 +721,10 @@ ASP.NET Core provides rate-limiting middleware and endpoint policies. Configure 
 - **API gateway:** centralize routing and cross-cutting policies such as authentication, throttling and telemetry when the architecture needs it.
 - **Logging:** record security-relevant events without logging passwords, access tokens or sensitive payloads.
 
+
+## Browser Cookies: First-Party and Third-Party
+
+- **First-party cookie:** set in the context of the site the user is visiting; commonly used for login/session continuity, preferences and shopping-cart state.
+- **Third-party cookie:** set in a context associated with a different site/domain, often through embedded third-party content or scripts; historically used for cross-site advertising and tracking.
+- Cookie availability is affected by browser privacy controls and cookie attributes/policies. Do not assume third-party cookies are universally available.
+- For authentication/session cookies, use appropriate security attributes such as `HttpOnly`, `Secure` and a suitable `SameSite` policy.
