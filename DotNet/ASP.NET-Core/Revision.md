@@ -13,6 +13,8 @@ Quick revision for ASP.NET Core dependency injection and service lifetimes.
 | [Hosting and Program.cs](#hosting-and-programcs) | Generic Host and minimal hosting model. |
 | [Middleware and Endpoints](#middleware-and-endpoints) | Pipeline order, controllers, routing and Minimal APIs. |
 | [Configuration and Logging](#configuration-and-logging) | App configuration and ILogger. |
+| [2019 interview topic checklist](#interview-gaps-from-the-2019-guide) | Key concepts from the older ASP.NET Core interview guide, with current terminology. |
+| [Interview Q&A](Interview-QA.md) | Detailed topic-wise interview questions and concise answers. |
 
 ---
 
@@ -176,3 +178,57 @@ Typical ordering includes exception handling early, followed by routing, authent
 
 14. **What is the recommended DI approach in controllers?**  
     Constructor injection for required services. [FromServices] can inject a dependency into an action parameter when it is only needed there.
+
+## Interview Gaps from the 2019 Guide
+
+| Topic | Quick recall |
+|---|---|
+| Middleware | Request/response pipeline components; Use continues, Run terminates, Map branches by path, MapWhen branches by predicate. |
+| Middleware order | Exception handling early; routing before endpoint execution; authentication before authorization; CORS placed according to endpoint routing requirements. |
+| Endpoint routing | UseRouting selects an endpoint; mapped endpoint executes later in the pipeline. |
+| Static files | Usually served from wwwroot with UseStaticFiles; sensitive files need explicit protection. |
+| Swagger/OpenAPI | OpenAPI describes HTTP APIs; Swagger UI is an interactive API explorer. |
+| Session | Cache-backed ephemeral state; browser stores a session ID cookie, not the server-side session values. |
+| Distributed cache | Required as session backing store; shared cache needed for multi-instance deployments. |
+| launchSettings.json | Local development launch profiles; not a production configuration source. |
+| appsettings.json | Baseline configuration; environment-specific files and later providers can override values. |
+| Areas | Group related MVC controllers/views by functional area; include area route value in links. |
+| Tag Helpers | HTML-like Razor attributes such as asp-for and asp-action. |
+| HTML Helpers | C# methods such as Html.TextBoxFor. |
+| Razor Pages | Page-focused model with handlers such as OnGet and OnPost. |
+| Partial View | Reusable markup; caller supplies the model. |
+| View Component | Reusable UI section with its own DI-backed logic; not a controller action. |
+| Model binding | Maps route, query, form, body, header and file values to parameters/models. |
+| [ApiController] | Enables API conventions, attribute routing and automatic 400 on invalid model state. |
+| Validation | DataAnnotations, custom attributes, IValidatableObject and domain validation. |
+| Localization | Resource files, supported cultures, RequestLocalizationMiddleware and IStringLocalizer. |
+| Exception handling | Detailed Developer Exception Page only in Development; centralized safe errors in Production. |
+| IExceptionHandler | Current abstraction for central exception handling; register with AddExceptionHandler and use UseExceptionHandler. |
+| Logging | ILogger<T>, structured message templates, scopes and levels Trace through Critical plus None. |
+| Filters | Authorization, Resource, Action, Exception and Result filters within MVC; middleware is broader. |
+| Authentication | Establishes caller identity. |
+| Authorization | Checks permissions using roles, claims or policies. |
+| CORS | Browser cross-origin response policy; not authentication or API authorization. |
+| CSRF | Protect cookie-authenticated browser requests with antiforgery protection/tokens. |
+| HTTPS | Use HTTPS redirection; HSTS tells browsers to prefer HTTPS on future visits. |
+| Unit vs integration test | Isolated code behaviour vs multiple components running together. |
+| WebApplicationFactory | Boots the app with a test host and HttpClient for HTTP integration tests. |
+| Kestrel | Default, cross-platform server. |
+| IIS in-process | App runs inside IIS worker process. |
+| IIS out-of-process | IIS proxies to an app running on Kestrel. |
+| HTTP.sys | Windows-only HTTP server with selected OS-integrated features. |
+| .NET support | .NET 10 LTS and .NET 11 STS are supported at Dec 31, 2026; .NET 8 ended support Nov 10, 2026. |
+
+### Version corrections to remember
+
+- The source guide was released between 2018 and 2019 and covers ASP.NET Core 1.0–3.0. Its Startup.cs, Configure and ConfigureServices examples are historical patterns, not the default layout for new applications.
+- The minimal hosting model using WebApplication.CreateBuilder and WebApplication is standard in current templates; a separate Startup class remains optional.
+- Endpoint routing replaced older routing patterns. Avoid treating UseMvc or old middleware ordering examples as the default for current apps.
+- Session requires a cache backing store and should hold only ephemeral data.
+- [ApiController] can automatically return HTTP 400 for model validation errors.
+- IExceptionHandler is a modern centralized exception-handling abstraction.
+- Use WebApplicationFactory/TestServer for HTTP-level integration tests.
+- Kestrel is the default cross-platform server; IIS hosting supports in-process and out-of-process models.
+- .NET 8 is out of support as of November 10, 2026. Plan a supported runtime upgrade; don't change a target framework without testing compatibility.
+
+See [Interview-QA.md](Interview-QA.md) for concise answers and code examples.
