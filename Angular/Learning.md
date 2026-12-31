@@ -15,6 +15,7 @@ Topic-wise Angular notes based on the supplied material, with version-aware corr
 | [Signals and Change Detection](#signals-and-change-detection) | Signals, computed state, effects and zoneless change detection. |
 | [Deferred Loading and Hydration](#deferred-loading-and-hydration) | @defer, SSR and hydration. |
 | [Version-Specific Angular Features](#version-specific-angular-features) | Release-dependent APIs and status notes. |
+| [Interview-focused Concepts and Legacy API Corrections](#interview-focused-concepts-and-legacy-api-corrections) | Encapsulation, dynamic rendering, pipes, routing, forms, testing and legacy APIs. |
 | [Lifecycle Hooks](#lifecycle-hooks) | Component lifecycle sequence and hook purpose. |
 | [Template Composition and Queries](#template-composition-and-queries) | ng-content, ng-template, ng-container and query decorators. |
 | [Angular Forms](#angular-forms) | Template-driven, reactive forms, controls, validators and observables. |
@@ -342,7 +343,7 @@ Hydration is relevant to SSR applications. It does not mean that the server perm
 
 ## Version-Specific Angular Features
 
-The supplied notes also mentioned several Angular 20-era items. Their availability and maturity are release-dependent, so check the documentation for the version used by the project before relying on a preview or experimental feature.
+Angular release features and defaults change over time. The current handbook includes Angular 22 guidance as of December 2026; check the support schedule and the project's installed packages before relying on preview or experimental APIs.
 
 | Feature mentioned in the source notes | What to remember |
 |---|---|
@@ -350,11 +351,13 @@ The supplied notes also mentioned several Angular 20-era items. Their availabili
 | resource | An API for representing asynchronous data as a reactive resource; verify its stability and intended usage for the Angular version. |
 | Selector-less components | A release-specific component authoring capability; verify support before using it in a project. |
 | Signal-based Forms | A newer forms direction; check current API maturity before using it as a replacement for Reactive Forms. |
-| Vitest support | Angular CLI testing support has evolved; verify the supported builder and migration path for the target version. |
+| Vitest support | Vitest is the default test runner for new Angular CLI projects; Karma remains supported for existing setups. |
 | Host binding diagnostics | Compiler and template diagnostics evolve between releases. |
 | CLI and builder updates | Build tools, HMR behaviour and bundler defaults are version-specific; do not assume every Angular app uses the same output structure. |
 | Material/CDK updates | Component styling, design tokens and accessibility APIs depend on the installed Material/CDK version. |
 | enableProfiling and DevTools | Profiling APIs and DevTools integrations are version-dependent diagnostics features. |
+
+ **Angular 22 note (December 2026):** OnPush is the default change-detection strategy for new applications. The previous eager strategy is named Eager; Default is a deprecated alias. Angular 22 is the active major release in the current support schedule. See the [official release table](https://angular.dev/reference/releases).
 
 **Learning rule:** Keep release notes separate from core concepts. A feature described as preview, beta or experimental in one release may have changed status or API shape later.
 
@@ -867,6 +870,210 @@ RxJS works with Observables, which represent streams of values over time.
 | BehaviorSubject | Requires an initial value and immediately emits the latest value. |
 | ReplaySubject | Replays a configured buffer of previous values. |
 | AsyncSubject | Emits its last value when it completes. |
+
+## Interview-focused Concepts and Legacy API Corrections
+
+This section fills interview gaps from the older question collection. Concepts already explained in earlier chapters are referenced rather than repeated.
+
+### Component styling and change detection
+
+#### ViewEncapsulation
+
+ViewEncapsulation controls how component CSS is scoped.
+
+| Mode | Behaviour |
+|---|---|
+| \`Emulated\` | Angular scopes selectors with generated attributes; this is the standard default. |
+| \`ShadowDom\` | Uses the browser's native Shadow DOM. |
+| \`None\` | Component styles apply globally. |
+
+Use \`ViewEncapsulation.ShadowDom\` in modern code. \`Native\` is an older enum name found in dated Angular examples.
+
+#### ChangeDetectionStrategy
+
+Change detection checks bound state and refreshes affected views. The strategy influences when Angular checks a component subtree.
+
+| Strategy | Meaning |
+|---|---|
+| \`OnPush\` | Checks the subtree when relevant inputs, events, signals or explicit marking make it eligible. |
+| \`Eager\` | Checks eagerly when the change-detection traversal reaches the view. |
+| \`Default\` | Deprecated alias for \`Eager\` in current Angular documentation. |
+
+**Angular 22 update:** OnPush is the default for new applications. Earlier applications and explicitly configured components can behave differently; check the version and metadata in the actual project. Use ChangeDetectorRef APIs such as \`markForCheck()\` or \`detectChanges()\` only when normal state updates and signals do not solve the problem.
+
+### Dynamic component creation
+
+Use \`ViewContainerRef.createComponent()\` when the component type is known at runtime and should be inserted into a particular view.
+
+~~~ts
+import { Component, ViewContainerRef, inject } from '@angular/core';
+import { AlertComponent } from './alert.component';
+
+@Component({
+  selector: 'app-host',
+  template: '<ng-container />'
+})
+export class HostComponent {
+  private readonly container = inject(ViewContainerRef);
+
+  showAlert(): void {
+    this.container.clear();
+    const componentRef = this.container.createComponent(AlertComponent);
+    componentRef.setInput('message', 'Saved successfully');
+  }
+}
+~~~
+
+- The returned ComponentRef exposes the created component and its lifecycle.
+- Prefer \`setInput()\` for setting an input so Angular can process the input update correctly.
+- \`ComponentFactoryResolver\` is a legacy API. Since Angular 13, the common ViewContainerRef API accepts the component class directly.
+- \`entryComponents\` belongs to the pre-Ivy model and is not required by modern Ivy applications.
+
+### Structural directive mechanics
+
+Legacy structural directive shorthand such as \`*ngIf\` is expanded into an \`ng-template\` wrapper by Angular's template compiler. Only one structural directive shorthand can be placed on a given element because each shorthand needs its own template wrapper.
+
+~~~html
+<!-- Legacy syntax used in existing applications -->
+<div *ngIf="isVisible">Visible</div>
+
+<!-- Explicit long form -->
+<ng-template [ngIf]="isVisible">
+  <div>Visible</div>
+</ng-template>
+
+<!-- Use ng-container when nesting legacy structural directives -->
+<ng-container *ngFor="let item of items">
+  <div *ngIf="item.active">{{ item.name }}</div>
+</ng-container>
+~~~
+
+**Modern guidance:** Use \`@if\`, \`@for\` and \`@switch\` in new templates. Angular deprecated NgIf and NgFor starting in Angular 20. With \`@for\`, provide a stable tracking key:
+
+~~~html
+@for (item of items; track item.id; let i = $index) {
+  <p>{{ i + 1 }}. {{ item.name }}</p>
+} @empty {
+  <p>No items</p>
+}
+~~~
+
+Legacy \`*ngFor\` provides context values such as index, first, last, even and odd. Its \`trackBy\` callback lets an application define stable item identity. The equivalent modern control-flow approach is the \`track\` expression.
+
+#### *ngIf vs hidden
+
+- \`*ngIf\` conditionally creates or removes a view.
+- \`[hidden]\` keeps the element in the DOM and changes its visibility.
+- Use \`@if\` for new conditional rendering; use CSS/hidden when the element should remain present.
+
+### DOM references and template safety
+
+- A template reference variable such as \`#inputRef\` exposes a template element, directive or component reference within that template.
+- \`ElementRef\` exposes the native host element. Keep direct DOM operations limited and avoid using them as a replacement for Angular state and bindings.
+- \`Renderer2\` offers renderer methods for common DOM operations; it does not automatically sanitize arbitrary untrusted HTML.
+- Angular sanitizes values according to the binding security context. Do not call DomSanitizer bypass methods on untrusted content; doing so bypasses a security boundary.
+
+### Pipe purity and AsyncPipe
+
+| Pipe type | Execution behaviour |
+|---|---|
+| Pure pipe | Default. Runs when a primitive input changes or an object/array reference changes. |
+| Impure pipe | Runs during every relevant change-detection check; can be expensive. |
+
+Use pure pipes for predictable transformations. When updating an array or object used by a pure pipe, prefer immutable replacement so the reference changes.
+
+\`AsyncPipe\` subscribes to an Observable or Promise in a template, displays the latest value, marks the view for checking when a value arrives, and automatically unsubscribes when the view is destroyed or the source reference changes.
+
+~~~html
+<p>{{ user$ | async | json }}</p>
+~~~
+
+### Service communication and RxJS
+
+Use \`@Input\` and \`@Output\` for direct parent-child communication. For unrelated components, inject a shared service from a common provider scope and expose state through an Observable, Subject or signal.
+
+| Promise | Observable |
+|---|---|
+| One eventual result or rejection. | Zero, one or many values over time. |
+| Starts when created. | Usually lazy until subscribed. |
+| No built-in unsubscribe. | Subscription can be cancelled. |
+| \`then/catch/finally\`. | RxJS operators and subscription lifecycle. |
+
+Use \`catchError()\` for stream error handling. Prefer AsyncPipe or \`takeUntilDestroyed()\` for component-owned subscriptions that do not complete automatically.
+
+### HttpClient verbs: PUT vs PATCH
+
+HttpClient exposes methods for GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS. Each method returns an Observable.
+
+- PUT conventionally replaces a resource representation at the target URI.
+- PATCH applies a partial update.
+- Actual API semantics depend on the backend contract; Angular sends the requested HTTP method and does not define the server's update rules.
+
+### Router state, events and matching
+
+- RouterState represents the current route tree made of ActivatedRoute objects.
+- ActivatedRoute exposes route parameters, query parameters, route data, URL segments and related route information.
+- Router.events emits navigation lifecycle events such as NavigationStart, RoutesRecognized, GuardsCheckStart/End, ResolveStart/End, NavigationEnd, NavigationCancel, NavigationError and NavigationSkipped.
+- A wildcard route uses \`path: '**'\`; place it after more specific routes to implement a not-found page or fallback.
+- \`pathMatch: 'full'\` requires a full match of the remaining URL; \`'prefix'\` matches a URL prefix. Empty-path redirects commonly use full matching.
+- CanLoad is deprecated; prefer CanMatch where it satisfies the routing requirement. Guards do not replace server-side authorization.
+
+### Form state and dynamic forms
+
+Angular form controls expose state flags that are useful for validation feedback.
+
+| State | Meaning |
+|---|---|
+| pristine | Value has not been changed by the user. |
+| dirty | Value has been changed. |
+| untouched | Control has not lost focus. |
+| touched | Control has lost focus. |
+| valid / invalid | Validation state. |
+| pending | Async validation is still running. |
+
+Reactive forms support dynamic forms through FormGroup and FormArray. Build controls from a configuration or metadata model, then add/remove controls with the FormArray/FormGroup APIs. Template-driven forms are usually a better fit for simpler forms.
+
+### Angular unit testing
+
+#### TestBed and ComponentFixture
+
+- TestBed configures an isolated Angular testing environment with providers, imports and declarations.
+- \`TestBed.createComponent()\` creates the component under test.
+- ComponentFixture exposes \`componentInstance\`, \`debugElement\`, \`nativeElement\` and change-detection methods.
+- Service tests can use \`TestBed.inject()\` to retrieve a service from the test injector.
+
+#### Test files and runners
+
+A filename such as \`user.component.spec.ts\` is a common test-file convention. The configured test builder determines which files are included and how they run.
+
+**Current default:** New Angular CLI projects use Vitest with a DOM emulator. Karma and Jasmine are still relevant in existing projects and remain supported. Use \`ng test\` to run the configured test target; do not assume every Angular project uses Karma.
+
+### CLI and workspace quick reference
+
+~~~bash
+ng version
+ng serve
+ng serve --open
+ng serve --port 4300
+ng build
+ng test
+ng generate component user-card
+ng generate service user
+ng generate directive highlight
+ng generate pipe title-case
+ng update
+~~~
+
+- \`ng serve --open\` starts the development server and opens the browser.
+- \`ng serve --port 4300\` chooses a different development port.
+- \`angular.json\` stores CLI workspace/project configuration.
+- \`package.json\` stores dependency declarations and scripts; \`package-lock.json\` records the resolved npm dependency tree.
+- \`tsconfig.json\` configures TypeScript compilation.
+- \`main.ts\` is the application bootstrap entry point. In standalone apps it commonly calls bootstrapApplication; older NgModule projects commonly bootstrap AppModule.
+
+### Related interview question bank
+
+The separate [49-question Angular interview guide](Interview-QA.md) consolidates the interview prompts from the supplied book into fresh, concise answers with modern API corrections.
 
 ## Security and Browser Integration
 
