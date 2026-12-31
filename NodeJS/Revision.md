@@ -885,3 +885,13 @@ The HTTP status is the outcome signal for the client. Returning 200 for a failed
 
     REST models resources and uses HTTP methods. SOAP uses structured XML messages. RPC models remote procedure/function calls. GraphQL exposes a typed schema through which clients request specific fields.
 
+
+
+## Express Logging Middleware
+
+- Middleware signature: `(req, res, next)`.
+- Capture start: `const start = Date.now();`
+- Listen for response completion: `res.on("finish", ...)`.
+- Duration: `Date.now() - start` (milliseconds).
+- Log `req.method`, `req.originalUrl` and duration.
+- Call `next()` to continue the middleware chain.
