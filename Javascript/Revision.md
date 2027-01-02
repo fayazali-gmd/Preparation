@@ -606,6 +606,18 @@ Output order: `hello` → `done` → `world`. The timer becomes eligible after a
 
 The combinators do not automatically cancel other operations when the aggregate Promise settles.
 
+### Promise creation and async/await — interview reminders
+
+- `new Promise((resolve, reject) => ...)` runs its executor immediately and synchronously.
+- The executor usually starts or wraps an asynchronous operation; the Promise constructor does not create a new thread.
+- `resolve(value)` fulfils the Promise; `reject(reason)` rejects it. A Promise settles only once.
+- Prefer rejecting with an `Error` object so the caller receives a useful message and stack.
+- `.then()` handles fulfilment; `.catch()` handles rejection; both return a new Promise.
+- `.finally()` runs after either outcome and normally preserves the original result or rejection reason.
+- Promise handlers run as microtasks after the current synchronous task.
+- `async` functions always return Promises; `await` suspends only the current async function's continuation.
+- Use sequential `await` for dependent work; use `Promise.all()` for independent work that can start concurrently.
+
 ### Promise and fetch flow
 
 ```js
