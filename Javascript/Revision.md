@@ -359,6 +359,21 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 
 **Memory cue:** Debounce waits for silence; throttle enforces a rate limit.
 
+### localStorage vs sessionStorage
+
+| Feature | localStorage | sessionStorage |
+|---|---|---|
+| Lifetime | Persists until cleared / browser policy. | Page session; normally ends with the tab session. |
+| Scope | Same origin, shared across same-origin tabs. | Same origin and top-level tab context. |
+| Use | Persistent preferences. | Temporary per-tab state. |
+
+- Both store string key/value pairs and expose `setItem()`, `getItem()`, `removeItem()`, `clear()`.
+- `getItem()` returns `null` when a key is missing.
+- Use `JSON.stringify()` / `JSON.parse()` for serializable objects and arrays; handle missing or invalid JSON.
+- Web Storage is synchronous and quota-limited; writes may fail.
+- Avoid storing secrets/tokens: same-origin JavaScript can read storage, including injected scripts after XSS.
+- The `storage` event notifies other same-origin documents of changes; it does not fire in the document that made the change.
+
 ## DOM and Browser Events
 
 ### Browser popup dialogs
