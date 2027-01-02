@@ -1005,6 +1005,53 @@ The function receives a copy of the reference, so it can mutate the referenced o
 
 **Key takeaway:** JavaScript uses pass-by-value. For objects, the copied value is an object reference.
 
+### Creating, accessing and updating arrays
+
+The array literal (`[]`) is the usual and clearest way to create an array. Indexes are zero-based, and `length` reports the number of positions up to the highest index plus one.
+
+```js
+const fruits = ["Apple", "Banana", "Orange"];
+
+console.log(fruits[0]); // "Apple"
+fruits[1] = "Grapes";
+fruits.push("Mango");
+const lastFruit = fruits.pop();
+
+console.log(fruits); // ["Apple", "Grapes", "Orange"]
+console.log(lastFruit); // "Mango"
+console.log(fruits.length); // 3
+```
+
+You can also create arrays with `new Array()`, but be careful: a single numeric argument creates an array with that length (and empty slots), rather than an array containing that number.
+
+```js
+const a = new Array(3);       // three empty slots
+const b = new Array(3, 4);    // [3, 4]
+const c = [3];                // [3] — usually clearer
+const empty = [];             // empty array
+```
+
+Assigning beyond the current end creates empty slots:
+
+```js
+const items = [];
+items[2] = "Third";
+console.log(items.length); // 3
+console.log(items); // [empty × 2, "Third"]
+```
+
+**Iteration:** use `for...of` when you need values, `forEach()` for callback-based side effects, and an indexed `for` loop when you need the index or precise control. Avoid treating `for...in` as the normal array-value loop; it iterates property keys.
+
+```js
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+
+fruits.forEach((fruit, index) => {
+  console.log(index, fruit);
+});
+```
+
 ### Array methods
 
 Arrays provide methods for adding, removing, searching, transforming and aggregating elements.
