@@ -160,6 +160,41 @@ Do not mix a state-controlled value and direct ref mutation on the same input. T
 - Reducers should remain pure. Side effects belong in middleware or other appropriate async logic.
 
 
+## Libraries and Frameworks
+
+### What is a library?
+
+A library is reusable code—such as functions, classes or modules—that an application can call to perform common or specialized tasks. It usually exposes a documented API and may have dependencies of its own.
+
+**Main parts of a library**
+- **Functions/modules:** reusable operations provided by the library.
+- **Documentation:** explains purpose, parameters, return values and examples.
+- **API:** the public interface that developers use.
+- **Dependencies:** other packages or components required by the library.
+
+**Types**
+- **Standard library:** functionality supplied with a language/runtime, such as the JavaScript standard built-ins or Python Standard Library.
+- **Third-party library:** separately developed packages, such as React, jQuery, NumPy or pandas.
+
+**Benefits:** code reuse, faster development, tested functionality and community support.
+
+### Library vs framework
+
+| Library | Framework |
+|---|---|
+| Your application code calls the library when it needs functionality. | The framework provides an overall structure and calls your code at defined points. |
+| Usually solves a focused set of problems. | Usually coordinates several parts of an application. |
+| Can often be replaced independently, depending on integration and coupling. | Can be harder to replace because application code may depend on its conventions and structure. |
+| Examples: React, jQuery. | Examples: Angular, Next.js, Spring. |
+
+The key distinction is often described as **inversion of control**: with a library, your code is generally in control and calls it; with a framework, the framework generally controls the application flow and calls your code.
+
+**Important corrections:** React is a JavaScript UI library, not a framework. Angular is a framework. Node.js is a JavaScript runtime, not a framework. A framework is not automatically slower or larger than a library; performance depends on the implementation and how it is used.
+
+### LEGO analogy
+
+Think of a library as a box of reusable LEGO pieces. You decide what to build and pick the pieces you need. A framework is more like a pre-designed building plan and structure: it defines much of the overall shape, and you fill in the required parts.
+
 ## React Fundamentals and Rendering
 
 ### What is React?
