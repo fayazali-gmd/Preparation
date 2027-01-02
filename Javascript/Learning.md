@@ -3090,3 +3090,42 @@ setImmediate
 - `process.nextTick()` is not technically an event-loop phase; its queue is processed before the loop proceeds.
 - Excessive recursive `process.nextTick()` calls can starve I/O because the event loop cannot progress while the queue keeps refilling.
 - Do not assume a universal ordering between `setTimeout(fn, 0)` and `setImmediate(fn)` when both are scheduled from the main module; context and runtime version can affect the order.
+
+
+### Writing content to a web page
+
+JavaScript can display information in the page by updating an existing DOM element. The common options include `textContent`, `innerHTML` and the older `document.write()` API.
+
+**Update an element with text:**
+
+```html
+<div id="output"></div>
+
+<script>
+  document.getElementById("output").textContent =
+    "Content printed using textContent.";
+</script>
+```
+
+**Update an element with HTML markup:**
+
+```js
+document.getElementById("output").innerHTML =
+  "<strong>Content printed using innerHTML.</strong>";
+```
+
+**Using document.write():**
+
+```js
+document.write("This content is written into the document.");
+```
+
+Important differences:
+
+| Method | Behaviour |
+|---|---|
+| `textContent` | Inserts content as text; HTML tags are not interpreted. |
+| `innerHTML` | Parses the supplied string as HTML and replaces the element's contents. |
+| `document.write()` | Writes into the document stream; when called after a document has loaded, it can implicitly clear the existing document. |
+
+**Best practice:** Prefer `textContent` for plain or user-provided text. Use `innerHTML` only when HTML markup is intended and properly trusted/sanitized, because untrusted HTML can cause XSS. Avoid `document.write()` in modern applications.
