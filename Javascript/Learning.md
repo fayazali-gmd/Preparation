@@ -510,6 +510,47 @@ console.log(2 ** 8 === Math.pow(2, 8)); // true
 
 It is right-associative: `2 ** 3 ** 2` is evaluated as `2 ** (3 ** 2)`.
 
+#### Common string properties and methods
+
+JavaScript strings are **immutable**: string methods return new strings rather than changing the original string.
+
+| Property / method | Purpose | Example |
+|---|---|---|
+| `length` | Returns the number of UTF-16 code units. | `"Hello".length` → `5` |
+| `toUpperCase()` | Returns an uppercase version. | `"hello".toUpperCase()` → `"HELLO"` |
+| `toLowerCase()` | Returns a lowercase version. | `"HELLO".toLowerCase()` → `"hello"` |
+| `charAt(index)` | Returns the character at an index, or `""` if out of range. | `"Hello".charAt(1)` → `"e"` |
+| `indexOf(search)` | First matching position, or `-1`. | `"Hello".indexOf("l")` → `2` |
+| `lastIndexOf(search)` | Last matching position, or `-1`. | `"Hello".lastIndexOf("l")` → `3` |
+| `includes(search)` | Checks whether a substring exists. | `"Hello".includes("ell")` → `true` |
+| `concat(...strings)` | Combines strings into a new string. | `"Hello".concat(" ", "World")` → `"Hello World"` |
+| `slice(start, end)` | Extracts from start up to, but excluding, end. | `"Hello World".slice(6, 11)` → `"World"` |
+| `replace(search, replacement)` | Replaces the first match (or matches selected by a regular expression). | `"Hello World".replace("World", "JS")` → `"Hello JS"` |
+
+```js
+const message = "Hello World";
+
+console.log(message.length); // 11
+console.log(message.toUpperCase()); // "HELLO WORLD"
+console.log(message.toLowerCase()); // "hello world"
+console.log(message.charAt(1)); // "e"
+console.log(message.indexOf("l")); // 2
+console.log(message.lastIndexOf("l")); // 9
+console.log(message.includes("World")); // true
+console.log("Hello".concat(" ", "World")); // "Hello World"
+console.log(message.slice(6, 11)); // "World"
+console.log(message.replace("World", "JavaScript")); // "Hello JavaScript"
+console.log(message); // "Hello World" — original is unchanged
+```
+
+**Important details:**
+
+- String indexes are zero-based. Like `length`, methods such as `charAt()` use UTF-16 code units; a visible Unicode character can consist of more than one code unit.
+- `indexOf()` and `lastIndexOf()` return `-1` when there is no match. Searches are case-sensitive.
+- `replace()` with a string search replaces only the first occurrence. Use a regular expression with the `g` flag to replace all matches, e.g. `"a-a-a".replace(/a/g, "b")`.
+- `substr(start, length)` is deprecated legacy API. Prefer `slice(start, end)`; note that the second argument means an end position for `slice()`, but a character count for `substr()`.
+- `concat()` works, but template literals or the `+` operator are often more readable for simple concatenation.
+
 #### String helper methods
 
 | Method | Purpose | Example |
