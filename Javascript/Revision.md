@@ -369,6 +369,18 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | `setAttribute()` / `getAttribute()` / `removeAttribute()` | Set, read and remove attributes. |
 | `remove()` / `removeChild()` | Remove an element/node. |
 | `addEventListener()` | Register an event callback. |
+| Inline handler (`onclick`) | Handler declared in HTML; generally prefer separation with `addEventListener()`. |
+| `removeEventListener()` | Removes a listener using the same event type and function reference. |
+| `dispatchEvent()` | Synchronously dispatches an event to a target. |
+| `event.type` | Event name. |
+| `event.currentTarget` | Element whose listener is running; differs from target when a descendant triggered it. |
+| `event.key` / `event.code` | Keyboard key value / physical key identifier. |
+| `event.clientX` / `event.clientY` | Pointer coordinates relative to viewport. |
+| `ctrlKey` / `shiftKey` / `altKey` / `metaKey` | Modifier-key state on keyboard/pointer events. |
+| Mouse / pointer events | `click`, `mouseover`, `mouseout`, `mousedown`, `mouseup`, `mousemove`. |
+| Keyboard events | `keydown` fires on press; `keyup` fires on release. |
+| Form events | `input`, `change`, `submit`, `focus`, `blur`. |
+| `CustomEvent` | Creates an application-specific event; data can be passed in `detail`. |
 | `removeEventListener()` | Remove the matching listener registration. |
 | `event.target` | Element where the event originated. |
 | Capturing | Event travels from ancestors toward the target. |
