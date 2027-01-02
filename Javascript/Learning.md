@@ -3194,6 +3194,104 @@ document.body.appendChild(button);
 
 Prefer textContent for plain text, especially when content comes from users. Assigning untrusted content to innerHTML or insertAdjacentHTML() can introduce cross-site scripting (XSS).
 
+### Event types and registering event handlers
+
+An **event** is an action or occurrence detected by the browser that JavaScript can respond to. Events can come from user interaction, browser activity or other runtime actions.
+
+Common event categories include:
+
+| Category | Examples | Typical use |
+|---|---|---|
+| Mouse / pointer | `click`, `dblclick`, `mouseover`, `mouseout`, `mousedown`, `mouseup`, `mousemove` | Respond to pointer interaction. |
+| Keyboard | `keydown`, `keyup` | Handle key presses and shortcuts. |
+| Form / input | `input`, `change`, `submit`, `focus`, `blur` | Validate and process form interaction. |
+| Document / window | `DOMContentLoaded`, `load`, `resize`, `scroll` | Respond to document and viewport lifecycle changes. |
+
+**Inline event handler:** HTML can declare a handler attribute, but this mixes behaviour with markup and is generally less maintainable.
+
+```html
+<button onclick="handleClick()">Click me</button>
+<script>
+  function handleClick() {
+    console.log("Button clicked!");
+  }
+</script>
+```
+
+**addEventListener():** Prefer registering behaviour from JavaScript. It supports multiple listeners for the same event and options such as capture and once.
+
+```html
+<button id="myButton" type="button">Click me</button>
+<script>
+  const button = document.getElementById("myButton");
+
+  function handleClick(event) {
+    console.log("Button clicked!", event.type, event.target);
+  }
+
+  button.addEventListener("click", handleClick);
+
+  // Remove using the same event type and function reference:
+  // button.removeEventListener("click", handleClick);
+</script>
+```
+
+Calling `removeEventListener()` requires the same event type, listener function reference and matching capture setting used during registration. An anonymous function cannot be removed later unless its reference was saved.
+
+### The event object, mouse and keyboard details
+
+The browser passes an **event object** to the listener. It describes the event and provides methods to control its behaviour.
+
+| Property / method | Purpose |
+|---|---|
+| `event.type` | Event name, such as `"click"` or `"keydown"`. |
+| `event.target` | Element where the event originated. |
+| `event.currentTarget` | Element whose listener is currently running. |
+| `event.key` | Key value for keyboard events, such as `"Enter"` or `"a"`. |
+| `event.code` | Physical key position identifier, such as `"KeyA"`. |
+| `event.clientX` / `event.clientY` | Pointer coordinates relative to the viewport. |
+| `event.preventDefault()` | Cancels the browser's default action when the event is cancelable. |
+| `event.stopPropagation()` | Stops further propagation through the event path. |
+
+```js
+document.addEventListener("keydown", event => {
+  console.log("Key:", event.key);
+  console.log("Code:", event.code);
+
+  if (event.key === "Escape") {
+    console.log("Escape pressed");
+  }
+});
+
+document.addEventListener("click", event => {
+  console.log("Pointer position:", event.clientX, event.clientY);
+});
+```
+
+Use `keydown` when the key is pressed and `keyup` when it is released. Modifier properties such as `event.ctrlKey`, `event.shiftKey`, `event.altKey` and `event.metaKey` indicate whether those keys were held.
+
+**Default action vs propagation:** A link's navigation or a form's submission can be prevented with `preventDefault()`. This does not stop the event from bubbling. Use `stopPropagation()` only when you specifically need to stop propagation.
+
+### Dispatching a custom event
+
+`dispatchEvent()` synchronously dispatches an event to a target. Custom events can carry application-specific data in `detail`.
+
+```js
+const button = document.querySelector("#myButton");
+
+button.addEventListener("app:ready", event => {
+  console.log(event.detail.message);
+});
+
+button.dispatchEvent(
+  new CustomEvent("app:ready", {
+    detail: { message: "Application is ready" }
+  })
+);
+```
+
+The listener runs during the `dispatchEvent()` call. For built-in events, use the browser's normal interaction or APIs rather than manually dispatching them to imitate real user input; synthetic events do not grant trusted user-activation privileges.
+
 ### Event capturing and bubbling
 
 When an event propagates through the DOM, it can pass through three phases:
