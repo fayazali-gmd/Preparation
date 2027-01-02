@@ -3228,6 +3228,49 @@ console.log(employee.toString()); // [object Employee]
 
 Classes provide class syntax over JavaScript's prototype-based inheritance model.
 
+## Browser storage: localStorage and sessionStorage
+
+The Web Storage API provides origin-scoped key/value storage in the browser. Both `localStorage` and `sessionStorage` store **strings** and are synchronous APIs.
+
+| Feature | `localStorage` | `sessionStorage` |
+|---|---|---|
+| Lifetime | Persists until cleared by the application/user or browser policy. | Lives for the page session; normally cleared when the tab session ends. |
+| Scope | Same origin; shared by same-origin tabs/windows. | Same origin and a specific top-level browsing context (tab). |
+| Typical use | Persistent preferences such as a theme. | Temporary per-tab state such as a multi-step form. |
+
+**Common methods:** `setItem(key, value)` stores a string; `getItem(key)` returns a string or `null` when missing; `removeItem(key)` removes one key; `clear()` removes all keys for that storage area and origin.
+
+```js
+localStorage.setItem("theme", "dark");
+const theme = localStorage.getItem("theme"); // "dark"
+localStorage.removeItem("theme");
+
+sessionStorage.setItem("step", "2");
+const step = sessionStorage.getItem("step"); // "2"
+sessionStorage.clear();
+```
+
+**Store objects and arrays using JSON:**
+
+```js
+const user = { name: "John", age: 30 };
+localStorage.setItem("user", JSON.stringify(user));
+const rawUser = localStorage.getItem("user");
+const storedUser = rawUser === null ? null : JSON.parse(rawUser);
+
+const colors = ["red", "green", "blue"];
+sessionStorage.setItem("colors", JSON.stringify(colors));
+const rawColors = sessionStorage.getItem("colors");
+const storedColors = rawColors === null ? [] : JSON.parse(rawColors);
+```
+
+**Important considerations:**
+- Storage values are strings. Use `JSON.stringify()` and `JSON.parse()` for serializable objects/arrays, and handle missing or malformed data.
+- Storage quotas vary; writes can fail, for example with `QuotaExceededError`. Access may also be unavailable in restricted browser contexts.
+- Do not store passwords, access tokens or other sensitive data in Web Storage: same-origin JavaScript can read it, including injected scripts after an XSS vulnerability.
+- Storage is synchronous, so avoid large or frequent reads/writes on performance-critical paths.
+- The `storage` event can notify other same-origin documents of changes; it does not fire in the same document that made the change.
+
 ## DOM and Browser Events
 
 The **Document Object Model (DOM)** represents an HTML document as a tree of nodes. JavaScript can select elements and respond to user events through browser APIs.
