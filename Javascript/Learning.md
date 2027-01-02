@@ -2289,6 +2289,147 @@ const url = `/api/users?query=${encodeURIComponent(search)}`;
 
 
 
+### Fetch API: practical request patterns
+
+The Fetch API is a browser interface for HTTP requests. It returns a Promise that fulfils with a `Response`; it normally rejects only for network-level failures, invalid request setup or similar failures—not simply because the server returned a 4xx or 5xx status. Check `response.ok` (true for status 200–299) before treating the response as successful.
+
+**GET JSON with `.then()`:**
+
+```js
+fetch("https://jsonplaceholder.typicode.com/todos/1")
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => console.log(data))
+  .catch(error => console.error("Fetch error:", error));
+```
+
+**The same request with async/await:**
+
+```js
+async function fetchData(url) {
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error("Fetch error:", error);
+    throw error; // Preserve rejection for the caller.
+  }
+}
+
+fetchData("https://jsonplaceholder.typicode.com/todos/1")
+  .catch(error => console.error("Caller handled:", error.message));
+```
+
+**Customizing a request:** pass an options object as the second argument. For JSON POST requests, serialize the body and set the content type. Authorization headers should contain credentials obtained securely at runtime; never hard-code real tokens in source code.
+
+```js
+async function createPost(post) {
+  const response = await fetch("https://jsonplaceholder.typicode.com/posts", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(post)
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+createPost({ title: "Learning Fetch", body: "Practice API calls", userId: 1 })
+  .then(data => console.log(data))
+  .catch(error => console.error(error));
+```
+
+JSONPlaceholder is a **fake online REST API** intended for tutorials and testing. Its create/update/delete routes simulate REST behaviour; they do not persist changes to a real database. See the [JSONPlaceholder guide](https://jsonplaceholder.typicode.com/guide/).
+
+**Request and response details:**
+
+- Common request options include `method`, `headers`, `body`, `mode`, `credentials`, `cache` and `signal`.
+- Common methods are GET, POST, PUT, PATCH and DELETE. GET and HEAD requests do not have request bodies.
+- A response exposes `status`, `statusText`, `ok`, `headers` and body-reading methods such as `json()`, `text()`, `blob()` and `arrayBuffer()`.
+- The response body is a stream and is normally consumed once. Use `response.clone()` before reading if two consumers genuinely need a copy.
+- A successful HTTP response does not guarantee that its body is valid JSON; `response.json()` can still reject with a parsing error.
+
+**CORS and request modes:**
+
+- Cross-origin browser requests are governed by CORS. The server must return suitable CORS headers for the requesting origin and, where relevant, methods and headers.
+- `mode: "cors"` allows a CORS-enabled cross-origin request.
+- `mode: "same-origin"` restricts the request to the same origin.
+- `mode: "no-cors"` is not a CORS bypass. It generally produces an opaque response whose status and body cannot be read by JavaScript.
+- Cross-origin credentials (such as cookies) require appropriate client settings and server CORS/credential headers. Do not assume cookies are sent to another origin by default.
+
+**Cancellation:** use an `AbortController` when a request should be cancelled, for example when a user leaves a search page or starts a newer search.
+
+```js
+const controller = new AbortController();
+
+fetch("/api/search?q=javascript", {
+  signal: controller.signal
+})
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then(data => console.log(data))
+  .catch(error => {
+    if (error.name === "AbortError") {
+      console.log("Request cancelled");
+    } else {
+      console.error(error);
+    }
+  });
+
+// Cancel the request when it is no longer needed:
+controller.abort();
+```
+
+**Concurrent requests:** use `Promise.all()` when independent requests can run together and every result is required. Check each response status before parsing; `fetch()` does not reject automatically for HTTP error statuses.
+
+```js
+async function loadDashboard() {
+  const urls = [
+    "https://jsonplaceholder.typicode.com/users/1",
+    "https://jsonplaceholder.typicode.com/todos/1"
+  ];
+
+  const responses = await Promise.all(urls.map(url => fetch(url)));
+
+  for (const response of responses) {
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+  }
+
+  return Promise.all(responses.map(response => response.json()));
+}
+
+loadDashboard()
+  .then(([user, todo]) => console.log({ user, todo }))
+  .catch(error => console.error("Dashboard request failed:", error));
+```
+
+**Security and compatibility reminders:**
+
+- Prefer HTTPS; browsers may block insecure active mixed-content requests from HTTPS pages.
+- Encode user-provided query values with `encodeURIComponent()` or build URLs with `URL` / `URLSearchParams`. Encoding helps preserve URL structure; it does not replace server-side validation or output encoding.
+- Treat API data as untrusted. Validate expected fields and safely render text rather than injecting untrusted HTML.
+- Fetch is supported by modern browsers. For legacy environments, check the target browser support and use a suitable polyfill if required. Axios is an alternative HTTP client, not a Fetch polyfill.
+
 ### Creating and consuming a Promise
 
 Use the Promise constructor when you need to wrap an operation that will call you back with success or failure. Its executor function runs **synchronously** when the Promise is created; asynchronous work inside it, such as a timer or I/O operation, completes later.
