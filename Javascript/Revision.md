@@ -1483,3 +1483,11 @@ No architecture-specific JavaScript design questions have been covered in the re
 - **process.nextTick()**: Node.js queue processed before the event loop proceeds to its next phase; can starve I/O if abused.
 - **setImmediate()**: Node.js callback in the check phase, after poll.
 - **Typical Node order**: synchronous code → `process.nextTick()` → `setImmediate()` (for the simple example scheduled from the main module).
+
+
+## Console and Page Output — Quick Revision
+
+- `console.log()`, `console.error()`, `console.warn()`, `console.info()` and `console.table()` are debugging/logging methods.
+- `textContent` inserts plain text; it does not parse HTML.
+- `innerHTML` parses markup; do not insert untrusted strings because of XSS risk.
+- `document.write()` writes to the document stream and can replace the loaded page; avoid it in modern application code.
