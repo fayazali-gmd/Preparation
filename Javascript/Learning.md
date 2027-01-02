@@ -2483,6 +2483,9 @@ function greet(name) {
 
 **Function expression (can be anonymous):**
 
+A **parameter** is the variable named in a function definition; an **argument** is the actual value supplied when the function is called. In the examples below, `name` is a parameter and `"John"` is the argument.
+
+
 ```js
 const greetExpression = function (name) {
   return "Hello, " + name + "!";
@@ -2496,6 +2499,39 @@ const greetArrow = name => "Hello, " + name + "!";
 ```
 
 Arrow functions have lexical `this` and do not have their own `arguments` object or construct behaviour. They are not a drop-in replacement for every regular function.
+
+**Callback function:**
+
+A **callback** is a function passed to another function so the receiving function can invoke it. A callback can be a named function, anonymous function or arrow function.
+
+```js
+function greet(name, callback) {
+  return callback(name);
+}
+
+function sayHello(name) {
+  return "Hello, " + name + "!";
+}
+
+console.log(greet("John", sayHello)); // Hello, John!
+```
+
+Here, `sayHello` is passed as a callback; it is not called at the point where it is passed.
+
+**Function constructor:**
+
+The `Function` constructor creates a function from strings containing parameter names and function-body code:
+
+```js
+const greetWithConstructor = new Function(
+  "name",
+  "return 'Hello, ' + name + '!'"
+);
+
+console.log(greetWithConstructor("John")); // Hello, John!
+```
+
+Avoid this form in normal application code: the body is parsed dynamically, it has security implications similar to evaluating code, and it does not close over the local lexical scope where the constructor is called. Prefer function declarations, expressions or arrow functions.
 
 **Immediately Invoked Function Expression (IIFE):**
 
