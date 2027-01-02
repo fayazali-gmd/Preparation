@@ -167,6 +167,16 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 
 ## Arrays, Iteration and Objects
 
+### Array basics
+
+- Create with an array literal: `const items = ["A", "B"]`; an empty array is `[]`.
+- Indexes start at 0; read/update with `items[0]`; `items.length` gives the length.
+- `push()` adds at the end; `pop()` removes from the end.
+- `unshift()` adds at the beginning; `shift()` removes from the beginning.
+- `new Array(3)` creates three empty slots, not `[3]`; prefer `[3]` for a one-item array.
+- Use `for...of` for values, `forEach()` for callback side effects, and indexed `for` when the index is needed.
+- Assigning `arr[5]` when the array is shorter can create empty slots; `length` becomes 6.
+
 ### Array methods
 
 | Method | Purpose | Mutates source? |
