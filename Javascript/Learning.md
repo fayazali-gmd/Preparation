@@ -3113,6 +3113,18 @@ When binding rules conflict, **`new` binding takes precedence** over explicit, i
 
 `const` does not change these rules: it prevents reassignment of the variable, not changes to a function's `this`.
 
+**Top-level `this` depends on the script environment:**
+
+| Environment | Top-level `this` |
+|---|---|
+| Browser classic script | `window` |
+| JavaScript ES module | `undefined` |
+| Node.js CommonJS module | `module.exports` (the module wrapper's exports object) |
+
+Do not assume top-level `this` is always the global object. Also, Node.js CommonJS and ES modules have different top-level behaviour.
+
+**Recommended reading:** [The `this` keyword in JavaScript — freeCodeCamp](https://www.freecodecamp.org/news/the-this-keyword-in-javascript/)
+
 **Key takeaway:** Determine `this` from the invocation form, and repeat the analysis for every call.
 
 ### Constructors, classes and `new` binding
