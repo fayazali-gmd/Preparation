@@ -105,6 +105,20 @@ Use a ref for imperative DOM work, not as the default way to manage UI state.
 6. **Why should you avoid mixing state and direct ref mutation for the same controlled input?** A later render can restore the value held in React state.
 
 
+## Libraries and Frameworks — Quick Revision
+
+- **Library:** reusable code that your application calls through a public API.
+- **Framework:** provides application structure and usually calls your code (inversion of control).
+- **Standard library:** functionality supplied with a language/runtime.
+- **Third-party library:** separately developed reusable package.
+- **React:** JavaScript UI library.
+- **Angular:** web application framework.
+- **Node.js:** JavaScript runtime, not a framework.
+- **Examples of libraries:** React, jQuery, NumPy, pandas.
+- **Examples of frameworks:** Angular, Next.js, Spring.
+
+**Interview answer:** With a library, your code is in control and calls the library; with a framework, the framework controls the application flow and calls your code.
+
 ## React Fundamentals
 
 - **React:** JavaScript library for building component-based user interfaces.
