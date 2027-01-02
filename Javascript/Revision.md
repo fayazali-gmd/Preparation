@@ -71,6 +71,25 @@ A quick brush-up of the concepts covered so far. Focus on the key ideas and prac
 | Bitwise | `&`, `|`, `^`, `~`, `<<`, `>>`, `>>>` | Operate on 32-bit integer representations. |
 | Other | `typeof`, `delete`, `new`, `void`, `in`, `instanceof` | Type, property, construction and related operations. |
 
+**Quick examples:**
+```js
+5 + 3;          // 8
+10 % 3;         // 1
+let n = 5; n++; // n is 6
+let x = 10; x += 5; // x is 15
+5 == "5";       // true
+5 === "5";      // false
+true && false;  // false
+true || false;  // true
+!true;          // false
+typeof 10;      // "number"
+void 0;         // undefined
+```
+
+- `delete obj.key` removes a configurable object property, not a variable binding.
+- `new Constructor()` creates an instance and invokes the constructor.
+- **BigInt** and **Symbol** are also primitive types; arrays and functions are object values.
+
 ### Short-circuiting
 
 ```js
