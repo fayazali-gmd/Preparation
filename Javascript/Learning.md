@@ -930,6 +930,93 @@ Number(undefined); // NaN
 
 Use `parseInt(text, 10)` or `parseFloat(text)` when you intentionally want to parse a numeric prefix from text such as `"42px"`. Use `Number()` when the entire input should represent a valid number. Check `Number.isNaN()` when validating conversion results.
 
+### Math object
+
+The built-in `Math` object provides mathematical constants and static methods. It is **not a constructor**; call its methods directly as `Math.method()`.
+
+| Method | Purpose | Example / result |
+|---|---|---|
+| `Math.abs(x)` | Absolute value. | `Math.abs(-10)` → `10` |
+| `Math.round(x)` | Nearest integer; exact halves round toward +Infinity. | `Math.round(4.8)` → `5`; `Math.round(-4.5)` → `-4` |
+| `Math.ceil(x)` | Smallest integer greater than or equal to x. | `Math.ceil(4.2)` → `5` |
+| `Math.floor(x)` | Largest integer less than or equal to x. | `Math.floor(4.8)` → `4` |
+| `Math.min(...values)` | Smallest argument; no arguments returns `Infinity`. | `Math.min(1, 2, 3)` → `1` |
+| `Math.max(...values)` | Largest argument; no arguments returns `-Infinity`. | `Math.max(1, 2, 3)` → `3` |
+| `Math.random()` | Pseudo-random number in the range [0, 1). | `Math.random()` → e.g. `0.42` |
+
+**Random integer in an inclusive range:**
+
+```js
+const min = 10;
+const max = 20;
+
+const randomInteger =
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
+console.log(randomInteger); // An integer from 10 through 20
+```
+
+The formula assumes `min` and `max` are integers and `min <= max`. `Math.random()` is not cryptographically secure; use `crypto.getRandomValues()` for security-sensitive randomness.
+
+### Number object and numeric methods
+
+The `Number` function converts a value to the primitive number type. Calling `new Number(value)` instead creates a wrapper object and is generally best avoided.
+
+```js
+const primitive = Number("10");       // 10 (primitive)
+const wrapped = new Number(10);       // Number object (avoid in normal code)
+
+console.log(typeof primitive);        // "number"
+console.log(typeof wrapped);          // "object"
+console.log(wrapped.valueOf());       // 10 (primitive value)
+```
+
+**Number instance methods:**
+
+| Method | Purpose | Example / result |
+|---|---|---|
+| `toString(radix)` | Converts a number to a string; radix is the base (2–36). | `(10).toString(2)` → `"1010"` |
+| `toFixed(digits)` | Formats with a fixed number of digits after the decimal point; returns a string. | `(3.14159).toFixed(2)` → `"3.14"` |
+| `toPrecision(precision)` | Formats to the requested number of significant digits; returns a string. | `(123.456).toPrecision(4)` → `"123.5"` |
+| `toLocaleString(locales, options)` | Formats using locale-specific conventions. | `(1000000).toLocaleString("en-IN")` → commonly `"10,00,000"` |
+| `valueOf()` | Returns the primitive numeric value from a Number object. | `new Number(10).valueOf()` → `10` |
+
+**Static Number methods:**
+
+| Method | Purpose | Example / result |
+|---|---|---|
+| `Number.isNaN(value)` | True only when the value is the numeric `NaN`; does not coerce. | `Number.isNaN("hello")` → `false` |
+| `Number.isFinite(value)` | True only for finite number values; does not coerce. | `Number.isFinite(10)` → `true` |
+| `Number.isInteger(value)` | Checks whether a value is an integer number. | `Number.isInteger(10)` → `true` |
+| `Number.parseFloat(text)` | Parses a floating-point numeric prefix. | `Number.parseFloat("3.14px")` → `3.14` |
+| `Number.parseInt(text, radix)` | Parses an integer using the specified base. | `Number.parseInt("10", 2)` → `2` |
+
+The global `parseInt()` and `parseFloat()` functions are equivalent to `Number.parseInt()` and `Number.parseFloat()`.
+
+**Understanding NaN (Not-a-Number):**
+
+- `NaN` is a special value whose type is `"number"`. It can result from invalid numeric operations such as `0 / 0` or `Number("hello")`.
+- Comparisons with `NaN` are false, including `NaN === NaN`.
+- Prefer `Number.isNaN(value)` for strict detection. Global `isNaN(value)` first coerces its argument, so `isNaN("hello")` is true while `Number.isNaN("hello")` is false.
+- `Number.isFinite(value)` similarly avoids coercion: `Number.isFinite("10")` is false.
+
+```js
+console.log(typeof NaN);                  // "number"
+console.log(0 / 0);                       // NaN
+console.log(Number("hello"));             // NaN
+console.log(NaN === NaN);                 // false
+
+console.log(Number.isNaN(NaN));           // true
+console.log(Number.isNaN("hello"));       // false
+console.log(isNaN("hello"));              // true (coerces first)
+
+console.log(Number.isFinite(10));         // true
+console.log(Number.isFinite(Infinity));   // false
+console.log(Number.isInteger(10));        // true
+```
+
+**Important:** `toFixed()`, `toPrecision()` and `toLocaleString()` return formatted strings, not numbers. Formatting a floating-point number is not the same as performing exact decimal arithmetic; for currency calculations, consider integer minor units or a decimal arithmetic library.
+
 #### Abstract equality and strict equality
 
 Strict equality (===) compares without converting operands to a common type. Loose equality (==) applies the abstract equality rules, which can perform conversions before comparing.
