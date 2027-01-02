@@ -492,6 +492,37 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 
 
 
+### JSON quick revision
+
+- **JSON:** Language-independent text format for structured data exchange; inspired by JavaScript object literals, but not the same thing.
+- **Valid values:** Object, array, string, number, boolean and `null`.
+- **Syntax:** Double-quoted keys/strings; no comments, trailing commas, `undefined`, functions, symbols, `NaN` or `Infinity`.
+- **`JSON.parse(text)`:** JSON text → JavaScript value; invalid text throws `SyntaxError`.
+- **`JSON.stringify(value)`:** Supported JavaScript value → JSON text.
+- **Pretty print:** `JSON.stringify(value, null, 2)`.
+- **Replacer:** Second argument can filter or transform serialized values.
+- **Serialization edge cases:** Undefined/function/symbol object properties are omitted; those array entries become `null`; `NaN`/Infinity become `null`; BigInt and circular references throw by default.
+- **API response:** `await response.json()` parses the body and returns a Promise.
+- **JSON request:** Set `Content-Type: application/json` and use `JSON.stringify(data)` for the body.
+- **HTTP status:** Check `response.ok`; a 404/500 does not normally reject `fetch()`.
+- **JSON Schema:** Describes expected JSON structure, types and constraints for validation.
+- **JSONP:** Legacy script-tag callback technique; prefer CORS-enabled APIs and `fetch()`.
+- **Security:** Treat parsed data as untrusted; validate it and never use `eval()` to parse JSON.
+
+### Sync vs async quick revision
+
+| Synchronous | Asynchronous |
+|---|---|
+| Current operation completes before the next statement proceeds. | Program can continue while an operation is pending. |
+| Long-running work blocks the current JavaScript thread. | Completion is handled later through callbacks, Promise reactions or async continuations. |
+| Executes on the current call stack. | Does not automatically mean parallel execution. |
+
+- A callback can be synchronous or asynchronous; it depends on when the receiving function invokes it.
+- `setTimeout(fn, 0)` schedules a later task; it does not run immediately.
+- `async` functions always return Promises.
+- `await` pauses the current async function's continuation, not the whole JavaScript thread.
+- Promise handlers run as microtasks; timer callbacks run as tasks.
+
 ### Async execution and concurrency
 
 | Concept | Remember |
