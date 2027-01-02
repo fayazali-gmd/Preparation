@@ -618,6 +618,19 @@ The combinators do not automatically cancel other operations when the aggregate 
 - `async` functions always return Promises; `await` suspends only the current async function's continuation.
 - Use sequential `await` for dependent work; use `Promise.all()` for independent work that can start concurrently.
 
+### Fetch API quick revision
+
+- **`fetch(url, options)`:** Starts an HTTP request and returns a Promise for a `Response`.
+- **Success check:** `response.ok` is true for HTTP 200–299. A 404/500 normally fulfils the fetch Promise; check status yourself.
+- **Read body:** `response.json()`, `text()`, `blob()`, `arrayBuffer()`; body is normally consumed once.
+- **JSON request:** Set `Content-Type: application/json` and pass `JSON.stringify(data)` as the body.
+- **Options:** `method`, `headers`, `body`, `mode`, `credentials`, `cache`, `signal`.
+- **CORS:** Server response headers control whether browser JavaScript can read cross-origin responses. `no-cors` is not a workaround; it returns an opaque response.
+- **Cancellation:** Pass an `AbortController().signal`; call `controller.abort()` to cancel.
+- **Concurrency:** Use `Promise.all()` for independent requests; check every HTTP response status before parsing.
+- **JSONPlaceholder:** Fake REST API for learning/testing; simulated writes are not persisted. [Guide](https://jsonplaceholder.typicode.com/guide/).
+- **Security:** Prefer HTTPS, encode URL query values, validate response data and do not hard-code real authorization tokens.
+
 ### Promise and fetch flow
 
 ```js
