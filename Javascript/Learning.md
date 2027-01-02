@@ -482,6 +482,29 @@ print(null);      // null
 
 **Remember:** `null` does not trigger the default. Default parameter expressions are evaluated when the function is called.
 
+#### Template literal features
+
+Template literals use backticks and support interpolation with `${...}`, multiline text and escaped backticks.
+
+```js
+const name = "Alice";
+const age = 30;
+console.log(`Hello, my name is ${name} and I am ${age} years old.`);
+// Hello, my name is Alice and I am 30 years old.
+
+const x = 10;
+const y = 20;
+console.log(`The sum is ${x + y}.`); // The sum is 30.
+
+const multiline = `This is a multiline
+string created using
+template literals.`;
+
+const message = `A backtick inside: \` `;
+console.log(message); // A backtick inside: `
+```
+
+Expressions inside `${...}` are evaluated as JavaScript expressions. Template literals can also be used as **tagged templates**, where a tag function receives the literal string segments and interpolated values separately.
 #### Template literals and multiline strings
 
 Backticks create **template literals**. They support interpolation with `${expression}` and can span multiple lines.
