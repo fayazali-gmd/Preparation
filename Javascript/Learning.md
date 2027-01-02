@@ -691,6 +691,82 @@ JavaScript operators can be grouped by the operation they perform.
 
 Use **strict equality** (`===` and `!==`) by default when you want to compare without implicit type conversion. Loose equality (`==`) may coerce operands before comparison.
 
+
+#### Operator examples
+
+**Arithmetic operators:**
+
+```js
+console.log(5 + 3);  // 8
+console.log(10 - 4); // 6
+console.log(6 * 2);  // 12
+console.log(20 / 5); // 4
+console.log(10 % 3); // 1 (remainder)
+
+let count = 5;
+count++;
+console.log(count); // 6
+
+let value = 8;
+value--;
+console.log(value); // 7
+```
+
+**Assignment operators:**
+
+```js
+let x = 10;
+x += 5; // 15
+x -= 3; // 12
+x *= 2; // 24
+x /= 4; // 6
+```
+
+**Comparison and logical operators:**
+
+```js
+const a = 5;
+const b = 10;
+
+console.log(a == "5");   // true: loose equality coerces
+console.log(a === "5");  // false: different types
+console.log(b !== "10"); // true
+console.log(a > 3);      // true
+console.log(b <= 10);    // true
+
+const p = true;
+const q = false;
+console.log(p && q); // false
+console.log(p || q); // true
+console.log(!p);     // false
+```
+
+**Other operators:**
+
+```js
+const amount = 10;
+console.log(typeof amount); // "number"
+
+const user = { name: "John", age: 30 };
+delete user.age;
+console.log(user); // { name: "John" }
+
+function Person(name) {
+  this.name = name;
+}
+const person = new Person("John");
+console.log(person.name); // "John"
+
+const result = void 0;
+console.log(result); // undefined
+```
+
+- `typeof` returns a string describing the operand's type. Historical quirk: `typeof null` is `"object"`.
+- `delete` removes an object's configurable property; it does not delete a variable declaration.
+- `new` constructs an object from a constructor function or class.
+- `void expression` evaluates the expression and returns `undefined`.
+
+
 #### Implicit type coercion
 
 **Type coercion** is converting a value from one type to another. It can be explicit—for example, `Number("12")`—or implicit, where JavaScript performs conversion as part of an operation.
