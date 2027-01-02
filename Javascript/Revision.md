@@ -223,6 +223,10 @@ JavaScript always passes arguments **by value**. When the value is an object, th
 | `sort()` | Sort in place; default order is string-based. | Yes |
 
 Numeric sorting needs a comparator: `numbers.sort((a, b) => a - b)`.
+- `toString()`: comma-separated string; `join(separator)`: custom separator.
+- `push()` / `unshift()`: return new length; `pop()` / `shift()`: return removed item (or `undefined`).
+- `indexOf()`: first matching index or -1; `includes()`: Boolean; `find()`: first matching item or `undefined`.
+- `reverse()` and `sort()` mutate and return the same array.
 
 ### Iteration choice
 
