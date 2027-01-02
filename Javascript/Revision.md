@@ -109,6 +109,23 @@ switch (role) {
 // Full access
 ```
 
+### Math and Number quick reference
+
+- `Math` is a non-constructor object; its methods are static.
+- `Math.abs(-10)` → 10; `round(4.8)` → 5; `ceil(4.2)` → 5; `floor(4.8)` → 4.
+- `Math.min(1, 2, 3)` → 1; `Math.max(1, 2, 3)` → 3.
+- `Math.random()` returns a pseudo-random number in [0, 1), not including 1.
+- Inclusive random integer: `Math.floor(Math.random() * (max - min + 1)) + min`.
+- `Number(value)` returns a primitive number; `new Number(value)` creates a wrapper object (avoid in normal code).
+- `toString(radix)` converts to a string; `toFixed(digits)` formats decimal places; `toPrecision(n)` formats significant digits.
+- `toFixed()`, `toPrecision()` and `toLocaleString()` return strings.
+- `toLocaleString("en-IN")` formats using Indian grouping, e.g. 1,000,000 → "10,00,000".
+- `valueOf()` returns the primitive value of a Number wrapper.
+- `Number.isNaN(value)` checks NaN without coercion; global `isNaN()` coerces first.
+- `Number.isFinite(value)` checks finite number values without coercion; `Number.isInteger(value)` checks integer values.
+- `Number.parseFloat("3.14px")` → 3.14; `Number.parseInt("10", 2)` → 2.
+- `typeof NaN` is "number"; `NaN === NaN` is false.
+
 ### Short-circuiting
 
 ```js
