@@ -809,6 +809,45 @@ const number2 = +text;        // 15 (unary plus)
 - Unary plus (`+value`) performs numeric conversion in a concise form.
 - `value + ""` works through implicit string coercion, but is less clear than String(value).
 
+### Conditional statements: if-else and switch
+
+Conditional statements let a program choose which code to execute based on a condition.
+
+**if / else if / else:** use this when conditions involve ranges, comparisons or different Boolean expressions.
+
+```js
+const score = 72;
+
+if (score >= 90) {
+  console.log("Grade A");
+} else if (score >= 60) {
+  console.log("Pass");
+} else {
+  console.log("Try again");
+}
+// Output: Pass
+```
+
+**switch:** use this when one expression is compared against several possible values. A `case` uses strict equality (`===`) matching. Use `break` to exit after a match; without it, execution falls through into the following cases until a break or the end of the switch.
+
+```js
+const fruit = "apple";
+
+switch (fruit) {
+  case "apple":
+    console.log("It's an apple");
+    break;
+  case "banana":
+    console.log("It's a banana");
+    break;
+  default:
+    console.log("It's something else");
+}
+// Output: It's an apple
+```
+
+Intentional fall-through can be used when multiple cases share the same action. Add a comment when doing so, so the behaviour is clear.
+
 ### Boolean conversion and truthy/falsy values
 
 Use `Boolean(value)` or the double-negation operator `!!value` to convert any value to a Boolean.
@@ -2989,6 +3028,35 @@ Classes provide class syntax over JavaScript's prototype-based inheritance model
 ## DOM and Browser Events
 
 The **Document Object Model (DOM)** represents an HTML document as a tree of nodes. JavaScript can select elements and respond to user events through browser APIs.
+
+### Browser popup dialogs: alert, confirm and prompt
+
+Browsers provide three built-in, synchronous dialog functions:
+
+| Dialog | Purpose | Return value |
+|---|---|---|
+| `alert(message)` | Displays an informational message with an OK button. | `undefined` |
+| `confirm(message)` | Asks the user to confirm, with OK and Cancel. | `true` for OK; `false` for Cancel |
+| `prompt(message, defaultValue)` | Requests text input, optionally showing a default value. | Entered string, or `null` if Cancel is clicked |
+
+```js
+alert("Hello, world!");
+
+const approved = confirm("Do you want to continue?");
+console.log(approved); // true or false
+
+const name = prompt("Enter your name:", "John Doe");
+if (name !== null) {
+  alert("Hello, " + name + "!");
+} else {
+  alert("You cancelled the operation.");
+}
+```
+
+**Important notes:**
+- An empty prompt submission returns an empty string (`""`); Cancel returns `null`. Check for `null` when distinguishing cancellation from an empty answer.
+- These dialogs are browser APIs, not part of core JavaScript. They may be unavailable in environments such as Node.js and can be suppressed or behave differently in embedded contexts.
+- Dialogs block normal page interaction while open. Prefer custom accessible UI for richer or frequent application interactions.
 
 ### Selecting elements
 
