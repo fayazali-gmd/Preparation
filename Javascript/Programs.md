@@ -45,6 +45,11 @@ This file records coding problems asked during interview preparation.
 - [Check whether a number is prime](#check-whether-a-number-is-prime)
 - [Generate prime numbers in a range](#generate-prime-numbers-in-a-range)
 
+### Function fundamentals
+- [Calculate rectangle area](#calculate-rectangle-area)
+- [Convert Celsius to Fahrenheit](#convert-celsius-to-fahrenheit)
+- [Check whether a number is even](#check-whether-a-number-is-even)
+
 ### Functions and polyfills
 - [Implement Array.prototype.map](#implement-arrayprototypemap)
 - [Implement Array.prototype.filter](#implement-arrayprototypefilter)
@@ -629,6 +634,65 @@ console.log(summaries);
 **Complexity:** O(p) time across all p purchase records, plus O(u) output storage for u users.
 
 **Production note:** toFixed() formats a floating-point result; it is not a robust money arithmetic system. For financial calculations, use integer minor units or a decimal arithmetic library.
+
+---
+
+## Calculate rectangle area
+
+**Problem:** Write a function that accepts width and height and returns the rectangle's area.
+
+```js
+function calculateRectangleArea(width, height) {
+  return width * height;
+}
+
+console.log(calculateRectangleArea(5, 7)); // 35
+console.log(calculateRectangleArea(4, 3)); // 12
+```
+
+**Logic:** Area = width × height.
+
+**Complexity:** O(1) time and O(1) space.
+
+---
+
+## Convert Celsius to Fahrenheit
+
+**Problem:** Convert a temperature in Celsius to Fahrenheit.
+
+```js
+function convertToFahrenheit(celsius) {
+  return (celsius * 9 / 5) + 32;
+}
+
+console.log(convertToFahrenheit(20)); // 68
+console.log(convertToFahrenheit(0));  // 32
+console.log(convertToFahrenheit(-40)); // -40
+```
+
+**Formula:** Fahrenheit = (Celsius × 9 / 5) + 32.
+
+**Complexity:** O(1) time and O(1) space.
+
+---
+
+## Check whether a number is even
+
+**Problem:** Return `true` if a number is even; otherwise return `false`.
+
+```js
+function isEven(number) {
+  return number % 2 === 0;
+}
+
+console.log(isEven(6));  // true
+console.log(isEven(3));  // false
+console.log(isEven(-4)); // true
+```
+
+**Logic:** An even integer has a remainder of zero when divided by 2.
+
+**Complexity:** O(1) time and O(1) space.
 
 ---
 
