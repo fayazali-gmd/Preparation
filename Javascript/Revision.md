@@ -429,6 +429,17 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 
 ## Execution and Functions
 
+### `this` quick rules
+
+- Ordinary function `this` depends on the **call site**, not where the function was defined.
+- `obj.method()`: `this` is `obj` (implicit binding).
+- `fn.call(obj, ...args)` / `fn.apply(obj, args)`: invoke immediately with explicit `this`.
+- `fn.bind(obj)`: returns a new function with `this` bound for later calls.
+- Standalone ordinary call: `undefined` in strict mode; global object in non-strict script code.
+- Arrow functions have lexical `this`; they do not create their own `this`.
+- A constructor called with `new` gets a newly created instance as `this`.
+- Top-level `this` depends on the environment: browser classic script → `window`; ES module → `undefined`; Node.js CommonJS module wrapper → `module.exports`.
+
 ### Execution
 
 | Concept | Remember |
