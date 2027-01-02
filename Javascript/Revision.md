@@ -90,6 +90,25 @@ void 0;         // undefined
 - `new Constructor()` creates an instance and invokes the constructor.
 - **BigInt** and **Symbol** are also primitive types; arrays and functions are object values.
 
+### Conditional statements
+
+- `if` / `else if` / `else`: choose branches using Boolean conditions; suitable for ranges and compound conditions.
+- `switch`: compares one expression with `case` values using strict equality (`===`).
+- Use `break` to stop a matched case; without it, execution falls through.
+- `default` runs when no case matches.
+
+```js
+const role = "admin";
+switch (role) {
+  case "admin":
+    console.log("Full access");
+    break;
+  default:
+    console.log("Standard access");
+}
+// Full access
+```
+
 ### Short-circuiting
 
 ```js
@@ -296,6 +315,19 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 **Memory cue:** Debounce waits for silence; throttle enforces a rate limit.
 
 ## DOM and Browser Events
+
+### Browser popup dialogs
+
+| Function | Purpose | Return |
+|---|---|---|
+| `alert(message)` | Information / OK dialog | `undefined` |
+| `confirm(message)` | OK or Cancel confirmation | `true` / `false` |
+| `prompt(message, defaultValue)` | Text input dialog | String / `null` on Cancel |
+
+- Prompt Cancel returns `null`; submitting an empty field returns `""`.
+- Built-in browser dialogs are synchronous and block page interaction while open.
+- They are browser APIs, not available in every JavaScript runtime.
+
 
 | Concept / API | Remember |
 |---|---|
