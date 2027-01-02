@@ -16,6 +16,18 @@ This file records coding problems asked during interview preparation.
 - [Event loop output order](#event-loop-output-order)
 - [Promise and async/await output order](#promise-and-asyncawait-output-order)
 
+### Array method practice
+- [Implement a stack using push and pop](#implement-a-stack-using-push-and-pop)
+- [Join strings with a separator](#join-strings-with-a-separator)
+- [Implement a queue using unshift and pop](#implement-a-queue-using-unshift-and-pop)
+- [Slice and concatenate arrays](#slice-and-concatenate-arrays)
+- [Reverse then sort numbers](#reverse-then-sort-numbers)
+- [Double values and filter results](#double-values-and-filter-results)
+- [Sum an array using reduce](#sum-an-array-using-reduce)
+- [Find a string by prefix or substring](#find-a-string-by-prefix-or-substring)
+- [Check whether an array includes a value](#check-whether-an-array-includes-a-value)
+- [Print people using forEach](#print-people-using-foreach)
+
 ### Arrays, strings and collections
 - [Generate all contiguous subarrays](#generate-all-contiguous-subarrays)
 - [Count character frequency](#count-character-frequency)
@@ -404,6 +416,212 @@ createTimers();
 - setTimeout schedules callbacks; it does not run them immediately. The delay is a minimum scheduling threshold, not a promise of exact execution time.
 
 **Technical terms:** lexical environment, closure, function scope, block scope, per-iteration binding, task queue.
+
+---
+
+## Implement a stack using push and pop
+
+**Problem:** Implement a last-in, first-out (LIFO) stack with array \`push()\` and \`pop()\`.
+
+\`\`\`js
+function createStack() {
+  const items = [];
+  return {
+    push(value) { return items.push(value); },
+    pop() { return items.pop(); },
+    peek() { return items[items.length - 1]; },
+    isEmpty() { return items.length === 0; }
+  };
+}
+
+const stack = createStack();
+stack.push(10);
+stack.push(20);
+console.log(stack.pop());  // 20
+console.log(stack.peek()); // 10
+\`\`\`
+
+**Complexity:** O(1) amortized time for push/pop; O(n) storage.
+
+---
+
+## Join strings with a separator
+
+**Problem:** Join strings using a supplied separator.
+
+\`\`\`js
+function joinStrings(words, separator) {
+  return words.join(separator);
+}
+
+console.log(joinStrings(["JavaScript", "Node", "React"], " | "));
+// "JavaScript | Node | React"
+\`\`\`
+
+**Complexity:** O(n + L), where L is the output string length.
+
+---
+
+## Implement a queue using unshift and pop
+
+**Problem:** Implement a first-in, first-out (FIFO) queue. Add items at the beginning with \`unshift()\` and remove the oldest item from the end with \`pop()\`.
+
+\`\`\`js
+function createQueue() {
+  const items = [];
+  return {
+    enqueue(value) { return items.unshift(value); },
+    dequeue() { return items.pop(); },
+    isEmpty() { return items.length === 0; }
+  };
+}
+
+const queue = createQueue();
+queue.enqueue("A");
+queue.enqueue("B");
+console.log(queue.dequeue()); // "A"
+console.log(queue.dequeue()); // "B"
+\`\`\`
+
+**Complexity:** O(n) per operation because elements may shift. For high-throughput queues, use a head index or deque.
+
+---
+
+## Slice and concatenate arrays
+
+**Problem:** Slice from start (inclusive) to end (exclusive), then concatenate another array.
+
+\`\`\`js
+function sliceAndConcatArrays(values, start, end, extra) {
+  return values.slice(start, end).concat(extra);
+}
+
+console.log(sliceAndConcatArrays([1, 2, 3, 4, 5], 1, 4, [6, 7]));
+// [2, 3, 4, 6, 7]
+\`\`\`
+
+**Complexity:** O(k + m) time and space, where k is the slice length and m is the extra array length.
+
+---
+
+## Reverse then sort numbers
+
+**Problem:** Reverse an array, then sort it in ascending numeric order.
+
+\`\`\`js
+function reverseThenSort(numbers) {
+  return [...numbers].reverse().sort((a, b) => a - b);
+}
+
+console.log(reverseThenSort([3, 1, 2, 10])); // [1, 2, 3, 10]
+\`\`\`
+
+**Note:** The spread creates a shallow copy so the input is not mutated. The comparator is required for numeric sorting.
+
+**Complexity:** O(n log n) time and O(n) space.
+
+---
+
+## Double values and filter results
+
+**Problem:** Double each number, then keep only doubled values that are not greater than 10.
+
+\`\`\`js
+function doubleAndFilter(numbers) {
+  return numbers
+    .map(number => number * 2)
+    .filter(number => number <= 10);
+}
+
+console.log(doubleAndFilter([1, 3, 5, 6, 8])); // [2, 6, 10]
+\`\`\`
+
+**Complexity:** O(n) time and O(n) space.
+
+---
+
+## Sum an array using reduce
+
+**Problem:** Return the sum of all numbers.
+
+\`\`\`js
+function sumArray(numbers) {
+  return numbers.reduce((total, current) => total + current, 0);
+}
+
+console.log(sumArray([1, 2, 3, 4, 5])); // 15
+console.log(sumArray([])); // 0
+\`\`\`
+
+**Complexity:** O(n) time and O(1) auxiliary space.
+
+---
+
+## Find a string by prefix or substring
+
+**Problem:** Return the index of the first string starting with a prefix. If none starts with it, return the index of the first string containing it anywhere. Return -1 if there is no match.
+
+\`\`\`js
+function findStringIndex(words, prefix) {
+  const startsWithMatch = words.find(word => word.startsWith(prefix));
+
+  if (startsWithMatch !== undefined) {
+    return words.indexOf(startsWithMatch);
+  }
+
+  return words.findIndex(word => word.indexOf(prefix) !== -1);
+}
+
+console.log(findStringIndex(["JavaScript", "Node.js", "React"], "No")); // 1
+console.log(findStringIndex(["JavaScript", "Node.js", "React"], "act")); // 2
+console.log(findStringIndex(["JavaScript", "Node.js"], "xyz")); // -1
+\`\`\`
+
+**Note:** \`find()\` returns the matching string, so array \`indexOf()\` gets its position. The fallback uses string \`indexOf()\` to test for a substring.
+
+**Complexity:** O(n × m) worst case, where n is the number of strings and m is the string length.
+
+---
+
+## Check whether an array includes a value
+
+**Problem:** Return whether the array contains the requested value.
+
+\`\`\`js
+function containsValue(values, target) {
+  return values.includes(target);
+}
+
+console.log(containsValue([1, 2, 3], 2)); // true
+console.log(containsValue([1, 2, 3], 5)); // false
+\`\`\`
+
+**Complexity:** O(n) time and O(1) auxiliary space.
+
+---
+
+## Print people using forEach
+
+**Problem:** Print each person's name and age.
+
+\`\`\`js
+function printPeople(people) {
+  people.forEach(person => {
+    console.log(\`\${person.name} is \${person.age} years old\`);
+  });
+}
+
+printPeople([
+  { name: "John", age: 28 },
+  { name: "Sara", age: 25 }
+]);
+// John is 28 years old
+// Sara is 25 years old
+\`\`\`
+
+**Remember:** \`forEach()\` is for side effects and returns \`undefined\`; it does not create a transformed array.
+
+**Complexity:** O(n) time and O(1) auxiliary space, excluding output handling.
 
 ---
 
