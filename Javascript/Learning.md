@@ -1943,6 +1943,117 @@ A useful step-by-step mental model:
 
 **Terminology note:** Promise reactions are microtasks. Timer callbacks and many event callbacks are tasks (often called macrotasks in teaching material). The event-loop diagram is a learning aid rather than a complete specification of browser scheduling.
 
+### Synchronous and asynchronous JavaScript
+
+**Synchronous code** runs in sequence on the current call stack. The next statement waits until the current statement or function finishes.
+
+```js
+console.log("Before");
+function syncTask() {
+  console.log("Task 1");
+  console.log("Task 2");
+}
+syncTask();
+console.log("After");
+
+// Before
+// Task 1
+// Task 2
+// After
+```
+
+**Asynchronous operations** let JavaScript continue running other work while an operation is pending. A later callback or Promise continuation runs when the operation is ready and the event loop can process it.
+
+```js
+console.log("Before");
+
+setTimeout(() => {
+  console.log("Task 2 (later)");
+}, 0);
+
+console.log("After");
+
+// Before
+// After
+// Task 2 (later)
+```
+
+The timer does not pause the thread, and a zero-delay timer is not immediate. Its callback becomes eligible after the delay and waits until the current synchronous task finishes. Asynchronous does not automatically mean parallel: browser JavaScript callbacks still run on the main thread unless work is moved to another execution context, such as a Web Worker.
+
+**Common clues:** callback-based APIs, Promise-returning functions such as `fetch()`, and `async`/`await`. A callback itself is not necessarily asynchronous; it can be invoked immediately or later. See [Browser event loop and queues](#browser-event-loop-and-queues) for task and microtask scheduling.
+
+### JSON rules and practical notes
+
+JSON is a text data format, not a JavaScript object literal. Its syntax is deliberately stricter:
+
+- Object property names and string values use **double quotes**.
+- Values can be strings, numbers, objects, arrays, `true`, `false` or `null`.
+- No comments, trailing commas, single-quoted strings, `undefined`, functions, symbols or `BigInt` values.
+- JSON numbers do not support `NaN` or `Infinity`.
+- Objects use `{}`; arrays use `[]`. Commas separate members/items.
+
+```json
+{
+  "name": "John",
+  "age": 30,
+  "isStudent": false,
+  "hobbies": ["reading", "gaming"],
+  "address": {
+    "city": "New York",
+    "zipcode": "10001"
+  },
+  "isMarried": null
+}
+```
+
+`JSON.parse(text)` converts valid JSON text into a JavaScript value. Invalid JSON throws a `SyntaxError`, so use `try/catch` when input may be malformed:
+
+```js
+try {
+  const user = JSON.parse('{"name":"John","age":30}');
+  console.log(user.name); // John
+} catch (error) {
+  console.error("Invalid JSON:", error);
+}
+```
+
+`JSON.stringify(value)` serializes supported JavaScript values into JSON text. It can also pretty-print with the third `space` argument:
+
+```js
+const user = { name: "John", age: 30 };
+console.log(JSON.stringify(user));
+// {"name":"John","age":30}
+console.log(JSON.stringify(user, null, 2));
+// Indented JSON text
+```
+
+Important serialization behaviour:
+- `undefined`, function and symbol properties are omitted from objects; corresponding array entries become `null`.
+- A top-level `undefined`, function or symbol produces `undefined`, not a JSON string.
+- `NaN` and `Infinity` serialize as `null`; `BigInt` throws unless explicitly handled.
+- `Date` values normally serialize through `toJSON()` as ISO strings; circular references throw.
+- JSON round-tripping is not a general deep-clone method because it loses or changes values that JSON cannot represent.
+
+**JSON in APIs:** use `response.json()` to read a JSON response body. For a JSON request body, serialize the JavaScript value and set the content type:
+
+```js
+const response = await fetch("/api/users", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "John", age: 30 })
+});
+```
+
+The `response.json()` method is asynchronous and returns a Promise. Check `response.ok` separately because an HTTP 404 or 500 does not normally reject the Promise returned by `fetch()`.
+
+**JSON Schema** describes and validates the expected structure and constraints of JSON data, such as required properties, types, ranges and allowed values. It is a validation vocabulary; it does not automatically validate data unless an application uses a JSON Schema validator.
+
+**JSON vs XML:** JSON is commonly concise and convenient for API data exchange. XML uses explicit tags and supports document-oriented markup and related standards. Neither format is universally better; choose based on the system and integration requirements.
+
+**JSONP:** JSON with Padding is a legacy technique that loads a cross-origin response through a `<script>` element and invokes a named callback. It is not ordinary JSON and has significant security and design limitations. Prefer CORS-enabled `fetch()`/HTTP APIs for modern applications; JSONP is not a general security-policy bypass.
+
+**Security:** Treat received JSON as untrusted input. Validate its shape and business rules, enforce authorization on the server, and safely encode values when displaying them. `JSON.parse()` parses data; do not use `eval()` to parse JSON. Avoid exposing secrets in serialized payloads or logs.
+
 ### Callbacks
 
 A **callback** is a function passed to another function so the receiving function can call it—often after completing some work. "Callback" describes how the function is used; it is not a special kind of function.
