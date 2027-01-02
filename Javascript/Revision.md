@@ -260,6 +260,17 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | Spread syntax | `...iterable` expands values; array/object copies are shallow. |
 | Generator | `function*()` pauses/resumes with `yield`; returns an iterator. |
 
+### Function terminology and forms
+
+- **Parameter:** named variable in a function definition, e.g. `name` in `function greet(name) {}`.
+- **Argument:** actual value passed when calling it, e.g. `"John"` in `greet("John")`.
+- **Named declaration:** `function greet(name) {}`; function declarations are hoisted.
+- **Anonymous function expression:** `const greet = function (name) {}`; the variable binding is not initialized before its declaration.
+- **Arrow function:** `const greet = name => "Hello " + name`; lexical `this`, no own `arguments`, not constructible.
+- **IIFE:** function expression invoked immediately after creation.
+- **Callback:** function passed to another function to be invoked by it.
+- **Function constructor:** `new Function("a", "return a * 2")`; dynamically parses code, does not capture the local lexical scope, and should generally be avoided.
+
 ### Rest vs spread
 
 - **Rest collects:** `function sum(...numbers) {}`.
