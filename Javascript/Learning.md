@@ -1103,6 +1103,7 @@ Arrays provide methods for adding, removing, searching, transforming and aggrega
 | `slice()` | Return a shallow copy of a selected range. | No |
 | `concat()` | Return a new combined array. | No |
 | `join()` | Join elements into a string. | No |
+| `toString()` | Return a comma-separated string representation. | No |
 | `indexOf()` / `includes()` | Search for a value. | No |
 | `find()` | Return the first matching element. | No |
 | `findIndex()` | Return the index of the first matching element, or -1 if none matches. | No |
@@ -1124,6 +1125,12 @@ const values = [1, 2, 3, 4, 5];
 
 console.log(values.join("-")); // "1-2-3-4-5"
 
+console.log(values.toString()); // "1,2,3,4,5"
+console.log(values.indexOf(3)); // 2
+console.log(values.includes(3)); // true
+
+const combined = values.concat([6, 7]); // new array; values unchanged
+
 const first = values.shift();  // 1; values is now [2, 3, 4, 5]
 values.unshift(1);             // values is [1, 2, 3, 4, 5]
 
@@ -1140,6 +1147,15 @@ const allPositive = values.every(value => value > 0); // true
 const reversed = [...values].reverse(); // copy first to avoid mutating values
 const total = values.reduce((sum, value) => sum + value, 0);
 ```
+
+**Return-value reminders:**
+
+- `push(...items)` and `unshift(...items)` return the new array length.
+- `pop()` and `shift()` return the removed element, or `undefined` for an empty array.
+- `toString()` returns a comma-separated string; `join(separator)` lets you choose the separator.
+- `indexOf(value)` returns the first matching index or `-1`; `includes(value)` returns a Boolean.
+- `find(callback)` returns the first matching element or `undefined`; use `findIndex(callback)` when you need its index.
+- `reverse()` and `sort()` mutate the original array and return that same array. Default `sort()` compares string representations; use a numeric comparator.
 
 **Important differences:**
 
