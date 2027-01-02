@@ -292,6 +292,11 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 - **Callback:** function passed to another function to be invoked by it.
 - **Function constructor:** `new Function("a", "return a * 2")`; dynamically parses code, does not capture the local lexical scope, and should generally be avoided.
 
+### Template literals
+- Backticks create template literals; `${expression}` interpolates an evaluated expression.
+- Support multiline text without manually inserting `\n`; escape a backtick with `\``.
+- Tagged templates call a tag function with literal segments and interpolated values.
+
 ### Rest vs spread
 
 - **Rest collects:** `function sum(...numbers) {}`.
