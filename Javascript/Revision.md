@@ -290,6 +290,14 @@ Use `Object.hasOwn(obj, key)` to check own-property membership. The `in` operato
 | Template literal | Backticks support interpolation `${name}` and multiline text. |
 | Exponentiation | `2 ** 8` is `256`; equivalent to `Math.pow(2, 8)`. |
 | String `includes()` | Case-sensitive substring check. |
+| String `length` | Number of UTF-16 code units. |
+| `toUpperCase()` / `toLowerCase()` | Return uppercase / lowercase strings. |
+| `charAt(index)` | Character at index; empty string if out of range. |
+| String `indexOf()` / `lastIndexOf()` | First / last matching index; -1 if absent. |
+| String `concat()` | Combines strings; template literals are often clearer. |
+| String `slice(start, end)` | Extracts a portion; end is exclusive. |
+| String `replace()` | Replaces first string match; use regex `/g` for all matches. |
+| `substr()` | Deprecated; prefer `slice()`. |
 | String `startsWith()` | Case-sensitive prefix check. |
 | String `repeat()` | Returns repeated text; count must be non-negative. |
 | Array destructuring | Assigns array elements by position. |
