@@ -2289,6 +2289,76 @@ const url = `/api/users?query=${encodeURIComponent(search)}`;
 
 
 
+### Creating and consuming a Promise
+
+Use the Promise constructor when you need to wrap an operation that will call you back with success or failure. Its executor function runs **synchronously** when the Promise is created; asynchronous work inside it, such as a timer or I/O operation, completes later.
+
+```js
+function fetchData() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const succeeded = Math.random() > 0.5;
+
+      if (succeeded) {
+        resolve("Data fetched successfully!");
+      } else {
+        reject(new Error("Failed to fetch data"));
+      }
+    }, 1000);
+  });
+}
+
+fetchData()
+  .then(data => console.log(data))
+  .catch(error => console.error(error.message))
+  .finally(() => console.log("Request finished"));
+```
+
+- `new Promise((resolve, reject) => { ... })` creates a Promise and runs the executor immediately.
+- `resolve(value)` fulfills it with a value (or adopts the state of a supplied Promise/thenable).
+- `reject(reason)` rejects it, commonly with an `Error` object.
+- A Promise settles only once. Later calls to `resolve` or `reject` do not change its settled outcome.
+- `.then()` registers fulfillment handling and returns a new Promise.
+- `.catch()` registers rejection handling and returns a new Promise.
+- `.finally()` runs after either outcome and normally preserves the original value or rejection reason.
+
+**Important:** A Promise is not itself a background thread. The executor runs synchronously; the asynchronous operation is usually provided by a host API such as timers or network I/O. Promise handlers run later as microtasks.
+
+### Promise workflow with async/await
+
+`async` / `await` is syntax for consuming Promises in a sequential style. An `async` function always returns a Promise. `await` suspends that function's continuation until the awaited Promise settles; it does not block the JavaScript thread.
+
+```js
+async function fetchUserAndLogData(userId) {
+  try {
+    const userData = await fetchData(userId);
+    console.log("User data:", userData);
+  } catch (error) {
+    console.error("Error:", error.message);
+  } finally {
+    console.log("Finished");
+  }
+}
+
+fetchUserAndLogData(1);
+```
+
+For dependent operations, await them in sequence. For independent operations, start them together and await `Promise.all()`:
+
+```js
+async function checkout(cart) {
+  try {
+    await processPayment(cart);
+    await fulfillOrder(cart); // Depends on payment succeeding.
+    console.log("Order complete!");
+  } catch (error) {
+    console.error("Checkout failed:", error.message);
+  }
+}
+```
+
+The functions above are illustrative placeholders; real payment and order operations must return Promises and handle server-side validation and payment security.
+
 ### A Promise is a placeholder for a future result
 
 A **Promise** is an object that represents the eventual success or failure of an asynchronous operation. When `fetch()` is first called, it returns a Promise immediately; the Promise may still be **pending** while the network request is in progress.
